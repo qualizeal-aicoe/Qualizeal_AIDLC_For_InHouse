@@ -1,4 +1,4 @@
-"""qz eval init | lint | run | replay | compare | judge-pack | judge-merge | calibrate | report | monitor | studio
+"""qz eval init | lint | run | replay | compare | judge-pack | judge-merge | calibrate | report | monitor | route | studio
 
 The mandate: every agentic system is evaluated at three levels (tool, response, outcome; see checks.py) before it
 ships, in CI on every change, and watched at the same three levels in production (qz eval monitor; see monitor.py)."""
@@ -59,7 +59,8 @@ def _levels(r: dict) -> str:
 def _line(r: dict) -> str:
     c = f" · mean ${r['mean_cost_usd']:.4f}" if r.get("mean_cost_usd") is not None else ""
     lat = f" · p95 {r['p95_latency_ms']:.0f} ms" if r.get("p95_latency_ms") is not None else ""
-    return f"{r['verdict']}: {r['passed']}/{r['n']} passed [{_levels(r)}] ({r['pass_rate']:.1%}, 95% interval {r['ci95'][0]:.0%} to {r['ci95'][1]:.0%}){lat}{c} · mode {r['mode']}"
+    hit = f" · cache served {r['cache_hit_rate']:.0%} of input" if r.get("cache_hit_rate") else ""
+    return f"{r['verdict']}: {r['passed']}/{r['n']} passed [{_levels(r)}] ({r['pass_rate']:.1%}, 95% interval {r['ci95'][0]:.0%} to {r['ci95'][1]:.0%}){lat}{c}{hit} · mode {r['mode']}"
 
 
 def html(r: dict, cmp: dict | None = None) -> str:
@@ -103,6 +104,9 @@ def main(name: str, rest: list[str]) -> None:
     if rest[:1] == ["monitor"]:                               # live monitoring has its own options (monitor.py)
         from . import monitor
         return monitor.main(rest[1:])
+    if rest[:1] == ["route"]:                                 # which kinds of request the small model may take (route.py)
+        from . import route
+        return route.main(rest[1:])
     if rest[:1] == ["studio"]:                                # the Studio's own evals at the three levels (studio.py)
         from . import studio
         return studio.main(rest[1:])
@@ -112,6 +116,7 @@ def main(name: str, rest: list[str]) -> None:
     sub.add_parser("lint")
     sub.add_parser("monitor", help="live traffic scored at the tool, response and outcome levels (qz eval monitor --help)")
     sub.add_parser("studio", help="the Studio's own evals at the tool, response and outcome levels (qz eval studio --help)")
+    sub.add_parser("route", help="which kinds of request the small model may take, from the gold set (qz eval route --help)")
     for n in ("run", "replay"):
         x = sub.add_parser(n); x.add_argument("--only", default=""); x.add_argument("--tag"); x.add_argument("--label", default=""); x.add_argument("--config", default="evals/eval.json")
     x = sub.add_parser("compare"); x.add_argument("base"); x.add_argument("new", nargs="?"); x.add_argument("--max-drop", type=float, default=0.02)

@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"os"
+	"strings"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -38,5 +39,9 @@ func runTool(ctx context.Context, t Tool, args map[string]any) map[string]any {
 	ctx, span := otel.Tracer("__SLUG__").Start(ctx, "tool "+t.Name, trace.WithAttributes(
 		attribute.String("gen_ai.operation.name", "execute_tool"), attribute.String("gen_ai.tool.name", t.Name)))
 	defer span.End()
+	if bad := CheckArgs(t.Name, args); len(bad) > 0 { // every tool's arguments against their schema (ToolArgs) before it runs
+		span.SetAttributes(attribute.String("tool.refused", strings.Join(bad, "; ")))
+		return RefusedArgs(bad)
+	}
 	return t.Run(ctx, args)
 }

@@ -260,7 +260,7 @@ jobs:
             uv run -q --no-project --python ">=3.11,<3.14" python -I -X utf8 .claude/qz/scripts/qz.py eval run --label ci
             uv run -q --no-project --python ">=3.11,<3.14" python -I -X utf8 .claude/qz/scripts/qz.py audit-project scan
           fi
-      - name: The seven standards on the new project (go-live gates built in, agent evals at three levels)
+      - name: The eight standards on the new project (go-live gates built in, agent evals at three levels)
         shell: bash
         run: uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 plugins/qz-aidlc/scripts/qz.py standards "$RUNNER_TEMP/proj" --gate
 

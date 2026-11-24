@@ -3,7 +3,7 @@
 import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { connect, once } from "./durable.ts";
-import { caller } from "./guardrails.ts";
+import { caller, checkArgs, refusedArgs } from "./guardrails.ts";
 import * as knowledge from "./knowledge.ts";
 import { policy } from "./policy.ts";
 import { traced } from "./telemetry.ts";
@@ -60,8 +60,17 @@ export async function searchKnowledge(args: { question: string }) {
   return out(await knowledge.ask(String(args.question ?? ""), who?.actor ?? policy.actor, who?.role ?? policy.role));
 }
 
-export const handlers: Record<string, (args: any) => Promise<{ content: Array<{ type: "text"; text: string }> }>> = { get_order: traced("get_order", getOrder),
-  issue_refund: traced("issue_refund", issueRefund), search_knowledge: traced("search_knowledge", searchKnowledge) };
+/** Every tool's arguments are checked against their schema (policy.toolArgs) before it runs; refused, nothing runs. */
+function checked<A>(name: string, fn: (args: A) => Promise<{ content: Array<{ type: "text"; text: string }> }>) {
+  return async (args: A) => {
+    const bad = checkArgs(name, args);
+    return bad.length ? out(refusedArgs(bad)) : fn(args);
+  };
+}
+
+export const handlers: Record<string, (args: any) => Promise<{ content: Array<{ type: "text"; text: string }> }>> = {
+  get_order: traced("get_order", checked("get_order", getOrder)), issue_refund: traced("issue_refund", checked("issue_refund", issueRefund)),
+  search_knowledge: traced("search_knowledge", checked("search_knowledge", searchKnowledge)) };
 
 export const server = createSdkMcpServer({
   name: policy.server,

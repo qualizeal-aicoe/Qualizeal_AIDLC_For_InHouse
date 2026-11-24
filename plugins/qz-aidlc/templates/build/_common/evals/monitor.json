@@ -52,5 +52,31 @@
         "max_fall": 0.05
       }
     }
+  },
+  "_doc_slo": "The agent's targets (qz eval monitor --slo), read from its audit log: error_rate (share of runs that failed), p95_latency_ms, grounded_rate (graded replies grounded in what the tools returned), approval_wait_p95_s (how long an action waits for a person, the unanswered counted at their age) and cost_per_run_usd (cost_usd from the gateway, else tokens at the prices below). Set them with the people who run the service; a missed one is an alert.",
+  "slo": {
+    "error_rate": {
+      "max": 0.01
+    },
+    "p95_latency_ms": {
+      "max": 8000
+    },
+    "grounded_rate": {
+      "min": 0.98
+    },
+    "approval_wait_p95_s": {
+      "max": 14400
+    },
+    "cost_per_run_usd": {
+      "max": 0.05
+    }
+  },
+  "prices": {
+    "default": {
+      "input_per_mtok": 3.0,
+      "output_per_mtok": 15.0,
+      "cache_read_per_mtok": 0.3,
+      "label": "ASSUMED: set to your model's list price"
+    }
   }
 }

@@ -12,13 +12,15 @@ namespace OrderAgent;
 /// Durable runs: a run that waits for a person survives a restart, and a change is never made twice.
 ///
 /// The state database is SQLite (AGENT_STATE_DB, default .agent/state.db) through Microsoft.Data.Sqlite: nothing to
-/// install, no server to run. Postgres is the step up when several machines share the runs (the same two tables).
+/// install, no server to run. Postgres is the step up when several machines share the runs (the same three tables).
 ///
 ///   runs     one row per thread: the message, who asked and in which role, how it stands, the calls so far and what
 ///            waits for a person, so another process (after a restart, a deploy, or the HTTP interface) finishes it
 ///   effects  one row per change a tool makes, keyed by the thread, the tool and its arguments. A step retried after a
 ///            crash finds the row and returns what the first call returned. The key also goes to the system that makes
 ///            the change, as its idempotency key, so a crash between the change and the row cannot make it twice either
+///   decisions one row per action the agent proposed and what a person decided about it (Rollout.cs): the agent's
+///            record, which the rollout's auto mode reads before it acts alone
 ///
 /// Temporary errors (a timeout, a dropped connection, a 408, 425, 429 or 5xx) are retried after a short wait that
 /// grows; anything else stops at once with the reason. Both are events on the trace and lines in the audit log.
@@ -35,6 +37,9 @@ public static class Durable
           actor TEXT, calls TEXT, pending TEXT, state TEXT, answer TEXT, answered_by TEXT);
         CREATE TABLE IF NOT EXISTS effects (key TEXT PRIMARY KEY, thread TEXT, tool TEXT, args TEXT, status TEXT, result TEXT,
           error TEXT, created TEXT, updated TEXT);
+        CREATE TABLE IF NOT EXISTS decisions (id INTEGER PRIMARY KEY AUTOINCREMENT, thread TEXT, tool TEXT, args TEXT, mode TEXT,
+          proposed TEXT, decided TEXT, approve INTEGER, by TEXT, how TEXT);
+        CREATE INDEX IF NOT EXISTS decisions_tool ON decisions (tool, decided);
         """;
 
     /// <summary>One run in the state database. message is as the agent read it: card and ID numbers masked.</summary>
@@ -64,7 +69,7 @@ public static class Durable
 
     public static string StatePath => Environment.GetEnvironmentVariable("AGENT_STATE_DB") is { Length: > 0 } p ? p : Path.Combine(".agent", "state.db");
 
-    private static string Now() => DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    internal static string Now() => DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
 
     /// <summary>The state database, with its folder and tables. Dispose it when done.</summary>
     public static SqliteConnection Connect()

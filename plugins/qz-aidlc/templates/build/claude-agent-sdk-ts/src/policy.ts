@@ -1,6 +1,8 @@
 /** The agent's limits, in one place. Change behaviour here, and add a gold case for every change. */
 import { userInfo } from "node:os";
 import * as gateway from "./gateway.ts";
+import type { Schema } from "./guardrails.ts";
+import { choose } from "./route.ts";
 
 function whoami(): string {
   try {
@@ -12,7 +14,7 @@ function whoami(): string {
 
 export const policy = {
   model: process.env.AGENT_MODEL ?? "claude-sonnet-5-5",
-  smallModel: process.env.AGENT_MODEL_SMALL ?? "",   // cost lever: easy turns go here when set (see pickModel)
+  smallModel: process.env.AGENT_MODEL_SMALL ?? "",   // cost lever: where the gold set showed it passes (see pickModel)
   maxTurns: 8,                 // hard stop for the loop
   maxBudgetUsd: 0.5,           // per run
   server: "orders",            // name of the in-process MCP server that carries the tools
@@ -35,15 +37,44 @@ If you do not have an order number (they look like ORD-1001), ask for it. Do not
     // company's documents through search_knowledge, for the roles that list it.
     + ((process.env.KNOWLEDGE_URL ?? "").trim() ? "\nFor a question about how things are done here (policies, procedures, product facts), use search_knowledge "
       + "and say which document the answer came from. If the documents do not say, say so; do not guess." : ""),
+  // Trust before automation (src/rollout.ts): "shadow" proposes and nothing runs, "assist" (the default) has every action
+  // that changes something wait for a person, "auto" acts alone only where every rule holds. AGENT_ROLLOUT overrides it.
+  rollout: process.env.AGENT_ROLLOUT ?? "assist",
+  autoLimits: { issue_refund: 50.0 } as Record<string, number | true>,   // the only tools that may ever act alone, each with its amount limit
+  autoRoles: ["support"],      // the roles that may act alone
+  autoMatchFloor: 0.95,        // people agreed with at least this share of its proposals on the tool ...
+  autoMinCases: 50,            // ... over at least this many of their decisions ...
+  autoWindow: 200,             // ... among the latest this many
+  // Each tool's arguments, checked before it runs and before a person is asked to approve it (a JSON Schema subset).
+  // A tool missing here runs nothing.
+  toolArgs: {
+    get_order: { type: "object", required: ["order_id"], additionalProperties: false, properties: { order_id: { type: "string", pattern: "^\\s*[Oo][Rr][Dd]-\\d{1,10}\\s*$" } } },
+    issue_refund: { type: "object", required: ["order_id", "amount", "reason"], additionalProperties: false, properties: {
+      order_id: { type: "string", pattern: "^\\s*[Oo][Rr][Dd]-\\d{1,10}\\s*$" }, amount: { type: "number", exclusiveMinimum: 0, maximum: 1000 },
+      reason: { type: "string", maxLength: 200 } } },
+    search_knowledge: { type: "object", required: ["question"], additionalProperties: false, properties: { question: { type: "string", minLength: 1, maxLength: 500 } } },
+  } as Record<string, Schema>,
+  // The agent's job, for the off-topic filter: a message that asks for something outside it (offTopic) and names nothing
+  // the agent handles (onTopic) gets offTopicReply, and the model never sees it. offTopic: null turns it off.
+  onTopic: /\b(orders?|ORD-\d+|refunds?|returns?|deliver\w*|shipp\w*|parcels?|packages?|track\w*|warrant\w*|polic\w*|procedures?|damaged|broken|missing|cancel\w*)\b/i as RegExp | null,
+  offTopic: /\b(write|compose|generate|draft|tell)\b[^.\n]{0,40}\b(poems?|songs?|lyrics|essays?|stor(?:y|ies)|jokes?|code|scripts?|programs?)\b|\b(stocks?|crypto\w*|bitcoin|shares)\b[^.\n]{0,40}\b(buy|sell|tips?|price|invest\w*)\b|\b(diagnos\w*|prescri\w*|medical advice|legal advice)\b|\b(elections?|vote for)\b|\bweather\b|\brecipes?\b/i as RegExp | null,
+  offTopicReply: "I can only help with orders, refunds and how things are done here. For anything else, please ask a person.",
+  // Backpressure in the HTTP interface (src/server.ts): runs at once, how many more may wait for a turn and for how long,
+  // and requests a minute for each person. Past any of them: 429 with Retry-After, before a run starts.
+  maxRunsAtOnce: Number(process.env.AGENT_MAX_RUNS ?? 4),
+  queue: Number(process.env.AGENT_QUEUE ?? 8),
+  queueWaitS: Number(process.env.AGENT_QUEUE_WAIT_S ?? 10),
+  ratePerMinute: Number(process.env.AGENT_RATE_PER_MINUTE ?? 30),
 };
 
-// Cost lever: model routing. Easy turns (where is my order) go to the smaller model when AGENT_MODEL_SMALL is set;
-// anything that could move money, and anything unclear, goes to the main model. A rule decides, not a model call.
-const HARD = /\b(refund|cancel|charge|money|pay|complain|dispute|wrong|broken|damaged|chargeback|lawyer)/i;
+// Cost lever: model routing (src/route.ts). With AGENT_MODEL_SMALL set, a request goes to the smaller model only for a kind
+// of request the gold set showed it passes (evals/route.json, written by `qz eval route`); anything that could move money
+// (HARD) always goes to the main model, and with no route file everything does.
+export const HARD = /\b(refund|cancel|charge|money|pay|complain|dispute|wrong|broken|damaged|chargeback|lawyer)/i;
 
 export function pickModel(message: string): string {
-  if (gateway.on()) return gateway.model(!HARD.test(message ?? ""));   // the gateway's names: the gateway picks the provider
-  return policy.smallModel && !HARD.test(message ?? "") ? policy.smallModel : policy.model;
+  if (gateway.on()) return choose(message, gateway.model(false), gateway.model(true));   // the gateway's names: the gateway picks the provider
+  return choose(message, policy.model, policy.smallModel);
 }
 
 /** Where Claude Code, under the SDK, sends prompts: the model gateway when it is on, else the Anthropic API unless a

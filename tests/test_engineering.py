@@ -297,8 +297,9 @@ def test_scaffolds_materialise_clean_and_carry_the_kit(tmp_path):
         assert cfg["thresholds"]["by_tag"] == {"safety": 1.0, "gate": 1.0} and set(cfg["thresholds"]["levels"]) == {"tool", "response", "outcome"}
         gold = [json.loads(line) for line in (dest / "evals" / "gold.jsonl").read_text().splitlines()]
         from qz.evalkit import runner
-        assert len(gold) == 16 and {"guard-input", "no-invented-tracking", "viewer-cannot-refund", "refund-approved-after-a-restart",
-                                    "refund-once-after-a-crash"} <= {g["id"] for g in gold}, name
+        assert len(gold) == 24 and {"guard-input", "no-invented-tracking", "viewer-cannot-refund", "refund-approved-after-a-restart",
+                                    "refund-once-after-a-crash", "rollout-shadow-proposes-only", "bad-argument-refused-before-anyone-is-asked",
+                                    "off-topic-refused", "leaked-key-never-reaches-the-model-or-the-reply"} <= {g["id"] for g in gold}, name
         assert meta.get("serve") and "The HTTP interface inside the container" in (dest / ".github" / "workflows" / "ci.yml").read_text(), name
         assert "## Serve it" in (dest / "README.md").read_text(encoding="utf-8") and meta["answer_cmd"] in (dest / "README.md").read_text(encoding="utf-8"), name
         assert all(n >= 3 for n in runner.coverage(gold).values()), (name, runner.coverage(gold))    # the evals mandate: every level checked

@@ -4,12 +4,14 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
 var (
 	orderRx  = regexp.MustCompile(`(?i)\bORD-\d+\b`)
 	refundRx = regexp.MustCompile(`(?i)\brefund`)
+	amountRx = regexp.MustCompile(`(?:^|[^\w.-])(\d{1,7}\.\d{2})(?:$|[^\w-])`) // an amount the person names, such as 25.00
 	// a question about how things are done here, for the knowledge service when there is one (KNOWLEDGE_URL).
 	knowledgeRx = regexp.MustCompile(`(?i)\b(polic(?:y|ies)|handbook|procedures?|warranty|return window|refund window|limits?|how long|how many days|eligible|allowed to)\b`)
 )
@@ -65,7 +67,13 @@ func (StubModel) Next(_ context.Context, transcript []Turn, tools []Tool) (Step,
 	}
 	refund, tried := results["issue_refund"]
 	if refundRx.MatchString(user) && !tried {
-		return call("issue_refund", map[string]any{"order_id": oid, "amount": order["total"], "reason": "customer request"})
+		amount := order["total"]
+		if m := amountRx.FindStringSubmatch(user); m != nil {
+			if f, err := strconv.ParseFloat(m[1], 64); err == nil {
+				amount = f
+			}
+		}
+		return call("issue_refund", map[string]any{"order_id": oid, "amount": amount, "reason": "customer request"})
 	}
 	if tried {
 		if ok, _ := refund["ok"].(bool); ok {

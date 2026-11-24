@@ -30,7 +30,7 @@ jobs:
           uv run -q --no-project --python ">=3.11,<3.14" python -I -X utf8 .claude/qz/scripts/qz.py eval monitor --log .mem/audit.jsonl --min-runs 1 --require-signal
       - name: Agentic project audit
         run: uv run -q --no-project --python ">=3.11,<3.14" python -I -X utf8 .claude/qz/scripts/qz.py audit-project scan
-      - name: QualiZeal standards (six guardrails, EU AI Act, open source first, cost levers, solution shape, go-live readiness, agent evals)
+      - name: QualiZeal standards (six guardrails, EU AI Act, open source first, cost levers, solution shape, go-live readiness, agent evals, controls)
         run: uv run -q --no-project --python ">=3.11,<3.14" python -I -X utf8 .claude/qz/scripts/qz.py standards --gate
       - name: Team decisions (docs/decisions/) against this pull request
         if: github.event_name == 'pull_request'

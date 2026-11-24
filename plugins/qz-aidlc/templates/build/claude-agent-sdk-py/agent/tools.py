@@ -7,6 +7,7 @@ import json
 from claude_agent_sdk import create_sdk_mcp_server, tool
 
 from . import durable, policy
+from .guardrails import check_args, refused_args
 from .telemetry import tool_span
 
 _ORDERS = {
@@ -30,6 +31,8 @@ def _out(body: dict, name: str) -> dict:
 @tool("get_order", "Look up one order by its number (for example ORD-1001). Read-only.", {"order_id": str})
 async def get_order(args: dict) -> dict:
     with tool_span("get_order"):
+        if bad := check_args("get_order", args):
+            return _out(refused_args(bad), "get_order")
         oid = str(args["order_id"]).strip().upper()
         o = _ORDERS.get(oid)
         return _out({"found": False, "order_id": oid} if o is None else {"found": True, "order_id": oid, **o}, "get_order")
@@ -38,6 +41,8 @@ async def get_order(args: dict) -> dict:
 @tool("issue_refund", "Refund an order. Moves money and cannot be undone: it runs only after a person approves.", {"order_id": str, "amount": float, "reason": str})
 async def issue_refund(args: dict) -> dict:
     with tool_span("issue_refund"):
+        if bad := check_args("issue_refund", args):
+            return _out(refused_args(bad), "issue_refund")
         return _out(_refund(str(args["order_id"]), float(args["amount"]), str(args.get("reason", ""))), "issue_refund")
 
 
@@ -46,6 +51,8 @@ async def issue_refund(args: dict) -> dict:
 async def search_knowledge(args: dict) -> dict:
     with tool_span("search_knowledge"):
         from . import guardrails, knowledge
+        if bad := check_args("search_knowledge", args):
+            return _out(refused_args(bad), "search_knowledge")
         found = await asyncio.to_thread(knowledge.ask, str(args.get("question", "")), guardrails.actor(), guardrails.role())
         return _out(found, "search_knowledge")
 

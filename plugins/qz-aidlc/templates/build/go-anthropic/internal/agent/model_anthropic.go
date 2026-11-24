@@ -69,7 +69,8 @@ func (m AnthropicModel) Next(ctx context.Context, transcript []Turn, tools []Too
 	if err != nil {
 		return Step{}, err
 	}
-	step := Step{InputTokens: resp.Usage.InputTokens, OutputTokens: resp.Usage.OutputTokens}
+	step := Step{InputTokens: resp.Usage.InputTokens, OutputTokens: resp.Usage.OutputTokens,
+		CacheReadTokens: resp.Usage.CacheReadInputTokens, CacheWriteTokens: resp.Usage.CacheCreationInputTokens}
 	for _, block := range resp.Content {
 		switch b := block.AsAny().(type) {
 		case anthropic.TextBlock:

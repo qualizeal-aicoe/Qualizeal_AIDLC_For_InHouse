@@ -11,6 +11,8 @@ package agent
 //	effects  one row per change a tool makes, keyed by the thread, the tool and its arguments. A step retried after a
 //	         crash finds the row and returns what the first call returned. The key also goes to the system that makes
 //	         the change, as its idempotency key, so a crash between the change and the row cannot make it twice either
+//	decisions  one row per action the agent proposed and what a person decided about it (rollout.go): the record that
+//	         says whether the agent may act on its own
 //
 // Temporary errors (a timeout, a dropped connection, a 408, 425, 429 or 5xx) are retried after a short wait that
 // grows; anything else stops at once with the reason. Both are events on the trace and lines in the audit log.
@@ -46,12 +48,15 @@ const schema = `
 CREATE TABLE IF NOT EXISTS runs (thread TEXT PRIMARY KEY, created TEXT, updated TEXT, status TEXT, message TEXT, role TEXT,
   actor TEXT, calls TEXT, pending TEXT, state TEXT, answer TEXT, answered_by TEXT);
 CREATE TABLE IF NOT EXISTS effects (key TEXT PRIMARY KEY, thread TEXT, tool TEXT, args TEXT, status TEXT, result TEXT,
-  error TEXT, created TEXT, updated TEXT);`
+  error TEXT, created TEXT, updated TEXT);
+CREATE TABLE IF NOT EXISTS decisions (id INTEGER PRIMARY KEY AUTOINCREMENT, thread TEXT, tool TEXT, args TEXT, mode TEXT,
+  proposed TEXT, decided TEXT, approve INTEGER, by TEXT, how TEXT);
+CREATE INDEX IF NOT EXISTS decisions_tool ON decisions (tool, decided);`
 
 // Saved is one run in the state database.
 type Saved struct {
 	Thread     string
-	Status     string // awaiting_approval, done or failed
+	Status     string // awaiting_approval, proposed (shadow), done or failed
 	Message    string // as the agent read it: card and ID numbers masked
 	Role       string
 	Actor      string // who asked

@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -134,6 +136,11 @@ func TestAnEasyQuestionCanGoToTheGatewaysSmallModel(t *testing.T) {
 	srv, seen := gatewayStandin(t)
 	withGateway(t, srv.URL)
 	t.Setenv("AGENT_GATEWAY_MODEL_SMALL", "agent-model-small")
+	route := filepath.Join(t.TempDir(), "route.json") // what `qz eval route` wrote
+	if err := os.WriteFile(route, []byte(`{"small_for": ["lookup"]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("AGENT_ROUTE_FILE", route)
 	_, _ = Run(context.Background(), NewModel(), "Where is my order ORD-1001?", Fixed(nil))
 	_, _ = Run(context.Background(), NewModel(), "ORD-1002 arrived damaged. Please refund it.", Fixed(nil))
 	calls := seen()

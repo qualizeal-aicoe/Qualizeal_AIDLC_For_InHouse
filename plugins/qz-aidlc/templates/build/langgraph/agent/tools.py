@@ -3,6 +3,7 @@ search_knowledge, asks the knowledge service (agent/knowledge.py) and is on only
 from langchain_core.tools import tool
 
 from . import durable
+from .guardrails import check_args, refused_args
 from .telemetry import tool_span
 
 _ORDERS = {
@@ -16,6 +17,8 @@ _ORDERS = {
 def get_order(order_id: str) -> dict:
     """Look up one order by its number (for example ORD-1001). Read-only."""
     with tool_span("get_order"):
+        if bad := check_args("get_order", {"order_id": order_id}):
+            return refused_args(bad)
         o = _ORDERS.get(order_id.strip().upper())
         return {"found": False, "order_id": order_id} if o is None else {"found": True, "order_id": order_id.strip().upper(), **o}
 
@@ -24,6 +27,8 @@ def get_order(order_id: str) -> dict:
 def issue_refund(order_id: str, amount: float, reason: str) -> dict:
     """Refund an order. Moves money and cannot be undone: it runs only after a person approves."""
     with tool_span("issue_refund"):
+        if bad := check_args("issue_refund", {"order_id": order_id, "amount": amount, "reason": reason}):
+            return refused_args(bad)
         return _refund(order_id, amount, reason)
 
 
@@ -33,6 +38,8 @@ def search_knowledge(question: str) -> dict:
     or a plain "the documents do not say". Use it for how things are done here, not for an order. Read-only."""
     with tool_span("search_knowledge"):
         from . import guardrails, knowledge
+        if bad := check_args("search_knowledge", {"question": question}):
+            return refused_args(bad)
         return knowledge.ask(question, guardrails.actor(), guardrails.role())
 
 

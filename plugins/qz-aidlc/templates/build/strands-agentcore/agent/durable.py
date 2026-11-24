@@ -10,6 +10,8 @@ the team already runs Postgres and wants whole workflows checkpointed.
   effects  one row per change a tool makes, keyed by the thread, the tool and its arguments. A step retried after a
            crash finds the row and returns what the first call returned. The key also goes to the system that makes
            the change, as its idempotency key, so a crash between the change and the row cannot make it twice either
+  decisions  one row per action the agent proposed and what a person decided about it (agent/rollout.py): the
+           record that says whether the agent may act on its own
 
 Temporary errors (a timeout, a dropped connection, a 408, 425, 429 or 5xx) are retried after a short wait that grows;
 anything else stops the run with the reason. Both are events on the trace and lines in the audit log."""
@@ -35,6 +37,9 @@ CREATE TABLE IF NOT EXISTS runs (thread TEXT PRIMARY KEY, created TEXT, updated 
   actor TEXT, calls TEXT, pending TEXT, state TEXT, answer TEXT, answered_by TEXT);
 CREATE TABLE IF NOT EXISTS effects (key TEXT PRIMARY KEY, thread TEXT, tool TEXT, args TEXT, status TEXT, result TEXT,
   error TEXT, created TEXT, updated TEXT);
+CREATE TABLE IF NOT EXISTS decisions (id INTEGER PRIMARY KEY AUTOINCREMENT, thread TEXT, tool TEXT, args TEXT, mode TEXT,
+  proposed TEXT, decided TEXT, approve INTEGER, by TEXT, how TEXT);
+CREATE INDEX IF NOT EXISTS decisions_tool ON decisions (tool, decided);
 """
 FIELDS = ("created", "updated", "status", "message", "role", "actor", "calls", "pending", "state", "answer", "answered_by")
 JSON_FIELDS = ("calls", "pending")
