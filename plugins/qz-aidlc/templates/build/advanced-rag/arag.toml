@@ -5,6 +5,19 @@
 path = "corpus"
 manifest = "corpus/manifest.json"   # every document: owner, version, status and who may read it
 
+# Pages with no text layer (a scan, or a page saved as an image) are found only after OCR. Off by default; measure
+# an engine first: uv run -m arag parsecheck --engine tesseract (it must find every number, negation and table).
+[ocr]
+engine = "off"                      # off, tesseract (on this computer; install it once), or vision (the team's endpoint)
+languages = "eng"                   # tesseract language packs, e.g. "eng+deu"
+psm = 4                             # tesseract page layout: 4 one column of text and tables; 3 for pages in columns
+base_url = ""                       # vision: an OpenAI-compatible endpoint serving a document model (LightOnOCR, MinerU)
+model = ""
+allowed_hosts = ["localhost", "127.0.0.1"]   # vision: the only hosts page images may go to
+hosted = false                      # true when base_url is a vendor's service: then only documents marked "ocr": "hosted" go
+max_cer = 0.02                      # parsecheck: the highest character error rate that passes
+# A document whose manifest entry says "ocr": false is never sent to an engine; "ocr": "hosted" allows a hosted parser.
+
 [index]
 path = ".arag/index.db"             # rebuilt in full by `uv run -m arag ingest`
 
@@ -72,12 +85,12 @@ thresholds = "evals/thresholds.json"
 results = "evals/results"
 
 [dense]
-embedder = "fastembed"              # fastembed (bge-small, 384 dimensions, ONNX on the CPU) or hash (offline, for tests)
+embedder = "fastembed"              # fastembed (bge-small, 384 dimensions, ONNX on the CPU), http ([cluster]) or hash (offline, for tests)
 model = "BAAI/bge-small-en-v1.5"
 cache = ""                          # empty: ARAG_MODEL_CACHE, else ~/.cache/qz-aidlc/models (downloaded once)
 
 [rerank]
-reranker = "cross-encoder"          # cross-encoder, overlap (offline, for tests) or none
+reranker = "cross-encoder"          # cross-encoder, http ([cluster]), overlap (offline, for tests) or none
 model = "Xenova/ms-marco-MiniLM-L-6-v2"
 min_score = -7.0                    # by meaning: refuse below this, unless the words cover the question (calibrate: uv run -m arag calibrate)
 sentence_margin = 4.0               # answer sentences within this many points of the best sentence
@@ -86,6 +99,20 @@ sentence_min = -7.0                 # and never below this
 [hybrid]
 fetch_k = 20                        # candidates from each of BM25 and the vectors before fusion and reranking
 weights = [1.0, 1.0]                # BM25, vectors in the reciprocal rank fusion
+
+# Retrieval on the team's cluster instead of this computer, with no code change: [dense] embedder = "http" and
+# [rerank] reranker = "http" use this endpoint. Measure it first, on the same documents and golden questions:
+# uv run -m arag compare --cluster --gate. Questions and sections go only to allowed_hosts; a key only from
+# ARAG_CLUSTER_KEY.
+[cluster]
+url = ""                            # SIE, Text Embeddings Inference, vLLM, Infinity or Ollama, e.g. "http://sie.internal:8080"
+embed_model = "BAAI/bge-small-en-v1.5"   # served at {url}/v1/embeddings (OpenAI-compatible)
+query_prefix = "Represent this sentence for searching relevant passages: "   # what BGE models expect before a question
+rerank_api = "sie"                  # sie (/v1/score/{model}), tei (/rerank) or cohere (/v1/rerank: Cohere, Jina, vLLM, Infinity)
+rerank_model = ""                   # empty: keep [rerank] on this computer
+min_score = -7.0                    # the cluster reranker's refusal threshold, on its own scale (uv run -m arag calibrate)
+allowed_hosts = ["localhost", "127.0.0.1"]
+timeout_s = 30
 
 [trace]
 path = ".arag/traces"               # one JSON trace per answer: uv run -m arag explain <id>

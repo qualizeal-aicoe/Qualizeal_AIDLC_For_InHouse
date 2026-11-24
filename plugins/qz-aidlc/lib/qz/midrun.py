@@ -178,6 +178,9 @@ def on_prompt(proj: Path, led: dict, text: str, transcript: str | None = None) -
     from . import learn, navigate
     r = classify(text, led.get("key") or "", agent_asked(transcript))
     mv = move_of(text, navigate.order_of(led), [s for s in led.get("order") or [] if s != "start"])
+    if r["ask"] and not mv:                              # unsure: a small model, only if one was measured better
+        from . import decide
+        r = decide.second_opinion(proj, "midrun", text) or r
     log = led.setdefault("midrun", {"labels": {}, "asked": 0, "log": []})
     if r["label"] != "answer" or mv:
         k = "ask" if r["ask"] else (r["label"] or "none")

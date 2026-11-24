@@ -49,7 +49,8 @@
     "api": "vrag/server.py",
     "knowledge": [
       "corpus/manifest.json",
-      "web.toml"
+      "web.toml",
+      "vrag/ocr.py"
     ],
     "tracing": "vrag/audit.py",
     "tests": "tests",
@@ -84,7 +85,8 @@
       "pii": "vrag/guard.py#redact",
       "audit": "vrag/audit.py#verify",
       "network": [
-        "vrag/llm.py"
+        "vrag/llm.py",
+        "vrag/ocr.py"
       ],
       "vendor": "uv.lock",
       "dpa": ".qz/golive.json",

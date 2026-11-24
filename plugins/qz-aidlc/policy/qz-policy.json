@@ -632,6 +632,20 @@
       "message": "This adds a merge driver to this clone's git config (.git/config) and a line to .gitattributes, so git merges .qz/records/ entry by entry. Read the plan the same command prints without --yes, then confirm."
     },
     {
+      "id": "QZ-ASK-MODEL-PULL",
+      "tool": "shell",
+      "beforeAllow": true,
+      "match": "\\bqz(?:\\.py)?['\\\"]?\\s+models\\s+pull\\b[^\\n;&|]*\\s--yes\\b",
+      "message": "This downloads a pinned model (often over a gigabyte) from huggingface.co, or the mirror QZ_MODELS_MIRROR names, into ~/.qz/models/. Read the plan the same command prints without --yes (source, revision, licence, size), then confirm."
+    },
+    {
+      "id": "QZ-ASK-MODEL-ENABLE",
+      "tool": "shell",
+      "beforeAllow": true,
+      "match": "\\bqz(?:\\.py)?['\\\"]?\\s+models\\s+enable\\b",
+      "message": "This lets a small model decide, for this project, the messages the rules are unsure about. It is refused unless the model was measured better on the gold set; confirm the task, the backend and the measurement (qz models measure) first."
+    },
+    {
       "id": "QZ-ASK-PS-RUN-TEXT",
       "tool": "powershell",
       "match": "\\b(?:iex|Invoke-Expression|Invoke-Command|icm|Start-Job|Start-ThreadJob|Add-Type|New-PSSession|Enter-PSSession)\\b|\\[scriptblock\\]::Create",

@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.7.0
+# QualiZeal AI-DLC Studio · 1.8.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -224,6 +224,23 @@ the team remote (sharing one is a person's choice in `.qz/config.json`, never ac
 resting on something that changed is worked out again, the later finding wins, progress notes stay on their own
 branch, and anything else waits for a person. Files and git only: no server, and nothing leaves the machines.
 
+### Small models, measured before they are used
+
+Where the rules are unsure, a small model can help, on three conditions. It is pinned to a revision and its files'
+hashes, and downloaded only after a person's yes (`qz models pull laya-multilingual`). It is measured against the rules
+on the task's gold set first (`qz models measure midrun --backend laya`), and `qz models enable` refuses it unless it
+does better. And it is asked only where the rules are unsure: it can fill a gap, never overrule a rule that was sure.
+None needs a GPU: laya runs on the CPU inside the Studio, and GLiNER2, the safety models and the document models run
+behind the team's own endpoint (SIE or any compatible one). Measured here, laya stays off for both its tasks, because
+it would have been confidently wrong once where the rules asked a person; [docs/MODELS.md](docs/MODELS.md) has the
+numbers and how to measure the others.
+
+The same idea runs through the starters. The RAG kits read scanned pages with Tesseract when a project turns OCR on,
+and `uv run -m arag parsecheck` scores the engine on pages whose text is known, failing on a changed number, a lost
+negation or moved table cells. The hybrid kit's retrieval moves to a team's cluster only after `compare --cluster
+--gate` shows it is as good. The Python agent starters can ask a safety model about what their rule filters let
+through, once `AGENT_SAFETY_URL` names the team's endpoint and `python -m agent.safety measure` shows it helps.
+
 ## A live session
 
 [docs/LIVE-SESSION.md](docs/LIVE-SESSION.md) is the plan for an instructed session: what everyone does five days and
@@ -294,26 +311,29 @@ It was recorded with 1.0.0; since 1.0.1 a refusal also says what it looked for, 
 
 ## What was run, and what was not
 
-Run on 24 November 2026 for 1.7.0, here in a Linux sandbox (Python 3.13) before its pull request; when the pull
-request opens, CI runs all of it again on Windows, Linux and macOS:
-- **The Studio's tests**: 570 passed and 2 skipped (the two that need the internal pricing workbook), 28 of them new
-  in 1.7.0 for the records and moves, the mid-run messages, the learning loop and the team.
-- **The mid-run gold set** (`qz midrun check`): 20 messages, 17 labelled right and 3 asked about, none wrong; 4 replies
-  passed through; 6 stage moves found with their stage.
-- **The guard's red-team**, 182 of 182, six of them new: keeping or retiring a rule, the merge driver, and the calls
-  that need no question.
-- **qz-console 1.1.0**: its 14 tests in Claude Code 2.1.331's mod test runner, and `claude plugin validate`.
-- **The harness bench**, 17 sessions with no change from the baseline and the same 2,635 harness tokens; the Studio's
-  own evals, tool 237 of 237, response 9 of 9, outcome 13 of 13; the standards, 8 of 8 met.
-- **Git, for real, in the tests**: two clones of one repository through a bare remote, each seeing the other's unmerged
-  change to the same function and nothing else, the clash read from `git merge-file`; a `git merge` of two branches'
-  records through the installed merge driver, every case settled by its rule but one, which waited for a person; the
-  team view published with git plumbing from two repositories into one shared bare remote and read back, with HEAD,
-  the index and the working tree unchanged.
-- **A rule that became a gold case**, run through the eval kit's runner against a small adapter: passing, then failing
-  on that case alone after the change that breaks it.
-- 1.6.1, the release before this one, ran here the same way (542 Studio tests; all seven agent starters 24 of 24 gold
-  cases) and goes through CI with its own pull request. No starter changed in 1.7.0.
+Run on 24 November 2026 for 1.8.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
+request; when the pull request opens, CI runs all of it again on Windows, Linux and macOS:
+- **The Studio's tests**: 579 passed and 2 skipped (the two that need the internal pricing workbook), 9 of them new in 1.8.0 for the models, extraction and the clouds' parsing
+  evidence (the one that runs laya itself skips where the model is not downloaded, as in CI).
+- **laya-multilingual on this CPU**, downloaded with `qz models pull --yes` and checked against its hashes: on the 24
+  mid-run messages, 6 right, 14 asked and 4 wrong alone, and 22 right, 1 asked and 1 wrong where the rules were unsure
+  (the rules: 21, 3 and 0); on the 59 routing prompts, 12, 34 and 13 alone, and 58, 0 and 1 where the rules found no
+  route (the rules: 59, 0, 0). `qz models enable` refused it for both, as it must.
+- **The extraction rules** on their gold set: 7 of 10 glossary terms with none wrong, 35 of 41 test-case fields with 1
+  wrong; and a stand-in SIE endpoint measured, turned on, then refused when it returned what the schema does not allow.
+- **The RAG kits**, each created from the Studio and tested the way CI tests them: the hybrid kit 113 passed, the
+  vectorless kit 79; the parse check on Tesseract 5.3.4, 0 critical errors and a 0.0% character error rate, 0.3 s a
+  page; the cluster gate passing a stand-in cluster that serves the offline models' own vectors and failing one that
+  serves nonsense on the vectors alone (dense recall), where BM25 had kept the hybrid answers level; the staged demo
+  rehearsed stage by stage, with Tesseract installed and without it.
+- **The four Python agent starters** with the safety check (85, 86, 87 and 86 passed), its gold set measured against a
+  stand-in Qwen3Guard and a stand-in classifier; the Claude Agent SDK starter's gold set, 24 of 24, with it off.
+- **The guard's red-team**, 186 of 186, four of them new (downloading a model and turning one on wait for a yes; a
+  plan and a measurement do not). The Studio's own evals: tool 241 of 241, response 9 of 9, outcome 13 of 13. The
+  harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,981
+  tokens, unchanged.
+- 1.7.0, the release before this one, ran here the same way (570 Studio tests; the mid-run gold set 17 right and 3
+  asked of 20, none wrong) and goes through CI with its own pull request.
 
 1.6.0 adds the night lane and changes nothing else, and was checked the same way as 1.5.0: the full test suite with
 the night's 13 new tests, the red-team, the evals and the bench in CI on Windows, Linux and macOS through its release
@@ -366,8 +386,11 @@ Run on 24 November 2026 for 1.5.0:
   credential proxy; the handbook demo end to end with the real models, for 1.0.2.
 
 Not run:
-- **1.7.0 in CI.** Everything listed for 1.7.0 above ran here; CI runs it on Windows, Linux and macOS with the pull
-  request.
+- **1.8.0 and 1.7.0 in CI.** Everything listed for them above ran here; CI runs it on Windows, Linux and macOS with
+  each pull request.
+- **GLiNER2, the safety models, the document models and a retrieval cluster against a live endpoint.** There was none
+  here: their commands were tested against stand-in endpoints that speak the same APIs (SIE's decide, extract and
+  score, an OpenAI-compatible chat and embeddings API, Text Embeddings Inference), and none of them ships turned on.
 - **A real team on the team view.** It was tested with repositories and a remote on one machine; nobody has shared one
   between two laptops through GitHub yet.
 - **An attendee's own laptop.** The first bootstrap on a QualiZeal machine is the real test; the doctor's report says
@@ -391,7 +414,7 @@ Not run:
 - **A person working in a live Claude Code session with the hooks.** The hooks were started exactly as Claude Code
   starts them, with the input it sends, but no interactive session was recorded.
 - The GitHub agent on GitHub; the status line on a Pro, Max or Ultra sign-in; organisation sync from this repository.
-- Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.7.0 is for Claude Code; they are on the roadmap (1.11.0).
+- Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.8.0 is for Claude Code; they are on the roadmap (1.11.0).
 - A night against a live model, and the night workflow on GitHub (see the top of this section).
 - A client's own identity provider. The starters' OIDC checks ran against a test key and the proxy mode against
   headers from a test client; the first sign-in through a client's provider is the real test. One SQLite state

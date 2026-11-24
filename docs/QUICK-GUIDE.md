@@ -1,6 +1,6 @@
 # QualiZeal AI-DLC Studio · quick guide
 
-Version 1.7.0. Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE).
+Version 1.8.0. Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE).
 
 AI-DLC is the AI-Driven Development Life Cycle. The Studio is two Claude Code plugins: `qz-aidlc` (the lanes, tools and harness) and `qz-console` (a live map of the run, desktop only). Inside Claude, `/qz-aidlc:qz-help` shows any section of this page.
 
@@ -43,6 +43,11 @@ Type a command, then one line saying what you need. Every command starts a run, 
 | A stage again, skipped or skipped to | `qz stage back requirements --why "…"` (or `redo`, `skip`, `jump`) · `qz stage moves` | The move in your words, what it undid and what it skipped, on the report card; only the work built on that stage is marked to redo |
 | A correction that holds next time | `qz rules propose '<rule>' --scope project` · `qz rules keep <id>` · `qz rules check` | Checked against the team's decisions and rules first (refused with the one it would undo named); kept after your yes; applied from the next stage; a check or a gold case that fails the change that breaks it |
 | Teammates' branches and decisions | `qz team overlaps` · `qz team publish` · `qz team view` · `qz team setup --yes` | Which open branch changes the function you edited and whether the two clash; every repository's decisions on one `qz/team` branch, written without a checkout; records from two branches merged entry by entry, asking you only where no rule applies |
+| Small models, measured first | `qz models list` · `qz models pull laya-multilingual` · `qz models measure midrun --backend laya` · `qz models enable midrun laya` | Every model pinned with its licence, downloaded only after your yes and checked against its hashes; measured on the gold set against the rules; turned on only where the rules are unsure, and only when it does better |
+| Fields from free text | `qz extract glossary notes.md` · `qz extract case case.txt` · `qz extract check` | Glossary terms with their definitions, and a test case's preconditions, steps, type and priority, checked against their schema; a kept GLiNER2 model fills only what the rules left empty |
+| Scanned PDFs in a RAG kit | `[ocr] engine = "tesseract"` in `arag.toml` (or `vrag.toml`), then `uv run -m arag parsecheck --gate` | Pages with no text layer read on this computer and flagged; the parse check fails on a changed number, a lost negation or moved table cells |
+| Retrieval on the team's cluster | `[cluster]` in `arag.toml`, then `uv run -m arag compare --cluster --gate` | Embeddings and reranking from SIE, Text Embeddings Inference or any compatible endpoint, measured against this computer's models (the vectors alone too) before anything moves |
+| A safety model behind an agent's filters | `AGENT_SAFETY_URL=…`, then `python -m agent.safety measure` (Python starters) | Qwen3Guard or Granite Guardian on the team's endpoint, asked only about what the rules let through, and measured on `evals/safety.jsonl` before it is kept |
 | Why a file changed, and at whose request | `qz conventions why src/rate.py` | Each commit that touched it, newest first, with the request, the stage and the commit the work started from, read from the lines every agent commit ends with |
 | Shortcuts taken on purpose | `qz debt` (`--write` saves `DEBT.md`) | Every `shortcut: <limit>, <when to upgrade>` comment in the code, and the ones with no upgrade trigger |
 | A command line agents drive a tool through | `/qz-aidlc:qz-build cli-harness-py` | A governed CLI over a team tool's real API (the sample drives WireMock): JSON on every command, effects declared, dry runs, `--yes` for anything destructive, undo, a hash-chained audit log, its own Claude Code skill and permission rules, checked against its standard in CI |

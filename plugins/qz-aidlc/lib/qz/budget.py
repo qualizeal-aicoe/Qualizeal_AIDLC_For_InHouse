@@ -181,7 +181,7 @@ def line(route: dict | None, adv: dict, hand: dict) -> str | None:
 
 
 def explain(text: str, proj: Path | None = None, led: dict | None = None) -> dict:
-    r = router.classify(text)
+    r = router.decide(text, proj)
     hand = in_hand(proj, led)
     adv = advise(r, hand)
     return {"route": r, "in_hand": hand, "advice": adv, "line": line(r, adv, hand)}
