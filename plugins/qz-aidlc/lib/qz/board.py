@@ -41,7 +41,7 @@ import sys
 import time
 from pathlib import Path
 
-from .util import git, qz_home
+from .util import git, project_dir, qz_home
 
 SCHEMA = 1
 TEXT_MAX = 10_000
@@ -878,9 +878,32 @@ def _fmt_msg(d: dict, indent: str = "", reply_: bool = False) -> list[str]:
     return out
 
 
-def view_html(con) -> str:
+def records_html(proj: Path | None) -> str:
+    """The work's records, worded by status: settled plainly, running as ongoing, to redo with why, replaced with who
+    changed it. Discarded work is never shown, and nothing running is ever shown as done."""
+    if proj is None:
+        return ""
+    from .brand import esc
+    try:
+        from . import records
+        s = records.summary(proj)
+    except Exception:
+        return ""
+    if not s["lines"]:
+        return ""
+    by_story: dict[str, list[dict]] = {}
+    for ln in s["lines"]:
+        by_story.setdefault(ln["story"], []).append(ln)
+    out = ["<h2>Records of the work</h2>"]
+    for story, lines in by_story.items():
+        items = "".join(f"<li class='{esc(x['status'])}'>{esc(x['text'])}</li>" for x in lines[:80])
+        out.append(f"<section><div class='card'><p><b>{esc(story)}</b></p><ul>{items}</ul></div></section>")
+    return "".join(out)
+
+
+def view_html(con, proj: Path | None = None) -> str:
     from .brand import esc, page
-    parts = []
+    parts = [records_html(proj)]
     for c in channels(con):
         parts.append(f"<h2>{esc(c['channel'])}</h2>")
         for t in read_channel(con, c["channel"], limit=200)["threads"]:
@@ -1023,7 +1046,7 @@ def _run(a, con, who, path: Path) -> int:
         _out(a, {"as": shown(*who), "board": str(path)}, [f"{shown(*who)} on {path}"])
     elif c == "view":
         out = Path(a.out) if a.out else path.parent / "board.html"
-        out.write_text(view_html(con), encoding="utf-8")
+        out.write_text(view_html(con, project_dir()), encoding="utf-8")
         _out(a, {"page": str(out)}, [f"Wrote {out}"])
     elif c == "tasks":
         return _run_tasks(a, con, who)

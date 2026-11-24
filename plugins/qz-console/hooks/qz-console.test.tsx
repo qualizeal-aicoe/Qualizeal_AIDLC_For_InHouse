@@ -45,6 +45,17 @@ test('the guard rule id and the run status line are read from the harness words'
   expect(runFrom('[qz-ledger] Run R-7 · lane bid · stage pricing · stage tokens 12,000/60,000.')).toEqual({ id: 'R-7', lane: 'bid', stage: 'pricing', used: 12000, limit: 60000 })
   expect(runFrom('[qz-ledger] Run R-8 · lane deliver · stage build · stage tokens 1,000/9,000 · tests not run since the last change.')?.tests).toBe('not run since the last change')
   expect(runFrom('[qz-ledger] Run R-8 · lane deliver · stage build · stage tokens 1,000/9,000 · tests passed 42.')).toEqual({ id: 'R-8', lane: 'deliver', stage: 'build', used: 1000, limit: 9000, tests: 'passed 42' })
+  const withRecords = runFrom('[qz-ledger] Run R-9 · lane deliver · stage build · stage tokens 1,000/9,000 · tests passed 42. Records: 3 settled, 1 ongoing, 2 to redo.')
+  expect(withRecords?.tests).toBe('passed 42')
+  expect(withRecords?.records).toBe('3 settled, 1 ongoing, 2 to redo')
+  expect(runFrom('[qz-ledger] Run R-9 · lane deliver · stage build · stage tokens 1,000/9,000. Records: 1 ongoing.')?.records).toBe('1 ongoing')
+  expect(runFrom('[qz-ledger] Run R-9 · lane deliver · stage build · stage tokens 1,000/9,000.')?.records).toBeUndefined()
+})
+
+test('the band words the run\'s records by status and never says ongoing work is done', () => {
+  const b: Board = { entries: [], counts: {}, run: { lane: 'deliver', key: 'QZ-12', stage: 'code-generation', used: 0, limit: 900000, records: '3 settled, 1 ongoing, 2 to redo' } }
+  expect(describeNow(b)).toBe('DELIVER · QZ-12 · stage code-generation · 0% of stage budget · records 3 settled, 1 ongoing, 2 to redo')
+  expect(describeNow(b)).not.toContain('done')
 })
 
 test('the map draws on both themes and says where the run is', () => {

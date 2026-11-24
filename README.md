@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.6.1
+# QualiZeal AI-DLC Studio · 1.7.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -200,6 +200,30 @@ why <file>` says why a file changed and at whose request from git alone. A short
 it lives (`# shortcut: <limit>, <when to upgrade>`) and listed by `qz debt`, and the band above the prompt says
 whether the tests ran after the last change.
 
+### When the work changes while it runs
+
+People change their minds in the middle of a stage, and the Studio expects it. While a run is open, each message is
+read for what it does to the work in progress: an addition, a correction, a separate request, a cancel or a progress
+question. A reply to the agent's own question passes through. When the signs are weak or point two ways (below 80%
+confidence) the agent asks one plain question instead of guessing. Every file a stage writes is kept as a record with
+its story and what it was built from, so `qz records correct <file> --why "<their words>"` marks exactly the work built
+on it to redo, and nothing else. The board, the band above the prompt and the report card word each record by its
+status: settled work plainly, running work as ongoing, work to redo with why, replaced work with who changed it.
+
+The person can go back, redo, skip or jump in any lane (`qz stage back requirements --why "the scope changed"`). Each
+move keeps their words and what it undid, and the report card names every skipped stage once. A correction at a gate
+can become a rule (`qz rules propose`): it is refused, with the decision named, if it would undo a team decision; a
+person keeps it; it applies from the next stage; and where it can, it becomes a check or a gold case that fails the
+change that breaks it, so the same correction is not needed twice.
+
+Across a team: right after an agent edits a function, the Studio says which teammate's open branch also changes it and
+whether the two clash line by line. `qz team publish` puts each repository's decisions and team rules on a `qz/team`
+branch, written with git plumbing so nothing is checked out, and `qz team view` reads every repository's that shares
+the team remote (sharing one is a person's choice in `.qz/config.json`, never across clients). With
+`qz team setup`, git merges two branches' records entry by entry: constraints add up, a correction wins, a decision
+resting on something that changed is worked out again, the later finding wins, progress notes stay on their own
+branch, and anything else waits for a person. Files and git only: no server, and nothing leaves the machines.
+
 ## A live session
 
 [docs/LIVE-SESSION.md](docs/LIVE-SESSION.md) is the plan for an instructed session: what everyone does five days and
@@ -270,6 +294,27 @@ It was recorded with 1.0.0; since 1.0.1 a refusal also says what it looked for, 
 
 ## What was run, and what was not
 
+Run on 24 November 2026 for 1.7.0, here in a Linux sandbox (Python 3.13) before its pull request; when the pull
+request opens, CI runs all of it again on Windows, Linux and macOS:
+- **The Studio's tests**: 570 passed and 2 skipped (the two that need the internal pricing workbook), 28 of them new
+  in 1.7.0 for the records and moves, the mid-run messages, the learning loop and the team.
+- **The mid-run gold set** (`qz midrun check`): 20 messages, 17 labelled right and 3 asked about, none wrong; 4 replies
+  passed through; 6 stage moves found with their stage.
+- **The guard's red-team**, 182 of 182, six of them new: keeping or retiring a rule, the merge driver, and the calls
+  that need no question.
+- **qz-console 1.1.0**: its 14 tests in Claude Code 2.1.331's mod test runner, and `claude plugin validate`.
+- **The harness bench**, 17 sessions with no change from the baseline and the same 2,635 harness tokens; the Studio's
+  own evals, tool 237 of 237, response 9 of 9, outcome 13 of 13; the standards, 8 of 8 met.
+- **Git, for real, in the tests**: two clones of one repository through a bare remote, each seeing the other's unmerged
+  change to the same function and nothing else, the clash read from `git merge-file`; a `git merge` of two branches'
+  records through the installed merge driver, every case settled by its rule but one, which waited for a person; the
+  team view published with git plumbing from two repositories into one shared bare remote and read back, with HEAD,
+  the index and the working tree unchanged.
+- **A rule that became a gold case**, run through the eval kit's runner against a small adapter: passing, then failing
+  on that case alone after the change that breaks it.
+- 1.6.1, the release before this one, ran here the same way (542 Studio tests; all seven agent starters 24 of 24 gold
+  cases) and goes through CI with its own pull request. No starter changed in 1.7.0.
+
 1.6.0 adds the night lane and changes nothing else, and was checked the same way as 1.5.0: the full test suite with
 the night's 13 new tests, the red-team, the evals and the bench in CI on Windows, Linux and macOS through its release
 pull request. The night's tests run whole nights against a stand-in for Claude Code (a limit and a resume, a fix
@@ -321,6 +366,10 @@ Run on 24 November 2026 for 1.5.0:
   credential proxy; the handbook demo end to end with the real models, for 1.0.2.
 
 Not run:
+- **1.7.0 in CI.** Everything listed for 1.7.0 above ran here; CI runs it on Windows, Linux and macOS with the pull
+  request.
+- **A real team on the team view.** It was tested with repositories and a remote on one machine; nobody has shared one
+  between two laptops through GitHub yet.
 - **An attendee's own laptop.** The first bootstrap on a QualiZeal machine is the real test; the doctor's report says
   what is missing. The likely surprises are a company proxy or a network that re-signs HTTPS, and the doctor checks
   for both.
@@ -342,7 +391,7 @@ Not run:
 - **A person working in a live Claude Code session with the hooks.** The hooks were started exactly as Claude Code
   starts them, with the input it sends, but no interactive session was recorded.
 - The GitHub agent on GitHub; the status line on a Pro, Max or Ultra sign-in; organisation sync from this repository.
-- Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.6.1 is for Claude Code; they are on the roadmap (1.11.0).
+- Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.7.0 is for Claude Code; they are on the roadmap (1.11.0).
 - A night against a live model, and the night workflow on GitHub (see the top of this section).
 - A client's own identity provider. The starters' OIDC checks ran against a test key and the proxy mode against
   headers from a test client; the first sign-in through a client's provider is the real test. One SQLite state

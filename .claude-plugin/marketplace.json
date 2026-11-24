@@ -13,7 +13,7 @@
     {
       "name": "qz-console",
       "source": "./plugins/qz-console",
-      "description": "QualiZeal console: a live map beside the chat of the AI-DLC harness at work, with the run's lane, stage, token budget and which stations filled the context. Runs in Claude Code (terminal and the desktop Code tab)."
+      "description": "QualiZeal console: a live map beside the chat of the AI-DLC harness at work, with the run's lane, stage, token budget, the status of its records and which stations filled the context. Runs in Claude Code (terminal and the desktop Code tab)."
     }
   ]
 }

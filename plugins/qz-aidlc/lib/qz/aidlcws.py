@@ -46,6 +46,7 @@ services/*
 .qz/outputs/
 .qz/memory/history/
 .qz/practices.proposed.json
+.qz/team/
 .qz/*.lock
 """
 SERVICES_README = """# Service repositories
@@ -90,9 +91,11 @@ def outputs(space: str = "default") -> list[dict]:
         {"what": "Code knowledge", "where": f"{sp}/codekb/", "git": "committed", "how": mr_ws, "probe": f"{sp}/codekb/index.md"},
         {"what": "Team knowledge: documents and their catalog", "where": f"{sp}/knowledge/", "git": "committed", "how": mr_ws, "probe": f"{sp}/knowledge/documents/policy.md"},
         {"what": "Team practices and QualiZeal settings", "where": ".qz/practices.json, .qz/config.json", "git": "committed", "how": mr_ws, "probe": [".qz/practices.json", ".qz/config.json"]},
+        {"what": "The work's records (what each stage wrote and from what) and the rules people kept at gates", "where": ".qz/records/, .qz/rules.jsonl",
+         "git": "committed", "how": mr_ws + "; records merge entry by entry (qz team setup)", "probe": [".qz/records/QZ-1.jsonl", ".qz/rules.jsonl"]},
         {"what": "Code, tests and the team decisions about the code", "where": "services/<repo>/ (docs/decisions/ inside it)", "git": "its own repository", "how": "one merge request per story, squash-merged into master by a person", "probe": "services/quotes/src/app.ts"},
         {"what": "Per-user cursors: the space and intent you are on", "where": f"aidlc/active-space, {sp}/intents/active-intent", "git": "ignored", "how": "never shared", "probe": ["aidlc/active-space", f"{sp}/intents/active-intent"]},
-        {"what": "Runs, ledgers, report cards, context store, code graph, board", "where": ".qz/runs/, .qz/ctx/, .qz/graph/, .qz/board/", "git": "ignored", "how": "never shared", "probe": [".qz/runs/r1/ledger.json", ".qz/ctx/ctx.sqlite", ".qz/graph/graph.db", ".qz/board/board.db"]},
+        {"what": "Runs, ledgers, report cards, context store, code graph, board, branch cache", "where": ".qz/runs/, .qz/ctx/, .qz/graph/, .qz/board/, .qz/team/", "git": "ignored", "how": "never shared", "probe": [".qz/runs/r1/ledger.json", ".qz/ctx/ctx.sqlite", ".qz/graph/graph.db", ".qz/board/board.db", ".qz/team/cache.json"]},
     ]
 
 

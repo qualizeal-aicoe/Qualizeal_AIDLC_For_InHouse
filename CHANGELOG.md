@@ -3,6 +3,85 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.7.0 · 24 November 2026
+
+Work that changes while it runs. A message the person sends in the middle of a stage is read as an addition, a
+correction, a separate request, a cancel or a progress question, and below 80% confidence the Studio asks instead of
+guessing. Every record a stage writes carries its story and what it was built from, so a correction marks exactly the
+work built on it and only that is redone. The person can go back, redo, skip or jump in every lane, in their own
+words. A correction at a gate becomes a rule that is checked against the team's decisions, applies from the next
+stage and, where one fits, becomes a check or a gold case. And teammates' open branches are named the moment an edit
+touches the same function, with a team view of every repository's decisions and an entry-by-entry merge of the
+records two branches wrote.
+
+### Added
+
+- **Changes in the middle of a run.** While a run is open, the prompt hook labels each message the person sends as an
+  addition, a correction, a separate request, a cancel or a progress question, from cues in `policy/qz-midrun.json`
+  (no model is called). A reply to the agent's own question and an approval pass through unlabelled. Below the 0.8
+  floor the conductor is told to ask one short question in plain words instead of acting on a guess. The rule travels
+  in the hook only while a run is open, so the always-loaded context does not grow. `qz midrun check` runs the gold
+  set: 20 mid-run messages (17 labelled right, 3 asked about, none wrong), 4 replies and 6 stage moves.
+- **Records with their sources.** `.qz/records/<story>.jsonl` (committed) keeps every file a stage writes, with its
+  story, stage, who wrote it, its status and the records it was built from: what the stage read before writing it, a
+  `built-from:` list in its front matter, or `qz records link`. `qz records correct <path> --why "<their words>"`
+  reopens a record, keeps the correction as a note and marks exactly the work built on it, however far down, to redo;
+  if the reopened record ends unchanged, that work goes back to settled. `qz records discard`, `replace` and `settle`
+  cover the rest; a sealed output and an accepted review settle work.
+- **Each record worded by its status**, the same way on the board (`qz board view`), the console's band and the report
+  card: settled work plainly, running work as ongoing, work to redo with why, replaced work with who changed it and
+  when, and discarded work never. Running work is never shown as done.
+- **Stage navigation in every lane.** `qz stage back|redo|skip|jump [<stage>] --why "<their words>"`, and the stage
+  tool's new `move` and `why`. A lane's stages are the ones its page records; the deliver lane uses the AI-DLC stages.
+  Back and redo reopen the stage's records and mark only the work built on them to redo; skip discards the stage's
+  unfinished drafts; a jump settles the current stage and skips the ones between. Each move keeps the person's words,
+  who asked, what it undid and what it skipped (`qz stage moves`), and the report card names each skipped stage once.
+  When the person names a stage vaguely ("go back to design" where four stages fit), the Studio asks which. In the
+  deliver lane the run follows the AI-DLC engine's state again only when the engine itself moves on.
+- **A learning loop.** `qz rules propose "<rule>" [--scope project|team]` turns a correction at a gate into a proposed
+  rule. It is refused, with the decision named, when it would undo a live team decision (a number the decision fixed, an
+  approach it chose or ruled out), and refused with the rule named when it contradicts a kept rule or repeats one. It
+  is kept only with the person's yes (`qz rules keep`, which the guard asks about: QZ-ASK-RULE), applies from the next
+  stage (the prompt hook brings the rules in force at each stage change), and becomes something that fails a change
+  that breaks it: a check over the files (`--forbid` or `--require`, or derived from "never use `X`"), run by
+  `qz rules check` and by `ship_check`, or a gold case (`--gold`) added to the project's `evals/gold.jsonl`. A message
+  that repeats a kept rule is named as one, so the person hears it was missed.
+- **Teammates' open branches, right after an edit.** When an agent edits a function that a teammate's open branch also
+  changes (from the remote-tracking branches git already has), the Studio names the branch, whose it is and whether the
+  two clash line by line, decided by `git merge-file` on copies, never in the working tree. `qz team overlaps` shows
+  the same for every changed file.
+- **The team view.** `qz team publish` writes this repository's live decisions and team rules onto the `qz/team`
+  branch with git plumbing only (hash-object, mktree, commit-tree, update-ref): HEAD, the index and the working tree
+  are never touched, and pushing the branch is the person's step. Repositories that share a team remote (a person
+  opts in with `"team": {"shared": true}`) read each other's with `qz team fetch` and `qz team view` (text, JSON or a
+  page); a decision that says `reuses: <repo>/<id>`
+  counts as a reuse. Team rules published by other repositories join the rules in force.
+- **Records merged entry by entry.** `qz team setup --yes` installs a git merge driver for `.qz/records/*.jsonl` (a
+  `.gitattributes` line and this clone's `.git/config`; the guard asks: QZ-ASK-TEAM-SETUP). Two branches' records are
+  reconciled by a rule for each type: constraints add up, a correction wins, a decision is worked out again when
+  something it rests on changed, the later finding wins, progress notes stay on their own branch, and anything else is
+  kept as a question for a person (`qz records questions`, `qz records resolve <id> ours|theirs`).
+- **qz-console 1.1.0**: the band shows the run's records by status (`records 3 settled, 1 ongoing, 2 to redo`).
+
+### Changed
+
+- The stage tool records moves as well as stages. The decisions tool takes `[rules, ...]` and `[team, ...]`.
+  `ship_check` adds a team rules row when a project has kept rules.
+- Four tool descriptions were tightened so the Studio still costs under 8,000 tokens before any work (7,981, from 7,992
+  in 1.6.1) with the new moves, rules and team view listed.
+- The shared AI-DLC workspace commits `.qz/records/` and `.qz/rules.jsonl` and ignores the branch cache `.qz/team/`.
+
+### Limits
+
+- Records come from Claude Code's file tools. A file a shell command writes is not registered (`qz records link` adds
+  it by hand), and a record's sources are what the stage read, which can include more than it used.
+- The mid-run cues are English and pattern-based; 1.8.0 measures a small typed-decision model against them.
+- Overlaps see only the branches git has fetched; a teammate's unpushed work is invisible until they push it.
+- A team rule's check runs in the repository that kept it; other repositories see the rule text in the team view.
+- The team view goes to the repository's own remote. Publishing to a shared remote, where other repositories read it,
+  needs `"team": {"shared": true}` in `.qz/config.json`, a change the guard asks a person to confirm; never share one
+  across clients.
+
 ## 1.6.1 · 24 November 2026
 
 Production behaviour: every agent starter earns its way to acting alone (shadow, assist, auto), checks a tool's
