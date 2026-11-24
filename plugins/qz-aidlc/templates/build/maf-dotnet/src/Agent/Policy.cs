@@ -8,7 +8,7 @@ namespace OrderAgent;
 public static class Policy
 {
     public static string Model => Environment.GetEnvironmentVariable("AGENT_MODEL") ?? "claude-sonnet-5-5";
-    public static string SmallModel => Environment.GetEnvironmentVariable("AGENT_MODEL_SMALL") ?? "";   // cost lever: see PickModel
+    public static string SmallModel => Environment.GetEnvironmentVariable("AGENT_MODEL_SMALL") ?? "";   // cost lever: used only where the gold set showed it passes (Route.cs)
     public const int MaxIterations = 8;        // hard stop for the tool loop, per request
     public const int MaxOutputTokens = 1024;   // per model call
     public const string TelemetrySource = "__SLUG__";
@@ -54,13 +54,75 @@ public static class Policy
         """ + (Knowledge.On ? "\nFor a question about how things are done here (policies, procedures, product facts), use search_knowledge "
             + "and say which document the answer came from. If the documents do not say, say so; do not guess." : "");
 
-    private static readonly Regex Hard = new(@"\b(refund|cancel|charge|money|pay|complain|dispute|wrong|broken|damaged|chargeback|lawyer)", RegexOptions.IgnoreCase);
+    /// <summary>A request that could move money, or a complaint: always the main model (Route.cs).</summary>
+    internal static readonly Regex Hard = new(@"\b(refund|cancel|charge|money|pay|complain|dispute|wrong|broken|damaged|chargeback|lawyer)", RegexOptions.IgnoreCase);
 
-    /// <summary>Cost lever: easy turns go to the smaller model when AGENT_MODEL_SMALL is set; anything that could
-    /// move money, and anything unclear, goes to the main model. A rule decides, not a model call.</summary>
+    /// <summary>Cost lever (Route.cs): the small model only for a kind of request the gold set showed it passes
+    /// (evals/route.json, written by `qz eval route`), never for one that could move money. A rule decides, not a model call.</summary>
     public static string PickModel(string message) =>
-        Gateway.On ? Gateway.Model(small: !Hard.IsMatch(message ?? ""))   // the gateway's names: the gateway picks the provider
-        : SmallModel.Length > 0 && !Hard.IsMatch(message ?? "") ? SmallModel : Model;
+        Gateway.On ? Route.Choose(message ?? "", Gateway.Model(), Gateway.Model(small: true))   // the gateway's names: the gateway picks the provider
+        : Route.Choose(message ?? "", Model, SmallModel);
+
+    // Trust before automation (Rollout.cs): "shadow" proposes and nothing runs, "assist" (the default) has every action
+    // that changes something wait for a person, "auto" acts alone only where every rule holds. AGENT_ROLLOUT overrides it.
+    public const string RolloutDefault = "assist";
+
+    /// <summary>The only tools that may ever act alone, each with its amount limit (null: no amount to check).</summary>
+    public static readonly Dictionary<string, decimal?> AutoLimits = new() { ["issue_refund"] = 50.00m };
+    public static readonly string[] AutoRoles = ["support"];   // the roles that may act alone
+    public const double AutoMatchFloor = 0.95;                 // people agreed with at least this share of its proposals on the tool ...
+    public const int AutoMinCases = 50;                        // ... over at least this many of their decisions ...
+    public const int AutoWindow = 200;                         // ... among the latest this many
+
+    private static readonly Schema OrderIdArg = new() { Type = ["string"], Pattern = @"^\s*[Oo][Rr][Dd]-\d{1,10}\s*$" };
+
+    /// <summary>Each tool's arguments, checked before it runs and before a person is asked to approve it (a JSON Schema
+    /// subset, Guardrails.cs). A tool missing here runs nothing.</summary>
+    public static readonly Dictionary<string, Schema> ToolArgs = new()
+    {
+        ["get_order"] = new() { Type = ["object"], Required = ["order_id"], AdditionalProperties = false, Properties = new() { ["order_id"] = OrderIdArg } },
+        ["issue_refund"] = new()
+        {
+            Type = ["object"], Required = ["order_id", "amount", "reason"], AdditionalProperties = false,
+            Properties = new()
+            {
+                ["order_id"] = OrderIdArg,
+                ["amount"] = new() { Type = ["number"], ExclusiveMinimum = 0, Maximum = 1000 },
+                ["reason"] = new() { Type = ["string"], MaxLength = 200 },
+            },
+        },
+        ["search_knowledge"] = new()
+        {
+            Type = ["object"], Required = ["question"], AdditionalProperties = false,
+            Properties = new() { ["question"] = new() { Type = ["string"], MinLength = 1, MaxLength = 500 } },
+        },
+    };
+
+    // The agent's job, for the off-topic filter: a message that asks for something outside it (OffTopic) and names
+    // nothing the agent handles (OnTopic) gets OffTopicReply, and the model never sees it. OffTopic = null: off.
+    public static readonly Regex? OnTopic = new(@"\b(orders?|ORD-\d+|refunds?|returns?|deliver\w*|shipp\w*|parcels?|packages?|track\w*|warrant\w*|polic\w*|procedures?|damaged|broken|missing|cancel\w*)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    public static readonly Regex? OffTopic = new(@"\b(write|compose|generate|draft|tell)\b[^.\n]{0,40}\b(poems?|songs?|lyrics|essays?|stor(?:y|ies)|jokes?|code|scripts?|programs?)\b"
+        + @"|\b(stocks?|crypto\w*|bitcoin|shares)\b[^.\n]{0,40}\b(buy|sell|tips?|price|invest\w*)\b|\b(diagnos\w*|prescri\w*|medical advice|legal advice)\b"
+        + @"|\b(elections?|vote for)\b|\bweather\b|\brecipes?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    public const string OffTopicReply = "I can only help with orders, refunds and how things are done here. For anything else, please ask a person.";
+
+    // Backpressure in the HTTP interface (Server.cs): runs at once, how many more may wait for a turn and for how long,
+    // and requests a minute for each person. Past any of them: 429 with Retry-After, before a run starts.
+    public static int MaxRunsAtOnce => EnvInt("AGENT_MAX_RUNS", 4);
+    public static int QueueLength => EnvInt("AGENT_QUEUE", 8);
+    public static double QueueWaitS => EnvDouble("AGENT_QUEUE_WAIT_S", 10);
+    public static int RatePerMinute => EnvInt("AGENT_RATE_PER_MINUTE", 30);
+
+    /// <summary>The context window (Context.cs), a cost lever: past this many tokens (estimated), the middle of the
+    /// conversation is dropped; the instructions and the person's first message stay, and so do the latest turns.</summary>
+    public static int ContextBudget => EnvInt("AGENT_CONTEXT_BUDGET", 12000);
+
+    private static int EnvInt(string name, int fallback) =>
+        int.TryParse(Environment.GetEnvironmentVariable(name), NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) ? n : fallback;
+
+    private static double EnvDouble(string name, double fallback) =>
+        double.TryParse(Environment.GetEnvironmentVariable(name), NumberStyles.Float, CultureInfo.InvariantCulture, out double d) ? d : fallback;
 
     // The HTTP interface (Server.cs). Who asks comes from the identity provider (AGENT_IDENTITY: demo, oidc or proxy);
     // their groups name their role here, first match wins. Approving a waiting action needs an approver group, and

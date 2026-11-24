@@ -6,6 +6,13 @@ every layer. When the person or the team chooses a vendor, record it (practices 
 It reads the dependency files (pyproject.toml, requirements*.txt, package.json, go.mod, *.csproj) and the model ids
 in the code. It does not run the project.
 
+Model licences: every open-weight model named in the code or its configuration is checked against its licence. One
+under an OSI-approved licence (Apache-2.0, MIT) is open. One under its maker's own terms (Meta's Llama licence, Google's
+Gemma terms before Gemma 4, NVIDIA's open model licence, Mistral's non-production and research licences, anything
+CC BY-NC) is a vendor licence: it fails the gate until a live team decision in docs/decisions/ names it, because
+those terms limit use (who may use it, for what, with whose name on it) in ways a client must accept on purpose.
+Tools whose names start like a model (llama.cpp, LlamaIndex, LlamaParse, llamafile) are not models.
+
     qz stack [PATH] [--json] [--gate]     with --gate, exit 1 when a vendor layer is neither open-routable nor chosen
     qz stack --studio                     the Studio's own stack
 """
@@ -65,6 +72,56 @@ NOTES = {
 }
 
 
+# (pattern for a model name, family, licence, OSI-approved?)
+LICENCES = [
+    (r"\bllama[-_ :]?(?:guard[-_ :]?)?\d[\w.:-]*|\bmeta-llama/[\w.-]+|\bcodellama[\w.:-]*|\bllama(?=[-_:](?:\d|3|4|guard))", "Llama", "Llama Community Licence (Meta)", False),
+    (r"\bgemma[-_ :]?[123](?:\.\d)?(?:[-_:][\w.]+)?\b", "Gemma 1 to 3", "Gemma Terms of Use (Google)", False),
+    (r"\bgemma[-_ :]?4[\w.:-]*", "Gemma 4", "Apache-2.0", True),
+    (r"\b(?:nvidia/)?(?:llama-[\w.-]*nemotron|nemotron)[\w.:-]*", "NVIDIA Nemotron", "NVIDIA Open Model License", False),
+    (r"\bcodestral[\w.:-]*", "Codestral", "Mistral Non-Production Licence", False),
+    (r"\bmistral[-_ ]large[\w.:-]*|\bpixtral[-_ ]large[\w.:-]*|\bministral[\w.:-]*", "Mistral research models", "Mistral Research Licence", False),
+    (r"\bc4ai[\w.-]*|\bcommand[-_ ]r(?:7b|\+|[-_ ]plus)?\b|\baya[-_ ](?:expanse|vision)[\w.-]*", "Cohere open weights", "CC BY-NC 4.0", False),
+    (r"\bqwen\d*(?:\.\d+)?[\w.:-]*", "Qwen", "Apache-2.0 (most sizes; check the model card of the size you pull)", True),
+    (r"\bgpt-oss[\w.:-]*", "gpt-oss", "Apache-2.0", True),
+    (r"\bgranite[\w.:-]*", "Granite", "Apache-2.0", True),
+    (r"\bdeepseek[\w.:-]*", "DeepSeek", "MIT", True),
+    (r"\b(?:mistral|mixtral)[-_ :]?(?:7b|8x7b|8x22b|small|nemo)[\w.:-]*|\bdevstral[\w.:-]*|\bmagistral[\w.:-]*", "Mistral open models", "Apache-2.0", True),
+    (r"\bphi-?[34][\w.:-]*", "Phi", "MIT", True),
+    (r"\bolmo[\w.:-]*|\bsmollm[\w.:-]*", "OLMo / SmolLM", "Apache-2.0", True),
+]
+NOT_MODELS = r"llama[._-]?cpp|llama[._-]?index|llamaindex|llama[._-]?parse|llamaparse|llamafile|llama[._-]?stack|ollama"
+MODEL_FILES = r"(^|/)(tests?|evals?|docs?|corpus|data|fixtures|\.agent)/|\.md$|lock|\.sum$|\.jsonl$"
+
+
+def licences(root: Path, repo=None) -> list[dict]:
+    """Each open-weight model named in the code or its configuration, with its licence, and whether a live team
+    decision records it (one that names the model or its family)."""
+    from .. import decisions as D
+    repo = repo or S.Repo(root)
+    live = D.live(D.load(root))
+    found: dict[str, dict] = {}
+    for rx, family, licence, osi in LICENCES:
+        for ref in repo.grep(rx, code_only=False, flags=re.I, exclude=MODEL_FILES):
+            path, _, line = ref.rpartition(":")
+            try:
+                text = (root / path).read_text(encoding="utf-8", errors="ignore").splitlines()[int(line) - 1]
+            except (OSError, ValueError, IndexError):
+                continue
+            names = [m.group(0) for m in re.finditer(rx, re.sub(NOT_MODELS, " ", text, flags=re.I), re.I)]   # a tool's name is not a model
+            if not names:
+                continue
+            f = found.setdefault(family, {"family": family, "licence": licence, "osi": osi, "names": set(), "files": set(), "decision": None})
+            f["names"].update(names)
+            f["files"].add(ref)
+    for f in found.values():
+        if not f["osi"]:
+            words = [f["family"].split()[0].lower()] + sorted({n.lower() for n in f["names"]})
+            hit = next((d for d in live if any(w in d.text.lower() for w in words)), None)
+            f["decision"] = hit.id if hit else None
+        f["names"], f["files"] = sorted(f["names"])[:6], sorted(f["files"])[:3]
+    return sorted(found.values(), key=lambda x: (x["osi"], x["family"]))
+
+
 def _deps(root: Path) -> list[tuple[str, str]]:
     """(name, file) for every declared dependency."""
     out: list[tuple[str, str]] = []
@@ -115,8 +172,8 @@ def audit(root: Path, vendors: list[str] | None = None) -> dict:
                 seen[key]["files"].append(where)
                 break
     repo = S.Repo(root)
-    vendor_ids = repo.grep(VENDOR_MODEL, code_only=False, exclude=r"(^|/)(tests?|evals?|docs?)/|\.md$|lock|\.sum$")
-    open_ids = repo.grep(OPEN_WEIGHT, code_only=False, flags=re.I, exclude=r"(^|/)(tests?|evals?|docs?)/|\.md$|lock|\.sum$")
+    vendor_ids = repo.grep(VENDOR_MODEL, code_only=False, exclude=r"(^|/)(tests?|evals?|docs?|\.agent)/|\.md$|lock|\.sum$")
+    open_ids = repo.grep(OPEN_WEIGHT, code_only=False, flags=re.I, exclude=r"(^|/)(tests?|evals?|docs?|\.agent)/|\.md$|lock|\.sum$")
     local = repo.grep(LOCAL_ROUTE, flags=re.I)
     layers: dict[str, dict] = {}
     for c in seen.values():
@@ -148,6 +205,16 @@ def audit(root: Path, vendors: list[str] | None = None) -> dict:
             status, why = "vendor", f"tied to {', '.join(vend)}" + (f" ({licence})" if licence else "") + f"; open option: {alt}"
         rows.append({"layer": name, "status": status, "vendors": vend, "why": why,
                      "deps": sorted({d for c in L["open"] + L["vendor"] for d in c["deps"]})[:6], "files": sorted(L["files"])[:3]})
+    for lic in licences(root, repo):
+        if lic["osi"]:
+            status, why = "open", f"{lic['family']} ({', '.join(lic['names'])}): {lic['licence']}"
+        elif lic["decision"]:
+            status, why = "chosen", f"{lic['family']} ({', '.join(lic['names'])}): {lic['licence']}, accepted in decision {lic['decision']}"
+        else:
+            status, why = "vendor", (f"{lic['family']} ({', '.join(lic['names'])}) is under the {lic['licence']}, not an OSI licence: record it in "
+                                     "a team decision (qz decisions note) or use an Apache-2.0 or MIT model (Qwen3, Gemma 4, gpt-oss, Granite, DeepSeek-R1)")
+        rows.append({"layer": "model licence", "status": status, "vendors": [] if lic["osi"] else [lic["licence"]], "why": why,
+                     "deps": lic["names"], "files": lic["files"]})
     return finish(str(root), rows, vendors, open_ids, repo)
 
 

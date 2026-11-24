@@ -54,8 +54,10 @@ def test_an_approval_answered_in_the_same_process_gets_a_new_connection(gw):
     assert "RF-" in r["output"] and {s["auth"] for s in gw} == {"Bearer sk-gateway-test"}
 
 
-def test_an_easy_question_can_go_to_the_gateways_small_model(gw, monkeypatch):
+def test_an_easy_question_can_go_to_the_gateways_small_model(gw, monkeypatch, tmp_path):
     monkeypatch.setenv("AGENT_GATEWAY_MODEL_SMALL", "agent-model-small")
+    (tmp_path / "route.json").write_text('{"small_for": ["lookup"]}')              # what `qz eval route` wrote
+    monkeypatch.setenv("AGENT_ROUTE_FILE", str(tmp_path / "route.json"))
     from agent.app import run
     run("Where is my order ORD-1001?")
     run("ORD-1002 arrived damaged. Please refund it.")

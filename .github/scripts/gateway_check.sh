@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The model gateway end to end for one agent starter, with no model and no account: the project's gold set through the
 # real LiteLLM proxy against two stand-in providers, the traces to a stand-in Langfuse endpoint; then the checks (keys,
-# traces, no prompt text), a failed provider and a spent budget both moving calls to the fallback.
+# traces, no prompt text, the prompt-cache markers), a failed provider and a spent budget both moving calls to the
+# fallback, a canary deployment taking its weighted share, and the exact-match cache answering a repeat.
 #   gateway_check.sh <project dir>        (run from the Studio's checkout; the project was made by `qz build new`)
 set -euo pipefail
 proj=$1
@@ -32,6 +33,7 @@ gateway() {    # config file
   gw=$!; pids+=("$gw")
   wait_for "http://127.0.0.1:4000/health/liveliness" "the LiteLLM proxy"
 }
+lines() { wc -l < "$1" 2>/dev/null || echo 0; }
 ask() {        # model -> which stand-in answered (by the count of lines in each log)
   local before1 before2
   before1=$(wc -l < "$work/primary.jsonl" 2>/dev/null || echo 0); before2=$(wc -l < "$work/fallback.jsonl" 2>/dev/null || echo 0)
@@ -61,8 +63,9 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic%20$(printf '%s' "$lf_auth" | bas
 sleep 8   # the exporters' last batches
 
 echo "== keys, traces and prompt text"
+markers=(); grep -q "cache_control_injection_points" gateway/litellm.yaml && markers=(--cache-markers)
 "${QZ[@]}" gateway verify --standin-log "$work/primary.jsonl" --standin-log "$work/fallback.jsonl" --spans "$work/spans.jsonl" \
-  --secrets "$work/secrets.json" --recordings evals/recordings-gateway --scan .agent/gateway-audit.jsonl
+  --secrets "$work/secrets.json" --recordings evals/recordings-gateway --scan .agent/gateway-audit.jsonl "${markers[@]}"
 
 echo "== a provider that fails: the call goes to the fallback"
 [ "$(ask agent-model)" = primary ] || { echo "::error::the main model did not answer first"; exit 1; }
@@ -77,4 +80,31 @@ kill "$gw"; wait "$gw" 2>/dev/null || true; sleep 1
 gateway "$work/litellm.budget.yaml"
 first=$(ask agent-model); sleep 2; second=$(ask agent-model)
 [ "$first" = primary ] && [ "$second" = fallback ] || { echo "::error::budget: first $first, then $second (wanted primary, then fallback)"; exit 1; }
-echo "Gateway check: the gold set, the keys, the traces, a failed provider and a spent budget all passed"
+echo "== a canary: a second deployment of the main model takes its weighted share (1 in 4)"
+kill "$gw"; wait "$gw" 2>/dev/null || true; sleep 1
+"${QZ[@]}" gateway standin --port 4012 --name canary --log "$work/canary.jsonl" > "$work/canary.log" 2>&1 & pids+=("$!")
+wait_for "http://127.0.0.1:4012/health" "the canary stand-in"
+"${QZ[@]}" gateway config --src gateway/litellm.yaml --out "$work/litellm.canary.yaml" --canary http://127.0.0.1:4012
+gateway "$work/litellm.canary.yaml"
+p0=$(lines "$work/primary.jsonl"); c0=$(lines "$work/canary.jsonl")
+for i in $(seq 1 40); do
+  curl -fsS http://127.0.0.1:4000/v1/chat/completions -H "Authorization: Bearer $gateway_key" -H "Content-Type: application/json" \
+    -d "{\"model\": \"agent-model\", \"messages\": [{\"role\": \"user\", \"content\": \"Where is my order ORD-100$((i % 3 + 1))? ($i)\"}]}" > /dev/null
+done
+p1=$(( $(lines "$work/primary.jsonl") - p0 )); c1=$(( $(lines "$work/canary.jsonl") - c0 ))
+echo "primary $p1, canary $c1 of 40"
+[ "$c1" -ge 2 ] && [ "$c1" -le 20 ] && [ "$p1" -ge 20 ] || { echo "::error::canary split: primary $p1, canary $c1 of 40 (wanted about 30 and 10)"; exit 1; }
+
+echo "== the exact-match cache: a repeat is answered without the provider"
+kill "$gw"; wait "$gw" 2>/dev/null || true; sleep 1
+"${QZ[@]}" gateway config --src gateway/litellm.yaml --out "$work/litellm.cache.yaml" --cache
+gateway "$work/litellm.cache.yaml"
+before=$(( $(lines "$work/primary.jsonl") + $(lines "$work/fallback.jsonl") ))
+for i in 1 2; do
+  curl -fsS http://127.0.0.1:4000/v1/chat/completions -H "Authorization: Bearer $gateway_key" -H "Content-Type: application/json" \
+    -d '{"model": "agent-model", "messages": [{"role": "user", "content": "Where is my order ORD-1002? (cache check)"}]}' > /dev/null
+  sleep 1
+done
+after=$(( $(lines "$work/primary.jsonl") + $(lines "$work/fallback.jsonl") ))
+[ $((after - before)) -eq 1 ] || { echo "::error::cache: $((after - before)) calls reached a provider for two identical requests (wanted 1)"; exit 1; }
+echo "Gateway check: the gold set, the keys, the traces, the cache markers, a failed provider, a spent budget, a canary and the cache all passed"

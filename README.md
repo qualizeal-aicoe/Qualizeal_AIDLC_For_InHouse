@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.5.0
+# QualiZeal AI-DLC Studio · 1.6.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -138,7 +138,7 @@ account. Each cloud's README ends with what the template does not do.
 
 ## The QualiZeal standards
 
-Everything the Studio builds, and the Studio itself, meets seven standards. `qz standards` prints one scorecard, and on
+Everything the Studio builds, and the Studio itself, meets eight standards. `qz standards` prints one scorecard, and on
 GitHub it lands on the pull request's checks page. The CI of every starter that carries the Studio's kit (11 of the 13)
 fails without it; the two RAG kits carry no kit and gate on their own golden questions, so the Deliver lane runs the
 scorecard for them before a change is called done.
@@ -148,12 +148,13 @@ scorecard for them before a change is called done.
 | Six guardrails | Input filter, output filter, tool allowlist, human approval, step limits and sandboxed execution, each with the file and line that shows it |
 | EU AI Act | A record in `docs/ai-act/`: the risk class (prohibited, high-risk, limited or minimal), the role, the EU link, and evidence for every obligation that brings. Every agent result carries `ai_notice` and a machine-readable `ai_generated`; the knowledge kits show the notice on the page. The Studio builds to the Act whether or not a system reaches the EU, and the class is a draft until a person confirms it |
 | Open source first | Each AI layer (model, runtime, framework, durable execution, vector store, evals, tracing) is open, or tied to a vendor by a recorded choice. The framework-neutral starters run live on an open-weight model on your own machine by default (`qwen3:8b` on Ollama); picking a vendor starter records the vendor |
-| Cost levers | Prompt caching on the fixed prefix, easy turns routed to a smaller model (`AGENT_MODEL_SMALL`), batch where work can wait, a cache for repeat questions that never crosses an access boundary, capped context, and smaller models for narrow work |
+| Cost levers | Prompt caching on the fixed prefix (marked by the agent and, behind the gateway, by `cache_control_injection_points`), a smaller model only for the kinds of request the gold set showed it passes (`qz eval route` writes `evals/route.json`; money never), batch where work can wait, a cache for repeat questions that never crosses an access boundary, capped context, and smaller models for narrow work |
 | Solution shape | The same fourteen parts in every solution (entry, agent, tools, model, prompts, guardrails, limits, interface, knowledge, tracing, tests, evals, delivery, docs), each named in `.qz/solution.json` where it lives or why it does not apply; `.env` ignored and never tracked; `.env.example` names every variable the code reads. `qz structure pack` writes `docs/solution.md` with the same eight sections every time |
 | Go-live readiness | The nine gates an enterprise checks before go-live (single sign-on, roles, data residency, personal data, audit log, network isolation, vendor review, data processing, penetration test), each built into the code and named in `.qz/golive.json`. Before production a named person signs each one (`qz golive --gate`); see [docs/GO-LIVE.md](docs/GO-LIVE.md) |
-| Agent evals | Every case is checked at three levels: tool (the right tool, arguments and order), response (one reply, grounded in what the tools returned) and outcome (what the session changed and how it ended), each with a floor and at least three cases; CI runs the set, and `qz eval monitor` scores live traffic from the audit log at the same levels; see [docs/EVALS.md](docs/EVALS.md) |
+| Agent evals | Every case is checked at three levels: tool (the right tool, arguments and order), response (one reply, grounded in what the tools returned) and outcome (what the session changed and how it ended), each with a floor and at least three cases; CI runs the set, and `qz eval monitor` scores live traffic from the audit log at the same levels and, with `--slo`, against each agent's targets (errors, latency, grounded replies, waits for a person, cost per run); see [docs/EVALS.md](docs/EVALS.md) |
+| Controls | `docs/controls.md` maps every control to the EU AI Act, the OWASP Top 10 for LLM applications (2025) and the NIST AI RMF, and each row names the gold case, file or check that proves it. The check fails when any evidence is missing, or when one of the ten OWASP risks, Articles 9 to 15 and 50, or the four NIST functions has no row. Required wherever the code defines tools |
 
-All 13 starters meet all seven the moment they are created; `tests/test_standards.py` creates each one and checks.
+All 13 starters meet all eight the moment they are created; `tests/test_standards.py` creates each one and checks.
 
 ## Lanes
 
@@ -333,7 +334,7 @@ Not run:
 - **A person working in a live Claude Code session with the hooks.** The hooks were started exactly as Claude Code
   starts them, with the input it sends, but no interactive session was recorded.
 - The GitHub agent on GitHub; the status line on a Pro, Max or Ultra sign-in; organisation sync from this repository.
-- Cursor and Codex. 1.5.0 is for Claude Code; they are on the roadmap.
+- Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.6.0 is for Claude Code; they are on the roadmap (1.11.0).
 - A client's own identity provider. The starters' OIDC checks ran against a test key and the proxy mode against
   headers from a test client; the first sign-in through a client's provider is the real test. One SQLite state
   database serves one machine: several instances need Postgres, which is not built.

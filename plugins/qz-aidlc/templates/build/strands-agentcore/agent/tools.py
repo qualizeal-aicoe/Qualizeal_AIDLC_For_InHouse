@@ -4,6 +4,7 @@ service (agent/knowledge.py) and is on only where KNOWLEDGE_URL is set."""
 from strands import tool
 
 from . import durable
+from .guardrails import check_args, refused_args
 
 _ORDERS = {
     "ORD-1001": {"status": "shipped", "total": 129.00, "carrier": "DHL", "note": ""},
@@ -19,6 +20,8 @@ def _json(body: dict) -> dict:
 @tool
 def get_order(order_id: str) -> dict:
     """Look up one order by its number (for example ORD-1001). Read-only."""
+    if bad := check_args("get_order", {"order_id": order_id}):
+        return _json(refused_args(bad))
     o = _ORDERS.get(order_id.strip().upper())
     return _json({"found": False, "order_id": order_id} if o is None else {"found": True, "order_id": order_id.strip().upper(), **o})
 
@@ -26,6 +29,8 @@ def get_order(order_id: str) -> dict:
 @tool
 def issue_refund(order_id: str, amount: float, reason: str) -> dict:
     """Refund an order. Moves money and cannot be undone: it runs only after a person approves."""
+    if bad := check_args("issue_refund", {"order_id": order_id, "amount": amount, "reason": reason}):
+        return _json(refused_args(bad))
     return _json(_refund(order_id, amount, reason))
 
 
@@ -34,6 +39,8 @@ def search_knowledge(question: str) -> dict:
     """Look up the company's own documents (policies, procedures, product facts) and get an answer that cites them,
     or a plain "the documents do not say". Use it for how things are done here, not for an order. Read-only."""
     from . import guardrails, knowledge
+    if bad := check_args("search_knowledge", {"question": question}):
+        return _json(refused_args(bad))
     return _json(knowledge.ask(question, guardrails.actor(), guardrails.role()))
 
 

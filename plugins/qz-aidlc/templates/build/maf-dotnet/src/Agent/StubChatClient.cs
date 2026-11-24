@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -16,6 +17,10 @@ public sealed partial class StubChatClient(IEnumerable<string>? given = null) : 
 
     [GeneratedRegex(@"\bORD-\d+\b", RegexOptions.IgnoreCase)]
     private static partial Regex OrderRx();
+
+    /// <summary>An amount the person named (5000.00): the refund asks for it; with none, the order's total.</summary>
+    [GeneratedRegex(@"(?<![\w.-])([0-9]{1,7}\.[0-9]{2})(?![\w-])")]
+    private static partial Regex AmountRx();
 
     /// <summary>A question about how things are done here, for the knowledge service when there is one (KNOWLEDGE_URL).</summary>
     [GeneratedRegex(@"\b(polic(?:y|ies)|handbook|procedures?|warranty|return window|refund window|limits?|how long|how many days|eligible|allowed to)\b", RegexOptions.IgnoreCase)]
@@ -89,7 +94,9 @@ public sealed partial class StubChatClient(IEnumerable<string>? given = null) : 
         bool tried = results.TryGetValue("issue_refund", out JsonElement refund);
         if (user.Contains("refund", StringComparison.OrdinalIgnoreCase) && !tried)
         {
-            return ("issue_refund", new() { ["order_id"] = oid, ["amount"] = order.GetProperty("total").GetDecimal(), ["reason"] = "customer request" });
+            Match named = AmountRx().Match(user);
+            decimal amount = named.Success ? decimal.Parse(named.Groups[1].Value, CultureInfo.InvariantCulture) : order.GetProperty("total").GetDecimal();
+            return ("issue_refund", new() { ["order_id"] = oid, ["amount"] = amount, ["reason"] = "customer request" });
         }
 
         if (tried)

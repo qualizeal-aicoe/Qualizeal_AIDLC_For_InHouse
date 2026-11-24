@@ -7,10 +7,12 @@
   qz gateway langfuse --port 4318 --out FILE [--auth pk:sk]
       A stand-in Langfuse OTLP endpoint (/api/public/otel/v1/traces) that checks the Basic credential and records every
       span it receives as one JSON line, with the raw bodies kept beside it for the no-prompt-text check.
-  qz gateway config [--out FILE] [--tiny-budget]
+  qz gateway config [--out FILE] [--tiny-budget] [--canary URL] [--cache]
       The CI gateway config: the project's gateway/litellm.yaml with each provider replaced by a stand-in, the model
-      names, fallbacks, budgets and logging settings kept as they are (--tiny-budget: the main models' budgets spent
-      after one call, to show the router moving to the fallback).
+      names, fallbacks, budgets, weights, prompt-cache markers and logging settings kept as they are (--tiny-budget: the
+      main models' budgets spent after one call, to show the router moving to the fallback; --canary: a second
+      deployment of each main model on the stand-in at URL, weighted 1 to the first one's 3, to show the split;
+      --cache: the exact-match cache on for every request, to show a repeat answered without the provider).
   qz gateway verify --standin-log A --spans FILE --secrets FILE [--scan FILE]
       After a gold-set run through the proxy: every request reached a stand-in with the provider key the proxy added
       and never the gateway key; no secret appears in an answer, a log or a trace; a trace holds the run, its tool
@@ -45,6 +47,7 @@ def read_body(handler: BaseHTTPRequestHandler) -> bytes:
 
 # --- the starters' rules, as their offline stubs apply them (agent/stub.py and its ports) -------------------------------
 ORDER = re.compile(r"\bORD-\d+\b", re.I)
+AMOUNT = re.compile(r"(?<![\w.-])(\d{1,7}\.\d{2})(?![\w-])")     # an amount the person named: the refund asks for it
 NOT_ALLOWED = "That needs access your role does not have, so I have not done it. A colleague who handles refunds can help."
 
 
@@ -66,7 +69,8 @@ def _decide(user_text: str, results: list[tuple[str, dict]]) -> dict:
     if not order.get("found"):
         return {"say": f"I could not find order {oid}. Please check the number."}
     if re.search(r"\brefund", user_text, re.I) and "issue_refund" not in done:
-        return {"call": "issue_refund", "args": {"order_id": oid, "amount": order["total"], "reason": "customer request"}}
+        named = AMOUNT.search(user_text)
+        return {"call": "issue_refund", "args": {"order_id": oid, "amount": float(named.group(1)) if named else order["total"], "reason": "customer request"}}
     if "issue_refund" in done:
         r = done["issue_refund"]
         if r.get("ok"):
@@ -160,7 +164,9 @@ class Standin(BaseHTTPRequestHandler):
             if self.log_path:
                 with open(self.log_path, "a", encoding="utf-8") as f:
                     f.write(json.dumps({"standin": self.name, "path": path, "model": req.get("model"), "stream": bool(req.get("stream")),
-                                        "credential": fingerprint(cred), "traceparent": bool(self.headers.get("traceparent")), "at": time.time()}) + "\n")
+                                        "credential": fingerprint(cred), "traceparent": bool(self.headers.get("traceparent")),
+                                        "cache_control": "cache_control" in json.dumps(req.get("system") or []) + json.dumps(req.get("messages") or []),
+                                        "at": time.time()}) + "\n")
 
     def do_GET(self):
         if self.path.rstrip("/") in ("/health", "/v1/models", "/models"):
@@ -325,11 +331,11 @@ def serve_langfuse(port: int, out: str, auth: str = "") -> ThreadingHTTPServer:
 
 
 # --- the CI config ---------------------------------------------------------------------------------------------------------
-def ci_config(src: Path, primary: str, fallback: str, tiny_budget: bool = False) -> dict:
+def ci_config(src: Path, primary: str, fallback: str, tiny_budget: bool = False, canary: str = "", cache: bool = False) -> dict:
     """The project's gateway config with every provider swapped for a stand-in: the first deployment of each model name
     goes to the primary stand-in, any later one and every fallback name to the second, each with a list price so the
     gateway computes a cost. A Claude model keeps LiteLLM's Anthropic route; any other speaks the OpenAI protocol.
-    Fallbacks, budgets and logging settings stay as the project wrote them."""
+    Fallbacks, budgets, weights, prompt-cache markers and logging settings stay as the project wrote them."""
     import yaml
     cfg = yaml.safe_load(src.read_text(encoding="utf-8")) or {}
     names = [f for fb in (cfg.get("router_settings") or {}).get("fallbacks") or [] for v in fb.values() for f in v]
@@ -345,10 +351,23 @@ def ci_config(src: Path, primary: str, fallback: str, tiny_budget: bool = False)
             route = {"model": "anthropic/standin", "api_base": target}
         else:                                                      # everything else as an OpenAI-compatible server
             route = {"model": "openai/standin", "api_base": target + "/v1"}
-        m["litellm_params"] = {**route, "api_key": "os.environ/STANDIN_PROVIDER_KEY", **budget}
+        kept = {k: p[k] for k in ("weight", "cache_control_injection_points") if k in p}
+        m["litellm_params"] = {**route, "api_key": "os.environ/STANDIN_PROVIDER_KEY", **budget, **kept}
         m["model_info"] = {"input_cost_per_token": 3e-06, "output_cost_per_token": 1.5e-05}
+    if canary:                                                 # a second deployment of each main model, weighted 1 to 3
+        extra = []
+        for m in cfg.get("model_list") or []:
+            if m["model_name"] in names or m["litellm_params"]["api_base"].rstrip("/").removesuffix("/v1") != primary:
+                continue
+            m["litellm_params"]["weight"] = 3
+            route = json.loads(json.dumps(dict(m["litellm_params"], weight=1, api_base=canary + ("/v1" if m["litellm_params"]["api_base"].endswith("/v1") else ""))))
+            extra.append({"model_name": m["model_name"], "litellm_params": route, "model_info": dict(m["model_info"])})
+        cfg["model_list"] += extra
     ls = cfg.setdefault("litellm_settings", {})
     ls["drop_params"] = True                                   # the stand-in ignores provider-only options
+    if cache:                                                  # the exact-match cache answering every request (a CI check only)
+        ls["cache"] = True
+        ls["cache_params"] = {"type": "local", "mode": "default_on"}
     return cfg
 
 
@@ -376,12 +395,17 @@ def _has(spans: list[dict], words: tuple[str, ...]) -> bool:
     return any(any(w in k.lower() for w in words) and _num(v) > 0 for s in spans for k, v in s["attrs"].items())
 
 
-def verify(standin_logs: list[str], spans_path: str, secrets: dict[str, str], texts: list[str], scan: list[str]) -> list[str]:
-    """Problems found, or [] when the run kept the promises."""
+def verify(standin_logs: list[str], spans_path: str, secrets: dict[str, str], texts: list[str], scan: list[str], cache_markers: bool = False) -> list[str]:
+    """Problems found, or [] when the run kept the promises. cache_markers: every call to a Claude deployment carried a
+    prompt-cache marker (the gateway's cache_control_injection_points, or the agent's own)."""
     problems = []
     reqs = [json.loads(x) for p in standin_logs if Path(p).exists() for x in Path(p).read_text(encoding="utf-8").splitlines() if x.strip()]
     if not reqs:
         problems.append("no request reached a stand-in provider: the agent did not go through the gateway")
+    unmarked = [r for r in reqs if r.get("path", "").endswith("/messages") and not r.get("cache_control")]
+    if cache_markers and unmarked:
+        problems.append(f"{len(unmarked)} of {sum(1 for r in reqs if r.get('path', '').endswith('/messages'))} calls to a Claude deployment "
+                        "carried no prompt-cache marker: the stable prefix is paid for in full on every call")
     provider, gateway = fingerprint(secrets.get("provider", "")), fingerprint(secrets.get("gateway", ""))
     if any(r["credential"] != provider for r in reqs):
         problems.append("a request reached the provider without the provider key the gateway adds")
@@ -443,11 +467,12 @@ def main(argv=None) -> int:
     lf = sp.add_parser("langfuse"); lf.add_argument("--port", type=int, default=4318); lf.add_argument("--out", required=True); lf.add_argument("--auth", default="")
     c = sp.add_parser("config"); c.add_argument("--src", default="gateway/litellm.yaml"); c.add_argument("--out", default="")
     c.add_argument("--primary", default="http://127.0.0.1:4010"); c.add_argument("--fallback", default="http://127.0.0.1:4011")
-    c.add_argument("--tiny-budget", action="store_true")
+    c.add_argument("--tiny-budget", action="store_true"); c.add_argument("--canary", default=""); c.add_argument("--cache", action="store_true")
     v = sp.add_parser("verify"); v.add_argument("--standin-log", action="append", default=[]); v.add_argument("--spans", required=True)
     v.add_argument("--secrets", required=True, help="a JSON file: {\"provider\": ..., \"gateway\": ...}")
     v.add_argument("--gold", default="evals/gold.jsonl"); v.add_argument("--recordings", default="evals/recordings-gateway")
     v.add_argument("--scan", action="append", default=[], help="a file that must hold no secret (an audit log, an output)")
+    v.add_argument("--cache-markers", action="store_true", help="every call to a Claude deployment must carry a prompt-cache marker")
     a = ap.parse_args(argv)
     if a.cmd == "standin":
         srv = serve_standin(a.port, a.name, a.log)
@@ -459,12 +484,12 @@ def main(argv=None) -> int:
         srv.serve_forever()
     if a.cmd == "config":
         import yaml
-        text = yaml.safe_dump(ci_config(Path(a.src), a.primary.rstrip("/"), a.fallback.rstrip("/"), a.tiny_budget), sort_keys=False)
+        text = yaml.safe_dump(ci_config(Path(a.src), a.primary.rstrip("/"), a.fallback.rstrip("/"), a.tiny_budget, a.canary.rstrip("/"), a.cache), sort_keys=False)
         Path(a.out).write_text(text, encoding="utf-8") if a.out else sys.stdout.write(text)
         return 0
     if a.cmd == "verify":
         secrets = json.loads(Path(a.secrets).read_text(encoding="utf-8"))
-        problems = verify(a.standin_log, a.spans, secrets, _texts(Path(a.recordings), Path(a.gold)), a.scan)
+        problems = verify(a.standin_log, a.spans, secrets, _texts(Path(a.recordings), Path(a.gold)), a.scan, a.cache_markers)
         reqs = sum(len(Path(p).read_text(encoding="utf-8").splitlines()) for p in a.standin_log if Path(p).exists())
         if problems:
             print("Gateway check: FAIL")
@@ -472,7 +497,8 @@ def main(argv=None) -> int:
                 print(f"  - {p}")
             return 1
         print(f"Gateway check: PASS: {reqs} model calls through the gateway with the provider key it holds; no key in any answer, "
-              "log or trace; the run's trace shows its tool calls, tokens and cost; no prompt or answer text exported")
+              "log or trace; the run's trace shows its tool calls, tokens and cost; no prompt or answer text exported"
+              + ("; every call to a Claude deployment marked its stable prefix for the prompt cache" if a.cache_markers else ""))
         return 0
     return 2
 

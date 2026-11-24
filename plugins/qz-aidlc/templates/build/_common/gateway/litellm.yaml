@@ -23,6 +23,16 @@ litellm_settings:
   # A call in Anthropic's format (the Claude Agent SDK and Go starters) to an OpenAI-compatible model goes through
   # chat/completions, which every such server has, not the Responses API, which self-hosted ones mostly do not.
   use_chat_completions_url_for_anthropic_messages: true
+  # The exact-match response cache, off by default: with mode default_off only a request that asks for it
+  # (cache: {"use-cache": true}) is cached, and the agent never asks. An agent's turn carries tool results and the
+  # person's own data, so an answer cache would hand one person another's answer. Never a semantic cache
+  # (redis-semantic, qdrant-semantic) in front of an agent with tools: a look-alike request would get another
+  # request's tool calls, and `qz cost` fails the project if one is set. The cost lever for agents is the provider's
+  # prompt cache (cache_control_injection_points on each Claude deployment above).
+  cache: true
+  cache_params:
+    type: local
+    mode: default_off
 
 general_settings:
   # The gateway's own key. On a laptop the agent may use it; anywhere shared, create a virtual key per agent (that

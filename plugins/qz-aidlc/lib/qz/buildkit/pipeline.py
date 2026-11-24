@@ -130,7 +130,7 @@ def spec(name: str, meta: dict, go_version: str = "") -> dict:
                         "bash scripts/agent.sh start\npython3 tests/acceptance/run.py --junit reports/acceptance.xml"}]},
             {"id": "scan", "steps": [
                 {"name": "Agentic project audit", "run": f"{qz} audit-project scan"},
-                {"name": "QualiZeal standards (six guardrails, EU AI Act, open source first, cost levers, solution shape, go-live readiness, agent evals)",
+                {"name": "QualiZeal standards (six guardrails, EU AI Act, open source first, cost levers, solution shape, go-live readiness, agent evals, controls)",
                  "run": f"{qz} standards --gate"},
                 {"name": "Team decisions (docs/decisions/) against this request", "run": f"{qz} decisions check --base origin/{{base}} --ci", "pull_request": True},
                 {"name": "Conventions (branch name, request title, the squash commit and its release)",

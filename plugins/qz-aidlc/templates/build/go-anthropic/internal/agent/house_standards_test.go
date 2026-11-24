@@ -2,6 +2,8 @@ package agent
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -16,8 +18,16 @@ func TestEveryReplySaysItIsAnAIAndCarriesAMark(t *testing.T) {
 	}
 }
 
-func TestEasyTurnsGoToTheSmallModelAndMoneyNeverDoes(t *testing.T) {
+func TestTheSmallModelTakesOnlyWhatTheGoldSetShowedItPassesAndNeverMoney(t *testing.T) {
+	d := t.TempDir()
 	t.Setenv("AGENT_MODEL_SMALL", "small-model")
+	t.Setenv("AGENT_ROUTE_FILE", filepath.Join(d, "route.json"))
+	if got := PickModel("Where is my order ORD-1001?"); got != ModelID() {
+		t.Fatalf("with no evidence the easy turn went to %s", got)
+	}
+	if err := os.WriteFile(filepath.Join(d, "route.json"), []byte(`{"small_for": ["lookup", "money"]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	if got := PickModel("Where is my order ORD-1001?"); got != "small-model" {
 		t.Fatalf("easy turn went to %s", got)
 	}

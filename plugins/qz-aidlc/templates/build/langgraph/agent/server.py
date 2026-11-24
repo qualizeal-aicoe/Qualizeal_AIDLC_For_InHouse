@@ -6,6 +6,7 @@
   GET  /runs/<thread>                   how the run stands and what waits (its asker or an approver)
   POST /runs/<thread>/approve           the result after a person's yes
   POST /runs/<thread>/decline           the result after a person's no
+  POST /runs/<thread>/decided {"approve"}  in shadow: what a person did about the agent's proposal (agent/rollout.py)
 
 Who is asking comes from the identity provider, never from the body (go-live gate 1): AGENT_IDENTITY=oidc checks the
 provider's token (Authorization: Bearer ...) against its published keys, issuer and audience; proxy takes the headers an
@@ -13,20 +14,80 @@ identity-aware proxy sets, from the proxy's own addresses only; demo (the defaul
 in X-Demo-User and is refused when APP_ENV says production. The role is the first of policy.GROUP_ROLES the person's
 groups name (gate 2); approving needs one of policy.APPROVER_GROUPS, and nobody approves a request they made.
 
+Backpressure: at most policy.MAX_RUNS_AT_ONCE runs at once, policy.QUEUE more waiting up to policy.QUEUE_WAIT_S for a
+turn, and policy.RATE_PER_MINUTE requests a minute for each person. Past any of them the answer is 429 with
+Retry-After, before a run starts: a refused request leaves no thread, no state and nothing changed. Every reply is
+checked against REPLY_SCHEMA before it is sent; one that does not fit is never sent (500, and an audit line).
+
   python -m agent.server [--host 127.0.0.1] [--port 8080]"""
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
+import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import app, durable, identity, policy
+from . import app, audit, durable, guardrails, identity, policy, rollout
 
 MAX_BODY = 64 * 1024
 MAX_MESSAGE = 4000
-THREAD = re.compile(r"^/runs/([0-9a-f]{32})(?:/(approve|decline))?$")
+TIMEOUT_S = 30           # a client that sends nothing for this long is dropped, so it cannot hold a thread
+THREAD = re.compile(r"^/runs/([0-9a-f]{32})(?:/(approve|decline|decided))?$")
+OUTCOMES = ["acted", "answered", "refused", "withheld", "awaiting_approval", "proposed", "declined", "failed"]
+CALL = {"type": "object", "required": ["name", "status"], "properties": {"name": {"type": "string", "maxLength": 200},
+        "status": {"type": "string", "enum": ["ok", "pending", "denied", "invalid", "proposed", "not_allowed", "failed", "error"]}}}
+REPLY_SCHEMA = {
+    "type": "object", "required": ["output", "outcome", "thread_id", "tool_calls", "ai_generated"],
+    "properties": {"output": {"type": "string", "maxLength": 20000}, "outcome": {"type": "string", "enum": OUTCOMES},
+                   "thread_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"}, "tool_calls": {"type": "array", "maxItems": 50, "items": CALL},
+                   "ai_generated": {"type": "boolean"}, "ai_notice": {"type": "string"}, "awaiting_approval": {"type": "boolean"}},
+}
+
+
+class Limits:
+    """Backpressure for the interface: runs at once, a short queue, and a token bucket for each person."""
+
+    def __init__(self, runs: int, queue: int, wait_s: float, per_minute: int):
+        self.slots, self.queue, self.wait_s, self.per_minute = threading.BoundedSemaphore(max(1, runs)), max(0, queue), wait_s, max(1, per_minute)
+        self.lock, self.waiting, self.buckets = threading.Lock(), 0, {}
+
+    def rate(self, who: str) -> int:
+        """0 when this person may ask now, else the seconds until they may."""
+        with self.lock:
+            now = time.monotonic()
+            tokens, at = self.buckets.get(who, (float(self.per_minute), now))
+            tokens = min(float(self.per_minute), tokens + (now - at) * self.per_minute / 60.0)
+            if tokens >= 1.0:
+                self.buckets[who] = (tokens - 1.0, now)
+                return 0
+            self.buckets[who] = (tokens, now)
+            return max(1, math.ceil((1.0 - tokens) * 60.0 / self.per_minute))
+
+    def enter(self) -> int:
+        """0 with a turn taken (leave() gives it back), else the seconds to wait before trying again."""
+        if self.slots.acquire(blocking=False):
+            return 0
+        with self.lock:
+            if self.waiting >= self.queue:
+                return max(1, math.ceil(self.wait_s / 2))
+            self.waiting += 1
+        try:
+            got = self.slots.acquire(timeout=self.wait_s)
+        finally:
+            with self.lock:
+                self.waiting -= 1
+        return 0 if got else max(1, math.ceil(self.wait_s / 2))
+
+    def leave(self) -> None:
+        self.slots.release()
+
+
+def limits() -> Limits:
+    return Limits(policy.MAX_RUNS_AT_ONCE, policy.QUEUE, policy.QUEUE_WAIT_S, policy.RATE_PER_MINUTE)
 
 
 def conf() -> dict:
@@ -49,23 +110,44 @@ def public(r: dict) -> dict:
     return {k: v for k, v in r.items() if k != "state"}
 
 
-def make_handler(keys=None):
+def make_handler(keys=None, lim: Limits | None = None):
+    lim = lim or limits()
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "agent"
         sys_version = ""
+        timeout = TIMEOUT_S
 
         def log_message(self, fmt, *args):        # the audit log records each run; keep the console quiet
             return
 
-        def _json(self, status: int, data) -> None:
+        def _json(self, status: int, data, retry_after: int = 0) -> None:
             body = json.dumps(data, default=str).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Cache-Control", "no-store")
+            if retry_after:
+                self.send_header("Retry-After", str(retry_after))
             self.end_headers()
             self.wfile.write(body)
+
+        def _reply(self, status: int, r: dict, who: identity.Who) -> None:
+            """A run's result, sent only when it fits REPLY_SCHEMA (OWASP LLM05: output checked before it goes on)."""
+            out = public(r)
+            bad = guardrails.validate(out, REPLY_SCHEMA, "reply")
+            if bad:
+                audit.append("schema", who.user, out.get("role") or "", run_id=str(out.get("thread_id") or ""), problems=bad[:5])
+                return self._json(500, {"error": "the reply did not match its schema, so it was not sent"})
+            return self._json(status, out)
+
+        def _busy(self, who: identity.Who) -> int:
+            """0 when this request may run now (a turn is held until _done()), else the Retry-After seconds."""
+            wait = lim.rate(who.user)
+            if wait:
+                return wait
+            return lim.enter()
 
         def _who(self) -> identity.Who:
             demo = self.headers.get("X-Demo-User") or ""
@@ -120,11 +202,16 @@ def make_handler(keys=None):
                     return self._json(400, {"error": 'send JSON: {"message": "..."}'})
                 if not msg or len(msg) > MAX_MESSAGE:
                     return self._json(400, {"error": f"the message must be 1 to {MAX_MESSAGE} characters"})
+                wait = self._busy(who)
+                if wait:
+                    return self._json(429, {"error": "too many requests: try again shortly"}, retry_after=wait)
                 try:
                     r = app.run(msg, role=role, actor=who.user)
                 except Exception as e:
                     return self._json(500, {"error": f"the run failed ({type(e).__name__})"})
-                return self._json(202 if r.get("awaiting_approval") else 200, public(r))
+                finally:
+                    lim.leave()
+                return self._reply(202 if r.get("awaiting_approval") else 200, r, who)
             thread, verb = m.group(1), m.group(2)
             if not approver(who.groups):
                 return self._json(403, {"error": "only an approver may answer a waiting action"})
@@ -133,13 +220,35 @@ def make_handler(keys=None):
                 return self._json(404, {"error": "no such run"})
             if saved.get("actor") == who.user and not policy.SELF_APPROVAL:
                 return self._json(403, {"error": "nobody approves a request they made: ask another approver"})
+            if verb == "decided":
+                return self._decided(thread, saved, who)
             if saved["status"] != "awaiting_approval":
                 return self._json(409, {"error": f"the run is {saved['status']}, not waiting", "answered_by": saved.get("answered_by")})
+            wait = self._busy(who)
+            if wait:
+                return self._json(429, {"error": "too many requests: try again shortly"}, retry_after=wait)
             try:
                 r = app.answer(thread, verb == "approve", approver=who.user)
             except Exception as e:
                 return self._json(500, {"error": f"the run failed ({type(e).__name__})"})
-            return self._json(200, public(r))
+            finally:
+                lim.leave()
+            return self._reply(200, r, who)
+
+        def _decided(self, thread: str, saved: dict, who: identity.Who) -> None:
+            """Shadow mode: what a person did about the agent's proposal, kept as the agent's record. Nothing runs."""
+            if saved["status"] != "proposed":
+                return self._json(409, {"error": f"the run is {saved['status']}, not a proposal"})
+            try:
+                approve = self._body().get("approve")
+            except ValueError:
+                approve = None
+            if not isinstance(approve, bool):
+                return self._json(400, {"error": 'send JSON: {"approve": true} when you did what the agent proposed, false when not'})
+            if not rollout.decide(thread, approve, who.user, "shadow"):
+                return self._json(409, {"error": "what was done about this proposal is already recorded"})
+            audit.append("decided", who.user, saved.get("role") or "", run_id=thread, approve=approve, mode="shadow")
+            return self._json(200, {"thread": thread, "recorded": "approve" if approve else "decline", "by": who.user})
 
     return Handler
 

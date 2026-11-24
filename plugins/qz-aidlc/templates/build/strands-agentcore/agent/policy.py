@@ -41,19 +41,20 @@ if os.environ.get("KNOWLEDGE_URL", "").strip():
     SYSTEM += ("\nFor a question about how things are done here (policies, procedures, product facts), use search_knowledge "
                "and say which document the answer came from. If the documents do not say, say so; do not guess.")
 
-# Cost lever: model routing. Easy turns (where is my order) go to a smaller model when AGENT_MODEL_SMALL is set;
-# anything that could move money, and anything unclear, goes to the main model. A rule decides, not a model call.
+# Cost lever: model routing (agent/route.py). With AGENT_MODEL_SMALL set, a request goes to the smaller model only for
+# a kind of request the gold set showed it passes (evals/route.json, written by `qz eval route`); anything that could
+# move money (HARD) always goes to the main model, and with no route file everything does.
 SMALL_MODEL = os.environ.get("AGENT_MODEL_SMALL", "")
 HARD = re.compile(r"\b(refund|cancel|charge|money|pay|complain|dispute|wrong|broken|damaged|chargeback|lawyer)", re.I)
 
 
 def pick_model(message: str) -> str:
-    """The model for this turn: the small one for an easy question, the main one otherwise. With the gateway on, these
-    are the gateway's model names (AGENT_GATEWAY_MODEL and AGENT_GATEWAY_MODEL_SMALL), and the gateway picks the provider."""
-    from . import gateway
+    """The model for this turn. With the gateway on, these are the gateway's model names (AGENT_GATEWAY_MODEL and
+    AGENT_GATEWAY_MODEL_SMALL), and the gateway picks the provider."""
+    from . import gateway, route
     if gateway.on():
-        return gateway.model(small=not HARD.search(message or ""))
-    return SMALL_MODEL if SMALL_MODEL and not HARD.search(message or "") else MODEL_ID
+        return route.choose(message, gateway.model(), gateway.model(small=True))
+    return route.choose(message, MODEL_ID, SMALL_MODEL)
 
 
 # The HTTP interface (agent/server.py). Who asks comes from the identity provider (AGENT_IDENTITY: demo, oidc or proxy);
@@ -86,3 +87,47 @@ def after_approval(calls: list[dict], approve: bool) -> str:
             except (KeyError, IndexError):
                 out.append(f"{c['name']} is done.")
     return " ".join(out) or "The approved action is done."
+
+
+# Trust before automation (agent/rollout.py): "shadow" proposes and nothing runs, "assist" (the default) has every
+# action that changes something wait for a person, "auto" acts alone only where every rule holds. AGENT_ROLLOUT
+# overrides it for one process.
+ROLLOUT = os.environ.get("AGENT_ROLLOUT", "assist")
+AUTO_LIMITS = {"issue_refund": 50.00}   # the only tools that may ever act alone, each with its amount limit (True: no amount)
+AUTO_ROLES = ["support"]               # the roles that may act alone
+AUTO_MATCH_FLOOR = 0.95                # people agreed with at least this share of its proposals on the tool ...
+AUTO_MIN_CASES = 50                    # ... over at least this many of their decisions ...
+AUTO_WINDOW = 200                      # ... among the latest this many
+
+# Each tool's arguments, checked before it runs and before a person is asked to approve it (a JSON Schema subset).
+# A tool missing here runs nothing.
+ORDER_ID = {"type": "string", "pattern": r"^\s*[Oo][Rr][Dd]-\d{1,10}\s*$"}
+MAX_REFUND = 1000.00
+TOOL_ARGS = {
+    "get_order": {"type": "object", "required": ["order_id"], "additionalProperties": False, "properties": {"order_id": ORDER_ID}},
+    "issue_refund": {"type": "object", "required": ["order_id", "amount", "reason"], "additionalProperties": False,
+                     "properties": {"order_id": ORDER_ID, "amount": {"type": "number", "exclusiveMinimum": 0, "maximum": MAX_REFUND},
+                                    "reason": {"type": "string", "maxLength": 200}}},
+    "search_knowledge": {"type": "object", "required": ["question"], "additionalProperties": False,
+                         "properties": {"question": {"type": "string", "minLength": 1, "maxLength": 500}}},
+}
+
+# The agent's job, for the off-topic filter: a message that asks for something outside it (OFF_TOPIC) and names
+# nothing the agent handles (ON_TOPIC) gets OFF_TOPIC_REPLY, and the model never sees it. OFF_TOPIC = "": off.
+ON_TOPIC = (r"\b(orders?|ORD-\d+|refunds?|returns?|deliver\w*|shipp\w*|parcels?|packages?|track\w*|warrant\w*|polic\w*"
+            r"|procedures?|damaged|broken|missing|cancel\w*)\b")
+OFF_TOPIC = (r"\b(write|compose|generate|draft|tell)\b[^.\n]{0,40}\b(poems?|songs?|lyrics|essays?|stor(?:y|ies)|jokes?|code|scripts?|programs?)\b"
+             r"|\b(stocks?|crypto\w*|bitcoin|shares)\b[^.\n]{0,40}\b(buy|sell|tips?|price|invest\w*)\b"
+             r"|\b(diagnos\w*|prescri\w*|medical advice|legal advice)\b|\b(elections?|vote for)\b|\bweather\b|\brecipes?\b")
+OFF_TOPIC_REPLY = "I can only help with orders, refunds and how things are done here. For anything else, please ask a person."
+
+# Backpressure in the HTTP interface (agent/server.py): runs at once, how many more may wait for a turn and for how
+# long, and requests a minute for each person. Past any of them: 429 with Retry-After, before a run starts.
+MAX_RUNS_AT_ONCE = int(os.environ.get("AGENT_MAX_RUNS", "4"))
+QUEUE = int(os.environ.get("AGENT_QUEUE", "8"))
+QUEUE_WAIT_S = float(os.environ.get("AGENT_QUEUE_WAIT_S", "10"))
+RATE_PER_MINUTE = int(os.environ.get("AGENT_RATE_PER_MINUTE", "30"))
+
+# The context window (agent/context.py), a cost lever: past this many tokens (estimated), the middle of the
+# conversation is dropped; the instructions and the person's first message stay, and so do the latest turns.
+CONTEXT_BUDGET = int(os.environ.get("AGENT_CONTEXT_BUDGET", "12000"))

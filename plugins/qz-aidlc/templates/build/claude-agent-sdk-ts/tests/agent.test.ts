@@ -68,15 +68,21 @@ test("every reply says it is an AI and carries a machine-readable mark; fixed te
   assert.equal(refused.ai_generated, false);
 });
 
-test("easy turns go to the small model and money never does", async () => {
+test("the small model takes only what the gold set showed it passes, and money never goes to it", async () => {
   const { pickModel } = await import("../src/policy.ts");
+  const { writeFileSync } = await import("node:fs");
   const before = policy.smallModel;
   policy.smallModel = "small-model";
+  const file = join(mkdtempSync(join(tmpdir(), "agent-route-")), "route.json");
+  process.env.AGENT_ROUTE_FILE = file;
   try {
+    assert.equal(pickModel("Where is my order ORD-1001?"), policy.model);   // no evidence yet: the main model
+    writeFileSync(file, JSON.stringify({ small_for: ["lookup", "money"] }));
     assert.equal(pickModel("Where is my order ORD-1001?"), "small-model");
     for (const hard of ["Refund ORD-1001 please", "I was charged twice", "This is wrong, cancel it"]) assert.equal(pickModel(hard), policy.model);
   } finally {
     policy.smallModel = before;
+    delete process.env.AGENT_ROUTE_FILE;
   }
 });
 

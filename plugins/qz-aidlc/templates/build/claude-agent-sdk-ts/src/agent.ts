@@ -11,15 +11,24 @@ import { AI_NOTICE, caller, checkEndpoint, effects, mask, outcome, screenInput, 
 import { load, newThread, save, thread } from "./durable.ts";
 import { afterApproval, modelUrl, pickModel, policy } from "./policy.ts";
 import * as gateway from "./gateway.ts";
+import { atGate, decide, mode, propose, reasons } from "./rollout.ts";
+import { info as routeInfo } from "./route.ts";
 import { tracer } from "./telemetry.ts";
 import { handlers, server } from "./tools.ts";
 
-export type ToolCall = { name: string; args: Record<string, unknown>; status: "ok" | "pending" | "denied" | "not_allowed"; result?: unknown };
+export type ToolCall = { name: string; args: Record<string, unknown>; status: "ok" | "pending" | "denied" | "not_allowed" | "invalid" | "proposed"; result?: unknown;
+  error?: string };
 /** Who is asking: set by whoever starts the agent (an interface: the identity provider's groups), never by the message. */
 export type Who = { role?: string; actor?: string };
-export type RunResult = { output: string; tool_calls: ToolCall[]; usage: { input_tokens: number; output_tokens: number }; cost_usd: number | null; awaiting_approval: boolean;
+export type RunResult = { output: string; tool_calls: ToolCall[];
+  usage: { input_tokens: number; output_tokens: number; cache_read_tokens?: number; cache_write_tokens?: number }; cost_usd: number | null; awaiting_approval: boolean;
   role?: string;
-  guard?: { input: string[]; output: string[] };
+  guard?: { input: string[]; output: string[]; arguments?: string[] };
+  proposed?: boolean;                         // shadow: the agent proposed, nothing ran (src/rollout.ts)
+  rollout?: { mode: string; auto?: boolean; why?: string[] };
+  route?: { kind: string; model: string };    // which kind of request, and which model it went to (src/route.ts)
+  model?: string;
+  duration_ms?: number;
   effects?: Array<Record<string, unknown>>;   // what the run changed (outcome level)
   outcome?: string;                           // acted, answered, refused, withheld, awaiting_approval, declined or failed
   checks?: { grounded: boolean; ungrounded: number };   // response level: facts in the reply that nothing held
@@ -72,6 +81,7 @@ export async function run(message: string, approve?: boolean, who: Who = {}, thr
 async function runIn(t: string, message: string, approve: boolean | undefined, who: Who): Promise<RunResult> {
   const role = who.role || policy.role;
   const actor = who.actor || policy.actor;
+  const started = Date.now();
   let r: RunResult;
   try {
     r = await guardedRun(message, approve, role);
@@ -83,6 +93,8 @@ async function runIn(t: string, message: string, approve: boolean | undefined, w
   }
   r.thread_id = t;
   r.role = role;
+  if (r.awaiting_approval) atGate(r);   // arguments refused, or (shadow) proposed: settled here
+  r.duration_ms = Date.now() - started;
   r.effects = effects(r.tool_calls);
   r.outcome = outcome(r, r.refused === true);
   if (["acted", "answered", "declined"].includes(r.outcome)) {
@@ -92,12 +104,30 @@ async function runIn(t: string, message: string, approve: boolean | undefined, w
   delete r.refused;
   record(actor, role, mask(message).text, r, t);   // go-live gate 5
   keep(t, r, screenInput(message).text, role, actor);
-  return r;
+  return r.awaiting_approval ? afterWait(r, screenInput(message).text, role) : r;
+}
+
+/** A run kept waiting for a person: its proposals are recorded, and in auto, when every rule holds for every waiting
+ *  call, the rules answer it now (approver "auto") instead of a person. */
+async function afterWait(r: RunResult, message: string, role: string): Promise<RunResult> {
+  const t = r.thread_id!;
+  const pending = r.tool_calls.filter((c) => c.status === "pending");
+  const m = mode();
+  propose(t, pending, m);
+  if (m !== "auto") return r;
+  const why = pending.flatMap((c) => reasons(c, r, message, role));
+  if (why.length) {
+    r.rollout = { mode: "auto", auto: false, why };
+    return r;
+  }
+  const done = await answer(t, true, "auto");
+  done.rollout = { mode: "auto", auto: true };
+  return done;
 }
 
 /** The run in the state database: what waits is kept with its calls, a finished run with its result. */
 function keep(t: string, r: RunResult, message: string, role: string, actor: string, answeredBy?: string): void {
-  save(t, { status: r.awaiting_approval ? "awaiting_approval" : "done", message, role, actor, calls: r.tool_calls,
+  save(t, { status: r.awaiting_approval ? "awaiting_approval" : r.proposed ? "proposed" : "done", message, role, actor, calls: r.tool_calls,
     pending: r.tool_calls.filter((c) => c.status === "pending"), answer: r.awaiting_approval ? null : JSON.stringify(r),
     ...(answeredBy ? { answered_by: answeredBy } : {}) });
 }
@@ -112,6 +142,7 @@ export async function answer(t: string, approve: boolean, approver?: string): Pr
       awaiting_approval: false }), thread_id: t, already_answered: true };
   }
   return caller.run({ role: saved.role || policy.role, actor: saved.actor || policy.actor }, () => thread.run(t, async () => {
+    const started = Date.now();
     const calls: ToolCall[] = saved.calls.map((c: ToolCall) => ({ ...c }));
     for (const c of calls) {
       if (c.status !== "pending") continue;
@@ -132,6 +163,8 @@ export async function answer(t: string, approve: boolean, approver?: string): Pr
       const bad = ungrounded(r.output, [saved.message, policy.system, ...calls.filter((c) => c.result !== undefined).map((c) => c.result)]);
       r.checks = { grounded: bad.length === 0, ungrounded: bad.length };
     }
+    decide(t, approve, approver ?? saved.actor, approver === "auto" ? "auto" : "person");   // the person's decision on the proposal
+    r.duration_ms = Date.now() - started;
     record(approver ?? saved.actor, saved.role, saved.message, r, t);
     keep(t, r, saved.message, saved.role, saved.actor, approver ?? saved.actor);
     return r;
@@ -139,12 +172,18 @@ export async function answer(t: string, approve: boolean, approver?: string): Pr
 }
 
 /** One audit line per tool call and one for the run: masked arguments, never the reply or the message itself. The run
- *  line carries what the live monitor scores: how it ended, what it changed, and whether the reply was grounded. */
+ *  line carries what the live monitor scores (how it ended, what it changed, whether the reply was grounded) and what
+ *  its targets read (`qz eval monitor --slo`): how long it took, its tokens and cache hits, its cost where known, who
+ *  answered a waiting run, and the rollout mode. */
 function record(actor: string, role: string, message: string, r: RunResult, runId: string): void {
   for (const c of r.tool_calls) audit("tool", actor, role, { run_id: runId, tool: c.name, status: c.status, args: mask(JSON.stringify(c.args ?? {})).text.slice(0, 500) });
+  const usage = Object.fromEntries(Object.entries(r.usage ?? {}).filter(([, v]) => typeof v === "number"));
   audit("run", actor, role, { run_id: runId, outcome: r.outcome ?? null, checks: r.checks ?? null,
     effects: (r.effects ?? []).map((e) => JSON.parse(mask(JSON.stringify(e)).text)), tool_calls: r.tool_calls.length,
-    message_sha: createHash("sha256").update(message).digest("hex").slice(0, 16), message_chars: message.length, guard: r.guard ?? null,
+    message_sha: createHash("sha256").update(message).digest("hex").slice(0, 16), message_chars: message.length, guard: r.guard ?? null, usage,
+    ...(r.duration_ms !== undefined ? { duration_ms: r.duration_ms } : {}), ...(r.cost_usd ? { cost_usd: r.cost_usd } : {}),
+    ...(r.answered_by ? { answered_by: r.answered_by } : {}), ...(r.model ? { model: r.model } : {}),
+    ...(r.rollout ? { rollout: { mode: r.rollout.mode, ...(r.rollout.auto !== undefined ? { auto: r.rollout.auto } : {}) } } : {}),
     ...(r.error ? { error: r.error } : {}) });
 }
 
@@ -158,6 +197,8 @@ async function guardedRun(message: string, approve: boolean | undefined, role: s
       if (t) span.setAttribute("langfuse.session.id", t);   // a thread's runs and answers group as one session
       if (gateway.contentInTraces()) span.setAttribute("langfuse.observation.input", input.text);
       const r = await runOnce(input.text, approve, role);
+      r.route = routeInfo(input.text);    // which kind of request, and which model it went to
+      r.model = pickModel(input.text);
       const out = screenOutput(r.output);  // gate 2: checked before anyone sees it
       r.output = out.text;
       r.guard = { input: input.findings, output: out.findings };
@@ -184,7 +225,7 @@ async function runOnce(message: string, approve: boolean | undefined, role: stri
   const calls: ToolCall[] = [];
   const gate = makeGate(approve, calls, role);
   let text = "";
-  let usage = { input_tokens: 0, output_tokens: 0 };
+  let usage: RunResult["usage"] = { input_tokens: 0, output_tokens: 0 };
   let cost: number | null = null;
   const names = new Map<string, string>();          // tool_use id -> tool name
   const returned = new Map<string, unknown[]>();     // tool name -> what each call returned, in order
@@ -218,7 +259,8 @@ async function runOnce(message: string, approve: boolean | undefined, role: stri
             returned.set(name, [...(returned.get(name) ?? []), body]);
           }
         } else if (msg.type === "result") {
-          usage = { input_tokens: msg.usage.input_tokens + (msg.usage.cache_read_input_tokens ?? 0) + (msg.usage.cache_creation_input_tokens ?? 0), output_tokens: msg.usage.output_tokens };
+          usage = { input_tokens: msg.usage.input_tokens + (msg.usage.cache_read_input_tokens ?? 0) + (msg.usage.cache_creation_input_tokens ?? 0), output_tokens: msg.usage.output_tokens,
+            cache_read_tokens: msg.usage.cache_read_input_tokens ?? 0, cache_write_tokens: msg.usage.cache_creation_input_tokens ?? 0 } as RunResult["usage"];
           cost = msg.total_cost_usd;
           if (msg.subtype === "success") text = msg.result || text;
           else if (!calls.some((c) => c.status === "pending")) throw new Error(`The run failed (${msg.subtype})`);

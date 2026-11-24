@@ -11,6 +11,10 @@ using OrderAgent;
 //                          adapter again, with --answer), which carries the run on from the state database
 //   crash_after_refund     that new process dies right after the refund is made, before it is recorded as done; a third
 //                          process answers again, and the refund must still have been made exactly once
+// Two more set up the rollout (Rollout.cs):
+//   rollout                shadow, assist or auto for this case
+//   record                 {"tool", "cases", "agreed"}: that many earlier decisions by people on the tool's proposals,
+//                          of which "agreed" approved, so auto has a record to go on
 using TracerProvider tracing = Telemetry.Start();
 
 if (args.Length == 3 && args[0] == "--answer")   // the new process that answers a waiting run
@@ -34,6 +38,20 @@ try
     string message = isObject ? input.GetProperty("message").GetString()! : input.GetString()!;
     bool? Flag(string name) => isObject && input.TryGetProperty(name, out JsonElement v) && v.ValueKind is JsonValueKind.True or JsonValueKind.False ? v.GetBoolean() : null;
     string? role = isObject && input.TryGetProperty("role", out JsonElement r) && r.ValueKind == JsonValueKind.String ? r.GetString() : null;
+    if (isObject && input.TryGetProperty("rollout", out JsonElement mode) && mode.ValueKind == JsonValueKind.String)
+        Environment.SetEnvironmentVariable("AGENT_ROLLOUT", mode.GetString());
+    if (isObject && input.TryGetProperty("record", out JsonElement rec) && rec.ValueKind == JsonValueKind.Object)
+    {
+        string tool = rec.GetProperty("tool").GetString()!;
+        int cases = rec.GetProperty("cases").GetInt32(), agreed = rec.GetProperty("agreed").GetInt32();
+        for (int i = 0; i < cases; i++)
+        {
+            string history = $"history{i:0000}";
+            Rollout.Propose(history, [new ToolCall(tool, new Dictionary<string, object?>(), "pending")], "assist");
+            Rollout.Decide(history, i < agreed, "history", "person");
+        }
+    }
+
     bool? later = Flag("approve_after_restart");
     RunResult result = await OrderSupport.RunAsync(message, later is null ? Flag("approve") : null, role: role);
     if (later is { } yes && result.awaiting_approval)

@@ -26,8 +26,10 @@ def test_claude_code_gets_the_gateway_and_only_the_gateway_key(gw):
     assert o.env["ANTHROPIC_CUSTOM_HEADERS"].startswith("traceparent: 00-")           # the gateway files each call in the run's trace
 
 
-def test_an_easy_question_can_go_to_the_gateways_small_model(gw, monkeypatch):
+def test_an_easy_question_can_go_to_the_gateways_small_model(gw, monkeypatch, tmp_path):
     monkeypatch.setenv("AGENT_GATEWAY_MODEL_SMALL", "agent-model-small")
+    (tmp_path / "route.json").write_text('{"small_for": ["lookup"]}')              # what `qz eval route` wrote
+    monkeypatch.setenv("AGENT_ROUTE_FILE", str(tmp_path / "route.json"))
     assert policy.pick_model("Where is my order ORD-1001?") == "agent-model-small"
     assert policy.pick_model("ORD-1002 arrived damaged. Please refund it.") == "agent-model"
     assert app.options(app.make_gate(None, []), "agent-model").env["ANTHROPIC_DEFAULT_HAIKU_MODEL"] == "agent-model-small"

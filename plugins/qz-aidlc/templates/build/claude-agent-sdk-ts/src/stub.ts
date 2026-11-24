@@ -10,6 +10,7 @@ import type { ToolCall } from "./agent.ts";
 type Step = { say: string } | { call: string; args: Record<string, unknown> };
 
 const ORDER = /\bORD-\d+\b/i;
+const AMOUNT = /(?<![\w.-])(\d{1,7}\.\d{2})(?![\w-])/;   // an amount the person names, such as 25.00
 // A question about how things are done here, for the knowledge service when there is one (KNOWLEDGE_URL).
 const KNOWLEDGE = /\b(polic(?:y|ies)|handbook|procedures?|warranty|return window|refund window|limits?|how long|how many days|eligible|allowed to)\b/i;
 
@@ -34,7 +35,8 @@ function decideAll(userText: string, results: Map<string, any>, available?: stri
   if (!order) return { call: "get_order", args: { order_id: oid } };
   if (!order.found) return { say: `I could not find order ${oid}. Please check the number.` };
   const refund = results.get("issue_refund");
-  if (/\brefund/i.test(userText) && !refund) return { call: "issue_refund", args: { order_id: oid, amount: order.total, reason: "customer request" } };
+  const named = AMOUNT.exec(userText ?? "");
+  if (/\brefund/i.test(userText) && !refund) return { call: "issue_refund", args: { order_id: oid, amount: named ? Number(named[1]) : order.total, reason: "customer request" } };
   if (refund) {
     return refund.ok ? { say: `Refund ${refund.refund_id} of ${refund.amount} has been issued for order ${oid}.` }
       : { say: `The refund for order ${oid} was not issued: ${refund.error ?? "a person declined it"}.` };

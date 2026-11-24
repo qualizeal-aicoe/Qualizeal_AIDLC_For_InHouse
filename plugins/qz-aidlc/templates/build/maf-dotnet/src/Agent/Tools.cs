@@ -88,16 +88,28 @@ public static class Tools
         return Knowledge.AskAsync(question, actor, role);
     }
 
-    /// <summary>The tool list. Anything in Policy.NeedsApproval is wrapped so the framework asks before it runs.
-    /// search_knowledge asks the knowledge service (Knowledge.cs) and is on only where KNOWLEDGE_URL is set.</summary>
+    /// <summary>The tool list. Every tool checks its arguments before it runs (Checked); anything in Policy.NeedsApproval
+    /// is wrapped so the framework asks before it runs. search_knowledge asks the knowledge service (Knowledge.cs) and
+    /// is on only where KNOWLEDGE_URL is set.</summary>
     public static IList<AITool> All()
     {
         AIFunction[] functions =
         [
-            AIFunctionFactory.Create(GetOrder, name: "get_order"),
-            AIFunctionFactory.Create(IssueRefund, name: "issue_refund"),
-            AIFunctionFactory.Create(SearchKnowledge, name: "search_knowledge"),
+            new Checked(AIFunctionFactory.Create(GetOrder, name: "get_order")),
+            new Checked(AIFunctionFactory.Create(IssueRefund, name: "issue_refund")),
+            new Checked(AIFunctionFactory.Create(SearchKnowledge, name: "search_knowledge")),
         ];
         return [.. functions.Select(f => Policy.NeedsApproval.Contains(f.Name) ? new ApprovalRequiredAIFunction(f) : (AITool)f)];
+    }
+
+    /// <summary>A tool's arguments checked before it runs (Guardrails.CheckArgs, against Policy.ToolArgs): refused
+    /// arguments run nothing, and the model reads why. Approved calls pass the same check again when they run.</summary>
+    private sealed class Checked(AIFunction inner) : DelegatingAIFunction(inner)
+    {
+        protected override ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments, CancellationToken cancellationToken)
+        {
+            List<string> bad = Guardrails.CheckArgs(Name, arguments);
+            return bad.Count > 0 ? ValueTask.FromResult<object?>(Guardrails.RefusedArgs(bad)) : base.InvokeCoreAsync(arguments, cancellationToken);
+        }
     }
 }

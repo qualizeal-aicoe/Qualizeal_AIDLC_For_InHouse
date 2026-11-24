@@ -3,6 +3,80 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.6.0 · 24 November 2026
+
+Production behaviour: every agent starter earns its way to acting alone (shadow, assist, auto), checks a tool's
+arguments before anyone is asked, keeps keys out of replies, refuses off-topic requests, sends only replies that fit
+their schema and holds back under load. The gateway marks the stable prefix for the prompt cache and keeps a canary one
+uncommented block away; the small model takes only what the gold set showed it passes; each agent's targets are
+checked from its audit log; every open-weight model's licence is checked; and a controls table maps each control to
+the EU AI Act, the OWASP Top 10 for LLM applications (2025) and the NIST AI RMF, with the test that proves it.
+
+### Added
+
+- **Trust before automation, in all seven agent starters.** `ROLLOUT` (or `AGENT_ROLLOUT`) is `shadow`, `assist` or
+  `auto`. In shadow the agent proposes and nothing runs: the run ends `proposed`, the proposal is kept in the state
+  database's new `decisions` table, and a person records what they did with `POST /runs/<thread>/decided`
+  (`{"approve": true}` or `false`, once, by an approver who did not ask). Assist, the default, waits for a person as
+  before, and each answer is also the person's decision on the agent's proposal. In auto an action runs without a person
+  only when the tool may act alone within its amount limit (`AUTO_LIMITS`, 50.00 for a refund), its order numbers and
+  amounts came from the person or a tool, neither filter found anything, the role may (`AUTO_ROLES`), and people agreed
+  with at least 95% of the agent's last proposals on that tool over at least 50 decisions; otherwise it waits and says
+  why. The rules' own answers (`answered_by: auto`) never count as a person agreeing.
+- **Tool arguments checked before anything runs.** Each tool has a schema (`TOOL_ARGS`, a JSON Schema subset). A call
+  that fails it is refused at the gate, before a person is asked to approve it (`invalid`, with the reason, and the
+  run ends `declined`), and the same check runs again inside the tool. A string argument that reads like an instruction
+  or holds a key is refused too, and a tool with no schema runs nothing.
+- **Keys never reach the model or a reply.** Provider API keys, cloud access keys, source-control and chat tokens,
+  signed tokens and private keys are masked in what a person sends, like card and ID numbers, and a reply that holds one
+  is withheld whole.
+- **An off-topic filter**: a request outside the agent's job (a poem, stock tips, the weather, medical or legal advice)
+  gets a fixed reply before the model sees it, unless it also names something the agent handles.
+- **Replies checked against their schema.** The HTTP interface sends a result only when it fits `REPLY_SCHEMA`
+  (OWASP LLM05); one that does not is a 500 and an audit line.
+- **Backpressure.** A cap on runs at once (`AGENT_MAX_RUNS`, 4), a short queue (`AGENT_QUEUE`, 8, waiting up to
+  `AGENT_QUEUE_WAIT_S`, 10 s) and a rate per person (`AGENT_RATE_PER_MINUTE`, 30). Past any of them the answer is 429
+  with `Retry-After`, before a run starts, so a refused request leaves no thread and changes nothing. A slow client is
+  dropped within 30 s.
+- **The context window.** Past `AGENT_CONTEXT_BUDGET` tokens (12,000, estimated at four characters a token), the
+  middle of the conversation is dropped; the instructions, the person's first message and the latest whole turns stay,
+  and a tool call is never kept without its result. Where the Claude Agent SDK owns the conversation it compacts on its
+  own. Every result's usage now reports `cache_read_tokens`, and `qz eval run` reports how much of the input the
+  provider's cache served.
+- **`qz eval route`**: the gold set run once on the main model and once on the small one (`AGENT_ROUTE_FORCE`); a kind
+  of request (lookup, knowledge, other) goes into `evals/route.json` only when the gold set has at least three cases of
+  it and the small model passed every one. Money never moves to the small model, and with no route file nothing does.
+  A run against the offline stub leaves the route file alone. Each result now carries its `route` and `model`.
+- **`qz eval monitor --slo`**: each agent's targets in `evals/monitor.json` (`slo`), read from its audit log: the
+  error rate, p95 latency, the grounded rate, how long an action waits for a person (an unanswered one counted at its
+  age) and the cost per run (the gateway's cost, else tokens at the prices set there). A missed target is an alert; a
+  target with no data says so and never counts as met. The run line now records its duration, tokens, who answered a
+  waiting run, the model and the rollout mode, and `proposed` is an outcome the monitor counts.
+- **The gateway.** Each Claude deployment in `gateway/litellm.yaml` marks the stable prefix for the provider's prompt
+  cache (`cache_control_injection_points`); a canary (a second deployment under the same name, by weight) is written
+  out commented, ready to uncomment; and the exact-match cache is on with `mode: default_off`, so only a request that
+  asks is cached and the agent never asks. The gateway CI check now also checks that every call to a Claude deployment
+  carried the cache marker, that a canary weighted 1 to 3 takes its share of 40 calls, and that a repeated request is
+  answered from the cache without reaching the provider (`qz gateway config --canary`, `--cache`).
+- **Model licences in open source first.** Every open-weight model a project names is checked against its licence:
+  Qwen3, Gemma 4, gpt-oss, Granite, DeepSeek, Phi, OLMo and Mistral's Apache models are open; Llama, Gemma 1 to 3,
+  NVIDIA's Nemotron, Codestral, Mistral's research models and Cohere's CC BY-NC weights fail `qz stack --gate` until a
+  live team decision names them. llama.cpp, LlamaIndex, LlamaParse and llamafile are tools, not models.
+- **Controls, an eighth standard.** `docs/controls.md` in every agent starter (and the MCP server and agent memory
+  starters) maps each control to the EU AI Act (Articles 9 to 15 and 50), the OWASP Top 10 for LLM applications (2025)
+  and the NIST AI RMF, and names the gold case, file or check that proves it. `qz controls --gate` fails when any of it
+  is missing, or when a risk, an article or a NIST function has no row; it is required wherever the code defines tools.
+- Eight new gold cases in the agent starters' shared set, now 24: each rollout mode, a bad argument refused before
+  anyone is asked, an off-topic request, and a leaked key that never reaches the model or the reply.
+
+### Changed
+
+- The small model is chosen by evidence (`evals/route.json`) instead of a keyword rule; with no route file every
+  request goes to the main model.
+- `qz cost` fails a semantic cache in the gateway's configuration in front of an agent with tools: a look-alike request
+  would get another request's tool calls.
+- The gateway stand-in refunds an amount the person named, as the starters' offline stubs do.
+
 ## 1.5.0 · 24 November 2026
 
 All-in-one solutions: an agent and the knowledge service in one repository, with one pipeline definition that becomes

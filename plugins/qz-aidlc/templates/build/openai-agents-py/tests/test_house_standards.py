@@ -13,8 +13,11 @@ def test_every_reply_says_it_is_an_ai_and_carries_a_machine_readable_mark():
     assert refused["ai_notice"] == guardrails.AI_NOTICE and refused["ai_generated"] is False      # a fixed text, no model wrote it
 
 
-def test_easy_turns_go_to_the_small_model_and_money_never_does(monkeypatch):
+def test_the_small_model_takes_only_what_the_gold_set_showed_it_passes_and_never_money(tmp_path, monkeypatch):
     monkeypatch.setattr(policy, "SMALL_MODEL", "small-model")
+    monkeypatch.setenv("AGENT_ROUTE_FILE", str(tmp_path / "route.json"))
+    assert policy.pick_model("Where is my order ORD-1001?") != "small-model"          # no evidence yet: the main model
+    (tmp_path / "route.json").write_text('{"small_for": ["lookup", "money"]}')
     assert policy.pick_model("Where is my order ORD-1001?") == "small-model"
     for hard in ("Refund ORD-1001 please", "I was charged twice", "This is wrong, cancel it"):
         assert policy.pick_model(hard) != "small-model", hard
