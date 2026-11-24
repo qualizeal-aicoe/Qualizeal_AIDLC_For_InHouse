@@ -59,7 +59,20 @@
             "https://learn.microsoft.com/azure/ai-services/document-intelligence/concept/retrieval-augmented-generation",
             "https://learn.microsoft.com/azure/ai-services/content-understanding/overview"
           ],
-          "checked": "2026-11-24"
+          "checked": "2026-11-24",
+          "parsebench": {
+            "name": "ParseBench, Table 5 (arXiv 2604.08538v3)",
+            "date": "2026-04-13",
+            "url": "https://arxiv.org/abs/2604.08538",
+            "scale": "percent; overall, then tables, charts, content faithfulness, semantic formatting, visual grounding",
+            "system": "Azure Document Intelligence",
+            "overall": 59.6,
+            "tables": 86.0,
+            "charts": 1.6,
+            "content": 84.9,
+            "formatting": 51.9,
+            "grounding": 73.8
+          }
         },
         "identity": {
           "service": "Microsoft Entra ID: Foundry's Claude endpoint accepts Entra ID tokens or a deployment key; the container app reads Key Vault with its managed identity (Key Vault Secrets User), no key",
@@ -139,7 +152,20 @@
             "https://docs.aws.amazon.com/bedrock/latest/userguide/bda-output-documents.html",
             "https://aws.amazon.com/about-aws/whats-new/2023/09/amazon-textract-layout-feature-extract-paragraphs-titles-documents"
           ],
-          "checked": "2026-11-24"
+          "checked": "2026-11-24",
+          "parsebench": {
+            "name": "ParseBench, Table 5 (arXiv 2604.08538v3)",
+            "date": "2026-04-13",
+            "url": "https://arxiv.org/abs/2604.08538",
+            "scale": "percent; overall, then tables, charts, content faithfulness, semantic formatting, visual grounding",
+            "system": "AWS Textract",
+            "overall": 47.9,
+            "tables": 84.6,
+            "charts": 6.0,
+            "content": 74.8,
+            "formatting": 3.7,
+            "grounding": 70.4
+          }
         },
         "identity": {
           "service": "Amazon Cognito user pools: an OIDC provider issuing JWTs, which also federates the client's SAML or OIDC workforce provider; the task role gives the gateway Bedrock with no key",
@@ -219,7 +245,20 @@
           "sources": [
             "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/layout-parser-integration"
           ],
-          "checked": "2026-11-24"
+          "checked": "2026-11-24",
+          "parsebench": {
+            "name": "ParseBench, Table 5 (arXiv 2604.08538v3)",
+            "date": "2026-04-13",
+            "url": "https://arxiv.org/abs/2604.08538",
+            "scale": "percent; overall, then tables, charts, content faithfulness, semantic formatting, visual grounding",
+            "system": "Google Cloud Document AI",
+            "overall": 50.4,
+            "tables": 55.1,
+            "charts": 1.4,
+            "content": 83.7,
+            "formatting": 50.5,
+            "grounding": 61.3
+          }
         },
         "identity": {
           "service": "Identity-Aware Proxy signs each request it lets through with an ES256 JWT in x-goog-iap-jwt-assertion; the service account reaches Agent Platform with IAM, no key. The agent's OIDC check reads RS256 bearer tokens, so it sits behind the client's OIDC provider, not IAP's header",
@@ -294,7 +333,21 @@
           "sources": [
             "https://github.com/superlinked/sie"
           ],
-          "checked": "2026-11-24"
+          "checked": "2026-11-24",
+          "parsebench": {
+            "name": "ParseBench, Table 5 (arXiv 2604.08538v3)",
+            "date": "2026-04-13",
+            "url": "https://arxiv.org/abs/2604.08538",
+            "scale": "percent; overall, then tables, charts, content faithfulness, semantic formatting, visual grounding",
+            "system": "Docling (open source)",
+            "overall": 50.6,
+            "tables": 66.4,
+            "charts": 52.8,
+            "content": 66.9,
+            "formatting": 1.0,
+            "grounding": 66.1,
+            "note": "The paper's run did not include LightOnOCR-3 or MinerU2.5-Pro; measure any of them on your own pages with the RAG kits' parsecheck before you rely on it."
+          }
         },
         "identity": {
           "service": "The client's OIDC provider; the agent checks its RS256 tokens (AGENT_IDENTITY=oidc)",

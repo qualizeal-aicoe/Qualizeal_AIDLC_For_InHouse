@@ -213,6 +213,9 @@ jobs:
         shell: bash
         working-directory: ${{ runner.temp }}/proj
         run: uv sync --locked --python 3.12 && uv run python scripts/fetch_wiremock.py
+      - name: Tesseract, the open-source OCR engine the hybrid kit's parse check runs on
+        if: matrix.stack == 'advanced-rag' && runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
       - name: Install, build and test
         shell: bash
         working-directory: ${{ runner.temp }}/proj
@@ -237,6 +240,11 @@ jobs:
         shell: bash
         working-directory: ${{ runner.temp }}/proj
         run: uv run -m arag ingest && uv run -m arag eval --gate && uv run -m arag compare --gate
+      - name: The parse check on the sample scan, offline (a changed number, a lost negation or moved table cells fail it)
+        if: matrix.stack == 'advanced-rag' && runner.os == 'Linux'
+        shell: bash
+        working-directory: ${{ runner.temp }}/proj
+        run: uv run -m arag parsecheck --engine tesseract --gate
       - name: The memory's gold set with its gate
         if: matrix.stack == 'agent-memory-py'
         shell: bash

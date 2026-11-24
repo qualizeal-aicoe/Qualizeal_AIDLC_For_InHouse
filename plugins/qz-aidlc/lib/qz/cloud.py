@@ -90,7 +90,13 @@ def show(cloud: str, as_json: bool = False) -> str:
     for key, title in f["layers"].items():
         fact = c["layers"][key]
         out += [f"{title}", f"  On {c['name']}: {fact['service']}", f"  Open option: {fact['open']}",
-                f"  Checked {fact['checked']}: " + " ; ".join(fact["sources"]), ""]
+                f"  Checked {fact['checked']}: " + " ; ".join(fact["sources"])]
+        pb = fact.get("parsebench")
+        if pb:
+            out.append(f"  {pb['name']}, {pb['date']}: {pb['system']} {pb['overall']} overall (tables {pb['tables']}, charts {pb['charts']}, "
+                       f"content {pb['content']}, formatting {pb['formatting']}, grounding {pb['grounding']}); {pb['url']}"
+                       + (f". {pb['note']}" if pb.get("note") else ""))
+        out.append("")
     out += ["The AI gateway, the same on every cloud:"] + [f"  - {line}" for line in f["gateway_pattern"]]
     return "\n".join(out)
 

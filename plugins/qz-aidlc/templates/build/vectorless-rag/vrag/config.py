@@ -7,6 +7,8 @@ from pathlib import Path
 
 DEFAULTS: dict = {
     "corpus": {"path": "corpus", "manifest": "corpus/manifest.json"},
+    "ocr": {"engine": "off", "languages": "eng", "psm": 4, "timeout_s": 60, "base_url": "", "model": "",
+            "allowed_hosts": ["localhost", "127.0.0.1"], "hosted": False, "api_key_env": "", "max_cer": 0.02},
     "index": {"path": ".vrag/index.db"},
     "search": {"k": 5, "weights": [4.0, 2.0, 1.0], "synonyms": "", "include_superseded": False},
     "answer": {"strategy": "bm25", "min_coverage": 0.6, "max_sentences": 3},

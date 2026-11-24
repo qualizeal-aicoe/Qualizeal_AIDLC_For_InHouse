@@ -39,6 +39,7 @@ class Section:
     page_start: int | None = None
     page_end: int | None = None
     hidden: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)       # what a reader should know about this part of the file
 
     @property
     def text(self) -> str:
@@ -273,7 +274,9 @@ def _pdf_lines(text: str) -> list[str]:
     return out
 
 
-def parse_pdf(path: Path) -> list[Section]:
+def pdf_pages(path: Path, ocr=None) -> dict:
+    """Each page's text. With an OCR engine ([ocr] in vrag.toml), a page that has none is read from its images; every
+    page read that way, or left unread, is said in the notes, never dropped without a word."""
     try:
         from pypdf import PdfReader
     except ImportError as e:
@@ -283,6 +286,38 @@ def parse_pdf(path: Path) -> list[Section]:
         pages = [p.extract_text() or "" for p in reader.pages]
     except Exception as e:  # a damaged or encrypted PDF is reported, never fatal for the run
         raise IngestError(f"not a readable PDF ({e.__class__.__name__})") from e
+    notes: list[str] = []
+    read: list[int] = []
+    blank = [i for i, t in enumerate(pages, 1) if not t.strip()]
+    if blank and ocr is not None:
+        from . import ocr as engines
+        for i in blank:
+            try:
+                images, skipped = engines.page_images(reader.pages[i - 1])
+                notes += [f"page {i}: {x}" for x in skipped]
+                text = "\n".join(ocr.read(b, kind) for b, kind in images).strip()
+            except engines.OCRError as e:
+                notes.append(f"page {i} could not be read by OCR: {e}")
+                continue
+            if text:
+                pages[i - 1] = text
+                read.append(i)
+        blank = [i for i in blank if i not in read]
+    if read:
+        many = len(read) > 1
+        notes.insert(0, f"page{'s' if many else ''} {', '.join(map(str, read))} of {len(pages)} read by OCR ({ocr.name}): check "
+                        f"names and numbers against the scan before relying on {'them' if many else 'it'}")
+    if blank:
+        many = len(blank) > 1
+        notes.append(f"page{'s' if many else ''} {', '.join(map(str, blank))} of {len(pages)} {'have' if many else 'has'} no text layer "
+                     f"(a scan or an image): nothing on {'them' if many else 'it'} can be found until {'they are' if many else 'it is'} "
+                     "run through OCR" + ("" if ocr is not None else " ([ocr] in vrag.toml)"))
+    return {"reader": reader, "pages": pages, "read": read, "notes": notes}
+
+
+def parse_pdf(path: Path, ocr=None) -> list[Section]:
+    got = pdf_pages(path, ocr)
+    reader, pages = got["reader"], got["pages"]
     marks: list[tuple[int, str, int]] = []
 
     def walk(items, depth):
@@ -299,6 +334,15 @@ def parse_pdf(path: Path) -> list[Section]:
         walk(reader.outline, 0)
     except Exception:
         marks = []
+    sections = _pdf_sections(pages, marks)
+    if got["notes"]:
+        if not sections:
+            return [Section(1, "", [], 1, len(pages), notes=got["notes"])]
+        sections[0].notes += got["notes"]
+    return sections
+
+
+def _pdf_sections(pages: list[str], marks: list[tuple[int, str, int]]) -> list[Section]:
     if not marks:
         return [Section(2, f"Page {i}", _pdf_lines(t), i, i) for i, t in enumerate(pages, 1) if t.strip()]
     marks.sort(key=lambda m: m[2])
@@ -324,7 +368,7 @@ def parse_pdf(path: Path) -> list[Section]:
 
 # ---- Common ---------------------------------------------------------------------------------------------------
 
-def parse(path: Path) -> list[Section]:
+def parse(path: Path, ocr=None) -> list[Section]:
     if path.stat().st_size > MAX_BYTES:
         raise IngestError("larger than 20 MB")
     suffix = path.suffix.lower()
@@ -335,7 +379,7 @@ def parse(path: Path) -> list[Section]:
     if suffix == ".docx":
         return parse_docx(path)
     if suffix == ".pdf":
-        return parse_pdf(path)
+        return parse_pdf(path, ocr)
     if suffix == ".txt":
         return [Section(1, "", path.read_text(encoding="utf-8").splitlines())]
     raise IngestError(f"unsupported file type '{suffix}'")
@@ -345,6 +389,12 @@ def _clean(text: str) -> tuple[str, int]:
     text = unicodedata.normalize("NFKC", text)
     found = len(HIDDEN_CHARS.findall(text))
     return HIDDEN_CHARS.sub("", text), found
+
+
+def _note_kind(note: str) -> str:
+    if " read by OCR " in note:
+        return "read-by-ocr"
+    return "ocr-failed" if "by OCR:" in note or "needs Pillow" in note or "not sent for OCR" in note else "no-text-layer"
 
 
 def build(doc_id: str, meta: dict, sections: list[Section], mask: tuple | list = ("card", "id")) -> tuple[list[Node], list[dict]]:
@@ -380,6 +430,7 @@ def build(doc_id: str, meta: dict, sections: list[Section], mask: tuple | list =
             flags.append({"node_id": node.node_id, "kind": kind, "detail": h[:300]})
         if n_hidden:
             flags.append({"node_id": node.node_id, "kind": "hidden-characters", "detail": f"{n_hidden} removed"})
+        flags += [{"node_id": node.node_id, "kind": _note_kind(n), "detail": n} for n in s.notes]
         nodes.append(node)
         if ordinal:
             stack.append((s.level, node, path))
@@ -392,6 +443,9 @@ def _check(rel: str, meta: dict) -> str:
     acl = meta.get("acl")
     if not isinstance(acl, list) or not acl or not all(isinstance(g, str) and g for g in acl):
         return f"{rel}: the manifest entry needs 'acl', a list of the groups that may read it"
+    if "ocr" in meta and meta["ocr"] not in (True, False, "hosted"):
+        return (f"{rel}: 'ocr' is true, false (its scanned pages never go to an OCR engine) or \"hosted\" (they may go to "
+                "a hosted parser, when [ocr] hosted = true)")
     if meta.get("status", "current") not in STATUSES:
         return f"{rel}: status must be one of {', '.join(sorted(STATUSES))}"
     return ""
@@ -405,6 +459,12 @@ def ingest(cfg) -> Result:
     listed = json.loads(manifest.read_text(encoding="utf-8")).get("documents", {})
     docs: list[Doc] = []
     problems: list[str] = []
+    engine = None
+    try:
+        from . import ocr
+        engine = ocr.reader(cfg.data.get("ocr") or {})
+    except ocr.OCRError as e:
+        problems.append(f"[ocr]: {e}; scanned pages stay unread")
     for rel, meta in listed.items():
         err = _check(rel, meta)
         path = (corpus / rel).resolve()
@@ -416,7 +476,11 @@ def ingest(cfg) -> Result:
             problems.append(err)
             continue
         try:
-            sections = parse(path)
+            use = engine if meta.get("ocr", True) and (not getattr(engine, "hosted", False) or meta.get("ocr") == "hosted") else None
+            sections = parse(path, use)
+            if engine is not None and use is None and getattr(engine, "hosted", False) and meta.get("ocr", True):
+                for sec in sections[:1]:
+                    sec.notes.append("not sent for OCR: [ocr] is a hosted parser, and the manifest entry does not say \"ocr\": \"hosted\"")
         except IngestError as e:
             problems.append(f"{rel}: {e}")
             continue

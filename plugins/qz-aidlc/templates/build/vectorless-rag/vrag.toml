@@ -4,6 +4,19 @@
 path = "corpus"
 manifest = "corpus/manifest.json"   # every document: owner, version, status and who may read it
 
+# Pages with no text layer (a scan, or a page saved as an image) are found only after OCR. Off by default; measure
+# an engine first: uv run -m vrag parsecheck --engine tesseract (it must find every number, negation and table).
+[ocr]
+engine = "off"                      # off, tesseract (on this computer; install it once), or vision (the team's endpoint)
+languages = "eng"                   # tesseract language packs, e.g. "eng+deu"
+psm = 4                             # tesseract page layout: 4 one column of text and tables; 3 for pages in columns
+base_url = ""                       # vision: an OpenAI-compatible endpoint serving a document model (LightOnOCR, MinerU)
+model = ""
+allowed_hosts = ["localhost", "127.0.0.1"]   # vision: the only hosts page images may go to
+hosted = false                      # true when base_url is a vendor's service: then only documents marked "ocr": "hosted" go
+max_cer = 0.02                      # parsecheck: the highest character error rate that passes
+# A document whose manifest entry says "ocr": false is never sent to an engine; "ocr": "hosted" allows a hosted parser.
+
 [index]
 path = ".vrag/index.db"             # rebuilt in full by `uv run -m vrag ingest`
 

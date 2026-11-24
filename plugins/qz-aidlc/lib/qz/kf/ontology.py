@@ -154,24 +154,35 @@ def relate(db, a: str, rel: str, b: str, doc_id: int | None = None, quote: str =
     return {"relation": f"{a} {rel} {b}"}
 
 
+def definitions_in(text: str, skip: set[str] | None = None, limit: int = 40) -> list[dict]:
+    """The term and definition of each sentence in a text that reads like a definition (the rules, no model)."""
+    out, seen = [], set(skip or ())
+    for line in re.split(r"\n|(?<=\.)\s+", text or ""):
+        for rx in DEF_PATTERNS:
+            m = rx.search(line)
+            if m:
+                t = re.sub(r"^(?:An?|The)\s+(?=[A-Z])", "", m.group("t").strip(" *"))      # "A Ledger Entry is ..." names Ledger Entry
+                if 2 <= len(t) <= 60 and t.lower() not in seen and not re.match(r"^(The|This|That|It|There|We|You|They|He|She)\b", t):
+                    seen.add(t.lower())
+                    out.append({"term": t, "definition": m.group("d").strip(), "quote": line.strip()[:300]})
+                break
+        if len(out) >= limit:
+            break
+    return out
+
+
 def candidates(db, doc_id: int | None = None, limit: int = 40) -> list[dict]:
     """Sentences that look like definitions, for the model or a person to review. Nothing is saved here."""
     ensure(db)
     known = {r[0].lower() for r in db.execute("SELECT name FROM terms")}
     q = "SELECT c.doc_id, c.heading, c.body, d.title FROM chunks c JOIN docs d ON d.id=c.doc_id WHERE d.status IN ('trusted','needs-review')" + (" AND c.doc_id=?" if doc_id else "")
-    out, seen = [], set()
+    out, seen = [], set(known)
     for r in db.execute(q, (doc_id,) if doc_id else ()):
-        for line in re.split(r"\n|(?<=\.)\s+", r["body"]):
-            for rx in DEF_PATTERNS:
-                m = rx.search(line)
-                if m:
-                    t = m.group("t").strip(" *")
-                    if 2 <= len(t) <= 60 and t.lower() not in known and t.lower() not in seen and not re.match(r"^(The|This|That|It|There|We|You|They|He|She)\b", t):
-                        seen.add(t.lower())
-                        out.append({"term": t, "definition": m.group("d").strip(), "doc_id": r["doc_id"], "title": r["title"], "locator": r["heading"] or "", "quote": line.strip()[:300]})
-                    break
-            if len(out) >= limit:
-                return out
+        for d in definitions_in(r["body"], seen, limit - len(out)):
+            seen.add(d["term"].lower())
+            out.append({**d, "doc_id": r["doc_id"], "title": r["title"], "locator": r["heading"] or ""})
+        if len(out) >= limit:
+            return out
     return out
 
 
