@@ -177,6 +177,12 @@ def run(root: Path, base: str | None = None, timeout: int = 900, only: list[str]
                                    or (f"{len(dr['leads'])} lead(s) to read: qz decisions check" if dr["leads"] else None)})
         except Exception as e:                       # a check that cannot run is reported as not run, never as passed
             results.append({"stack": "all", "dir": ".", "kind": "team decisions", "cmd": "qz decisions check", "status": "not run", "why": f"{type(e).__name__}: {e}"})
+    from . import learn
+    if (root / learn.FILE).is_file():
+        try:
+            results += learn.ship_results(root, base)
+        except Exception as e:                       # never claimed as passed
+            results.append({"stack": "all", "dir": ".", "kind": "team rules", "cmd": "qz rules check", "status": "not run", "why": f"{type(e).__name__}: {e}"})
     mr = None
     from . import conventions, practices
     try:

@@ -11,7 +11,8 @@ Ledger (run, stage, report card, audit) · GitHub · Jira and Confluence · Know
 circle it while they work) · Model (each step).
 
 **Top line**: the lane, the story or bid key and the stage, as the harness announces them, with the stage's token
-budget. **Core**: outer ring = stage budget (amber at 80%, red at 100%), inner ring = context window. **Under a
+budget and, from 1.1.0, the run's records by status (`records 3 settled, 1 ongoing, 2 to redo`): work still running
+is shown as ongoing, never as done. **Core**: outer ring = stage budget (amber at 80%, red at 100%), inner ring = context window. **Under a
 station**: how many points of the context window its calls added this session (`ctx +12%`). The growth between two
 readings is shared equally among the calls that finished in between; with none, it is the model's own. It is a
 share, not a measurement of each result. **Footer**: guard rules seen this session. **Feed** under the map: the
@@ -34,4 +35,4 @@ It reads no files, makes no network requests, runs no processes, calls no model 
 Labels hold names only (a file's last two path parts, a tool, a rule id), never content or the guard's message.
 The lane and stage line comes from `qz-aidlc`, installed beside it; without it the map still shows every call.
 
-Tested with Claude Code's mod test runner (`hooks/qz-console.test.tsx`, 13 tests) on Claude Code 2.1.328.
+Tested with Claude Code's mod test runner (`hooks/qz-console.test.tsx`, 14 tests) on Claude Code 2.1.331.

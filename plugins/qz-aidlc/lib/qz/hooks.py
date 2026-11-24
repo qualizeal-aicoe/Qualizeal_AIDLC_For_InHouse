@@ -11,7 +11,7 @@ import time
 import json
 from pathlib import Path
 
-from . import audit, autonomy, conventions, decisions, footprint, guard, ledger, risk, testrun, writes
+from . import audit, autonomy, conventions, decisions, footprint, guard, ledger, records, risk, testrun, writes
 from .ctx import hook as ctxhook
 from .names import shown, tag
 from .util import now, project_config, project_dir, qz_dir
@@ -70,9 +70,7 @@ def session_start(p: dict) -> dict:
     led = ledger.load(proj)
     led["sessions"].append({"id": p.get("session_id"), "ts": now(), "source": p.get("source", "startup")})
     led["decisions_shown"] = []                      # a new context has seen no team decision yet
-    st = ledger.aidlc_stage(proj)
-    if st:
-        ledger.set_stage(led, st)
+    _follow_engine(proj, led)
     ledger.save(proj, led)
     audit.append(proj, "SESSION_START", session=p.get("session_id"), source=p.get("source"), run=led["run_id"], who=led["owner"]["email"])
     used, lim, frac = ledger.budget_state(proj, led)
@@ -91,6 +89,11 @@ def session_start(p: dict) -> dict:
     dec = _quiet(decisions.session_text, proj)
     if dec:
         ctx.append(f"{tag('qz-decisions')} {dec}")
+    from . import learn
+    rules = _quiet(learn.context_text, proj, led, 900)
+    if rules:
+        ctx.append(rules)
+        led["last_rules_stage"] = led["stage"]
     changed = _quiet(integrity.changed_once, proj)
     if changed:
         ctx.append(changed)
@@ -103,6 +106,18 @@ def session_start(p: dict) -> dict:
     title = f"QZ · {led['lane']} · {led['key'] or led['stage']}"
     return {"systemMessage": f"{BRAND} Studio · {led['lane']} · stage {led['stage']} · {int(frac*100)}% of stage budget",
             "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(ctx), "sessionTitle": title}}
+
+
+def _follow_engine(proj: Path, led: dict) -> None:
+    """The deliver lane runs on the AI-DLC engine's own stages. The run follows the engine when the engine moves on, not
+    after a move the person asked for (back, redo, skip, jump), which the engine's state file does not show yet."""
+    st = ledger.aidlc_stage(proj)
+    if not st or st == led.get("aidlc_seen"):
+        return
+    from . import navigate
+    _quiet(navigate.forward, proj, led, st)
+    ledger.set_stage(led, st)
+    led["aidlc_seen"] = st
 
 
 def _session_notes(proj: Path) -> str:
@@ -144,6 +159,8 @@ def user_prompt(p: dict) -> dict | None:
         what = "a payment card number" if "CARD" in pii[0].rule else "a national ID number"
         return {"decision": "block", "reason": f"{tag('qz-guard')} your message contains what looks like {what} ({pii[0].rule}), so it was not sent: "
                                                "the Studio never sends it to a model. Ask again without it, or with the number masked."}
+    from . import midrun
+    mid = _quiet(midrun.on_prompt, proj, led, text, p.get("transcript_path"))
     ledger.on_prompt(led)
     _quiet(writes.on_prompt, led, text)
     from . import snapshot
@@ -152,17 +169,23 @@ def user_prompt(p: dict) -> dict | None:
     # and the qz-console pane reads it from here instead of reading files.
     used, lim, frac = ledger.budget_state(proj, led)
     tests = _quiet(testrun.band, led) or ""
-    key = f"{led['run_id']}|{led['lane']}|{led['stage']}|{int(frac * 10)}|{tests}"
+    recs = (_quiet(records.band, proj, records.story_of(led)) or "") if led.get("lane") != "general" else ""
+    key = f"{led['run_id']}|{led['lane']}|{led['stage']}|{int(frac * 10)}|{tests}|{recs}"
     note = None
     if led.get("last_status") != key:
         led["last_status"] = key
         note = (f"{tag('qz-ledger')} Run {led['run_id']} · lane {led['lane']} · stage {led['stage']} · stage tokens {used:,}/{lim:,}"
-                + (f" · tests {tests}" if tests else "") + ".")
+                + (f" · tests {tests}" if tests else "") + "." + (f" Records: {recs}." if recs else ""))
+    rules = None
+    if led.get("last_rules_stage") != led["stage"]:
+        from . import learn
+        rules = _quiet(learn.context_text, proj, led)
+        led["last_rules_stage"] = led["stage"]
     hint = _quiet(_route, proj, led, text)
     led["human_turns"] = int(led.get("human_turns") or 0) + 1          # "message N of run R" in an agent commit's Request:
     ledger.save(proj, led)
     audit.append(proj, "HUMAN_TURN", run=led["run_id"], stage=led["stage"], turn=led["human_turns"], sha256=hashlib.sha256(text.encode()).hexdigest()[:16])
-    note = "\n".join(x for x in (note, hint) if x)
+    note = "\n".join(x for x in (note, rules, mid, hint) if x)
     if note:
         return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": note}}
     return None
@@ -385,8 +408,14 @@ def post_tool(p: dict) -> dict | None:
     if tool == "AskUserQuestion":
         ans = resp.get("answers") if isinstance(resp, dict) else None
         ledger.record_gate(led, "question", "HITL", tool, tid, json.dumps(ans or tin.get("answers") or {}, ensure_ascii=False), "answered")
+    tnote = None
     if tool in guard.WRITE_TOOLS:
         rel = str(tin.get("file_path", "")).replace("\\", "/").replace(str(proj).replace("\\", "/") + "/", "")
+        target = str(tin.get("file_path") or tin.get("notebook_path") or "")
+        if led.get("lane") != "general" and not writes.failed(resp):
+            _quiet(records.register, proj, led, target, "", None, str(p.get("agent_type") or p.get("agent_id") or ""))
+        from . import team
+        tnote = _quiet(team.after_edit, proj, led, target)
         ledger.note_write(led, rel)
         testrun.wrote(led)
         led["written"] = ([x for x in led.get("written", []) if x != rel] + [rel])[-12:]
@@ -397,6 +426,7 @@ def post_tool(p: dict) -> dict | None:
     text = _text_of(resp)
     if tool == "Read":
         dnote = _quiet(decisions.on_read, proj, led, str(tin.get("file_path") or ""), str(p.get("agent_id") or ""))
+        _quiet(records.note_read, led, proj, str(tin.get("file_path") or ""))
     if tool in guard.SHELL_TOOLS and isinstance(resp, dict):
         _quiet(testrun.record, led, str(tin.get("command") or ""), resp)
         so, n1 = guard.redact(str(resp.get("stdout", "")))
@@ -427,12 +457,13 @@ def post_tool(p: dict) -> dict | None:
     if tool in guard.WRITE_TOOLS or tool in guard.SHELL_TOOLS or tool.startswith("mcp__"):
         audit.append(proj, "TOOL", tool=tool, run=led["run_id"], stage=led["stage"], target=str(tin.get("file_path") or tin.get("command", ""))[:160])
     ledger.save(proj, led)
-    if not notes and upd is None and not big and not infos and not dnote:
+    if not notes and upd is None and not big and not infos and not dnote and not tnote:
         return None
     hso = {"hookEventName": "PostToolUse"}
-    if notes or big or infos or dnote:
+    if notes or big or infos or dnote or tnote:
         hso["additionalContext"] = " ".join(([f"{tag('qz-guard')} " + " ".join(notes)] if notes else []) + ([f"{tag('qz-ledger')} {big}"] if big else [])
-                                            + ([f"{tag('qz-format')} " + " ".join(infos)] if infos else []) + ([f"{tag('qz-decisions')} {dnote}"] if dnote else []))
+                                            + ([f"{tag('qz-format')} " + " ".join(infos)] if infos else []) + ([f"{tag('qz-decisions')} {dnote}"] if dnote else [])
+                                            + ([tnote] if tnote else []))
     if upd is not None:
         hso["updatedToolOutput"] = upd
     return {"hookSpecificOutput": hso}
@@ -441,9 +472,7 @@ def post_tool(p: dict) -> dict | None:
 def stop(p: dict) -> dict | None:
     proj = project_dir(p)
     led = ledger.load(proj)
-    st = ledger.aidlc_stage(proj)
-    if st:
-        ledger.set_stage(led, st)
+    _follow_engine(proj, led)
     ledger.fold_transcript(led, p.get("transcript_path"))
     ledger.on_stop(led)
     from . import goal, snapshot

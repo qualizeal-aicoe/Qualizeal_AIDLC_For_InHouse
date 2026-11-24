@@ -1,7 +1,7 @@
 {
   "name": "qz-console",
-  "version": "1.0.1",
-  "description": "QualiZeal console: a live map beside the chat of the AI-DLC harness at work - lanes, agents, policy guard, human gates, Knowledge Fabric, GitHub, Jira, bid and demo tools - with the run's lane, stage and token budget",
+  "version": "1.1.0",
+  "description": "QualiZeal console: a live map beside the chat of the AI-DLC harness at work - lanes, agents, policy guard, human gates, Knowledge Fabric, GitHub, Jira, bid and demo tools - with the run's lane, stage, token budget and the status of its records",
   "author": { "name": "QualiZeal AI Center of Excellence" },
   "homepage": "https://github.com/qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse",
   "license": "Proprietary",

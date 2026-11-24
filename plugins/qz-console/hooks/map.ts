@@ -56,6 +56,8 @@ export function runFrom(text: string): Run | undefined {
   const run: Run = { id: m[1] ?? '', lane: m[2] ?? '', stage: m[3] ?? '', used: n(m[4]), limit: n(m[5]) }
   const t = /stage tokens [\d,]+\/[\d,]+ · tests ([^·\n]+?)\.(?:\s|$)/.exec(text)
   if (t?.[1]) run.tests = t[1]
+  // "Records: 3 settled, 1 ongoing, 2 to redo." follows the status line; a line without it clears what was shown
+  run.records = /stage tokens [^\n]*?\. Records: ([^.\n]+)\./.exec(text)?.[1]
   return run
 }
 
@@ -152,6 +154,7 @@ export function describeNow(b: Board): string {
   const p = pct(r)
   if (p !== undefined) parts.push(`${p}% of stage budget`)
   if (r.tests) parts.push(`tests ${r.tests}`)
+  if (r.records) parts.push(`records ${r.records}`)
   if (b.context !== undefined) {
     const top = topCost(b, 2)
     parts.push(`context ${Math.round(b.context)}%${top.length ? ` (most from ${top.map(([k]) => NAME[k]).join(', ')})` : ''}`)
