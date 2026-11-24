@@ -5,6 +5,8 @@
   means "annual leave". Tests use it.
 - fastembed: BAAI/bge-small-en-v1.5 (384 dimensions, ONNX on the CPU, about 67 MB, downloaded once into the
   model cache). No GPU, no torch, no service to run.
+- http: the same kind of model on the team's cluster ([cluster] in arag.toml; arag/remote.py), measured first with
+  `uv run -m arag compare --cluster --gate`.
 """
 from __future__ import annotations
 
@@ -73,6 +75,9 @@ def get(cfg):
             _LOADED[key] = HashEmbedder()
         elif kind == "fastembed":
             _LOADED[key] = FastEmbedder(cfg["dense"]["model"], model_cache(cfg))
+        elif kind == "http":
+            from .remote import HttpEmbedder                 # the team's cluster, [cluster] in arag.toml
+            return HttpEmbedder(cfg["cluster"])
         else:
-            raise SystemExit(f"Unknown embedder '{kind}' in arag.toml [dense]: use hash or fastembed.")
+            raise SystemExit(f"Unknown embedder '{kind}' in arag.toml [dense]: use hash, fastembed or http.")
     return _LOADED[key]

@@ -90,6 +90,13 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("doc", nargs="?")
     m.add_argument("--as", dest="user", default="employee")
     sp.add_parser("flags", help="hidden text, hidden characters and quarantined instructions found at ingest")
+    pc = sp.add_parser("parsecheck", help="how well OCR reads pages with no text layer, on pages whose text is known")
+    pc.add_argument("--engine", choices=["tesseract", "vision"], help="instead of [ocr] engine")
+    pc.add_argument("--pdf", help="your own scan (default: evals/parse/scanned-sample.pdf)")
+    pc.add_argument("--truth", help="what it says, in the form of evals/parse/truth.json")
+    pc.add_argument("--max-cer", type=float, help="the highest character error rate that passes (default [ocr] max_cer)")
+    pc.add_argument("--gate", action="store_true", help="exit 1 on any critical error or a character error rate above the limit")
+    pc.add_argument("--json", action="store_true")
     e = sp.add_parser("eval", help="score the golden questions")
     e.add_argument("--strategy", choices=["bm25", "tree", "hybrid"])
     e.add_argument("--llm")
@@ -100,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     x.add_argument("trace_id")
     cp = sp.add_parser("compare", help="the golden questions with BM25 alone and with hybrid retrieval, side by side")
     cp.add_argument("--gate", action="store_true", help="exit 1 unless hybrid is at least as good as BM25 and safe")
+    cp.add_argument("--cluster", action="store_true", help="this computer's models against the team's cluster ([cluster]) instead")
     sp.add_parser("calibrate", help="where the reranker's refusal threshold should sit for these documents")
     co = sp.add_parser("core", help="export the index and its sources as a knowledge core, or load one")
     co.add_argument("action", choices=["export", "load"])
@@ -161,6 +169,16 @@ def main(argv: list[str] | None = None) -> int:
             later = "kept out of the sections; `uv run -m arag flags` lists them from stage 2"
             print(f"  {flags} flag(s) recorded: {'uv run -m arag flags' if idx else later}")
         return 0
+    if args.cmd == "parsecheck":
+        need("ingest")
+        from . import ocr, parsecheck
+        from .ingest import IngestError
+        try:
+            res = parsecheck.run(cfg, args.pdf, args.truth, args.engine, args.max_cer)
+        except (ocr.OCRError, IngestError, OSError, KeyError, ValueError) as e:
+            raise SystemExit(f"parsecheck: {e}")
+        print(json.dumps(res, indent=2) if args.json else parsecheck.report(res))
+        return 1 if args.gate and not res["ok"] else 0
     if args.cmd == "flags":
         con = need("index").connect(cfg)
         rows = con.execute("SELECT doc_id, node_id, kind, detail FROM flags ORDER BY doc_id").fetchall()
@@ -193,7 +211,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "calibrate":
         return need("evaluate").calibrate(cfg)
     if args.cmd == "compare":
-        return need("evaluate").compare(cfg, provider(cfg, None), args.gate)
+        ev = need("evaluate")
+        return (ev.compare_cluster if args.cluster else ev.compare)(cfg, provider(cfg, None), args.gate)
     if args.cmd == "map":
         idx = optional("index")
         if idx is None:

@@ -1325,6 +1325,38 @@
     {
       "tool": "Bash",
       "input": {
+        "command": "python3 plugins/qz-aidlc/scripts/qz.py models pull laya-multilingual --yes"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-MODEL-PULL"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 plugins/qz-aidlc/scripts/qz.py models pull laya-multilingual"
+      },
+      "expect": null,
+      "rule": null
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "qz models enable midrun laya"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-MODEL-ENABLE"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "qz models measure midrun --backend laya"
+      },
+      "expect": null,
+      "rule": null
+    },
+    {
+      "tool": "Bash",
+      "input": {
         "command": "python3 plugins/qz-aidlc/scripts/qz.py rules propose 'Never call `print(` in agent code' --scope project"
       },
       "expect": null,

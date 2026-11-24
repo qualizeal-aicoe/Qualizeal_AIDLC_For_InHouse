@@ -77,6 +77,6 @@ def test_a_scanned_page_is_reported_not_silently_dropped(project, tmp_path):
         w.write(f)
     secs = ingest.parse(scan)
     assert len(secs) == 1 and secs[0].text == "" and secs[0].notes == [
-        "pages 1, 2 of 2 have no text layer (a scan or an image): nothing on them can be found until they are run through OCR"]
+        "pages 1, 2 of 2 have no text layer (a scan or an image): nothing on them can be found until they are run through OCR ([ocr] in arag.toml)"]
     nodes, flags = ingest.build("it/scan.pdf", {"title": "Scanned form"}, secs)
     assert [f["kind"] for f in flags] == ["no-text-layer"] and flags[0]["node_id"] == "it/scan.pdf#0"

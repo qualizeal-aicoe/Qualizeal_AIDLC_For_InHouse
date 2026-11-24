@@ -233,3 +233,13 @@ def test_ci_plans_every_cloud_for_every_starter_and_applies_nothing():
         assert step in script, step
     for text in (job, script):
         assert "tofu apply" not in text and "terraform apply" not in text, "the templates are never applied"
+
+
+def test_each_clouds_document_service_carries_dated_parsebench_evidence():
+    from qz import cloud as cl
+    f = cl.facts()
+    for name in ("aws", "azure", "gcp", "kubernetes"):
+        pb = f["clouds"][name]["layers"]["parsing"]["parsebench"]
+        assert pb["date"] == "2026-04-13" and pb["url"] == "https://arxiv.org/abs/2604.08538"
+        assert 0 < pb["overall"] < 100 and {"tables", "charts", "content", "formatting", "grounding"} <= set(pb)
+    assert "ParseBench" in cl.show("aws") and "47.9 overall" in cl.show("aws")

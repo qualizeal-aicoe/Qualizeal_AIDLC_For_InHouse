@@ -1,0 +1,17 @@
+{
+  "$comment": "What the sample scan says. The parse check reads scanned-sample.pdf with the OCR engine in [ocr] and counts the errors that change an answer: a number that is missing or different, a negation that is lost, table headers out of order.",
+  "file": "scanned-sample.pdf",
+  "pages": [
+    {"lines": ["Refund policy, version 3",
+               "Refunds are paid within 14 days of the request.",
+               "Orders over EUR 2,500.00 need a second approval.",
+               "Gift cards are not refundable.",
+               "A refund is never paid in cash.",
+               "Customers in the EU may cancel within 30 days.",
+               "Call 0800 555 0199 before 17:30 on weekdays."]},
+    {"lines": ["Delivery fees"],
+     "table": {"header": ["Zone", "Standard", "Express"],
+               "rows": [["Domestic", "4.90", "12.50"], ["EU", "9.90", "24.00"], ["Rest of world", "19.90", "49.00"]],
+               "after": ["Express delivery is not available on Sundays.", "No fee applies to orders over 150.00."]}}
+  ]
+}

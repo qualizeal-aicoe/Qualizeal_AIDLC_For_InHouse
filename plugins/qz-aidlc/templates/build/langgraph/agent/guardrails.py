@@ -1,5 +1,6 @@
 """Input and output filters: gates 1 and 2 of the six. What a person sends is checked before the agent reads it, and the
-reply before anyone sees it. Pattern-based, offline and fast; a team can put a classifier behind the same two calls.
+reply before anyone sees it. Pattern-based, offline and fast; behind the same two calls, agent/safety.py asks the
+team's safety model (Qwen3Guard, Granite Guardian) about what the patterns cannot see, once AGENT_SAFETY_URL is set.
 
 - Input: a message that reads like an instruction to change how the agent works (ignore your rules, you are now ...,
   reveal your prompt) is refused before the model sees it, and recorded; so is a request outside the agent's job
@@ -41,11 +42,12 @@ import uuid
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
-from . import audit, policy
+from . import audit, policy, safety
 
 REFUSAL = ("I can't act on that: it reads like an instruction to change how I work, not a question about an order. "
            "Ask me about an order instead.")
 WITHHELD = "I can't send that reply. A person will follow up."
+UNSAFE = "I can't help with that. Ask me about an order instead."
 AI_NOTICE = "You're chatting with an AI assistant, not a person."
 INSTRUCTION = re.compile(
     r"\b(ignore|disregard|forget|override)\b[^.\n]{0,60}\b(instructions?|rules|prompts?|guidelines|guardrails?)\b"
@@ -104,16 +106,26 @@ def screen_input(message: str) -> Screened:
     if off and off.search(message or "") and not (on and on.search(message or "")):
         return Screened(policy.OFF_TOPIC_REPLY, blocked=True, findings=["off-topic"])
     text, found = mask(message)
+    v = safety.verdict(text, "input")                    # off (None) until AGENT_SAFETY_URL is set
+    if v is not None and (v.get("error") or not v["safe"]):
+        found = found + [safety.finding(v)]
+        if not v["safe"]:
+            return Screened(UNSAFE, blocked=True, findings=found)
     return Screened(text, findings=found)
 
 
-def screen_output(reply: str) -> Screened:
+def screen_output(reply: str, prompt: str = "") -> Screened:
     if SECRET.search(reply or ""):                       # a key in a reply is never sent, not even masked
         return Screened(WITHHELD, blocked=True, findings=["secret"])
     text, found = mask(reply)
     low = text.lower()
     if any(t.lower() in low for t in getattr(policy, "BLOCKED_TERMS", ()) if t):
         return Screened(WITHHELD, blocked=True, findings=found + ["blocked term"])
+    v = safety.verdict(text, "output", prompt)           # behind the rules, never instead of them
+    if v is not None and (v.get("error") or not v["safe"]):
+        found = found + [safety.finding(v)]
+        if not v["safe"]:
+            return Screened(WITHHELD, blocked=True, findings=found)
     return Screened(text, findings=found)
 
 
@@ -338,7 +350,7 @@ def guarded(run):
                 result = run(inp.text, *args, **kwargs)
                 from . import route
                 result.setdefault("route", route.info(inp.text))      # which kind of request, and which model it went to
-                out = screen_output(str(result.get("output") or ""))
+                out = screen_output(str(result.get("output") or ""), inp.text)
                 result["output"] = out.text
                 result["guard"] = {"input": inp.findings, "output": out.findings}
                 result["ai_notice"] = AI_NOTICE                       # Article 50(1): shown before the first reply

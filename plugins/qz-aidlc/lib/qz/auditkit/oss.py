@@ -257,7 +257,22 @@ def studio() -> dict:
         {"layer": "defaults for what it builds", "status": "open", "vendors": [], "deps": ["practices standards.open_source_first"], "files": ["policy/qz-practices.json"],
          "why": "open source first unless the person or team records a vendor"},
     ]
+    rows.append(small_models())
     return finish("the QualiZeal AI-DLC Studio", rows, ["anthropic"], [])
+
+
+OSI = {"Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause"}
+
+
+def small_models() -> dict:
+    """The pinned small models (qz models): optional, off until measured better, each under the licence its card states."""
+    from .. import models
+    reg = models.registry()
+    tied = sorted({m["licence"] for m in reg.values() if m["licence"] not in OSI})
+    lic = ", ".join(sorted({m["licence"] for m in reg.values()}))
+    return {"layer": "small models (optional, off)", "status": "vendor" if tied else "open", "vendors": tied, "deps": sorted(reg)[:6],
+            "files": ["policy/qz-models.json"],
+            "why": f"{len(reg)} pinned by revision and hash, {lic}; downloaded only with qz models pull --yes, used only where measured better"}
 
 
 def markdown(x: dict) -> str:
