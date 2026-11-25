@@ -1,0 +1,82 @@
+# The Studio's guide (site/): built and checked on every pull request that touches it, published to GitHub Pages
+# from main. The check fails on a missing page, a broken link or anchor, anything loaded from another server, or a
+# name the Studio never ships.
+#
+# Publishing needs one setting on the repository's website: Settings > Pages > Source: GitHub Actions. Until then the
+# build still runs and checks the site, and the run says what to turn on instead of failing.
+name: guide
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/**", "README.md", "CHANGELOG.md", "tests/test_release.py", ".github/workflows/guide.yml"]
+  pull_request:
+    paths: ["site/**", "docs/**", "README.md", "CHANGELOG.md", "tests/test_release.py", ".github/workflows/guide.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.pages.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The guide's packages, pinned
+        run: python -m pip install --disable-pip-version-check -r site/requirements.txt
+      - name: Build the guide, strictly
+        run: python -I -X utf8 site/build.py --out _site --check
+      - name: Is GitHub Pages set to publish from Actions?
+        id: pages
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          kind="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type 2>/dev/null || true)"
+          if [ "$kind" = "workflow" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=The guide was built and checked, not published::On the repository's website: Settings > Pages > Source: GitHub Actions. Then run this workflow again (Actions > guide > Run workflow)."
+          fi
+      - name: Keep the site for publishing
+        if: steps.pages.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Keep the site with the run, to look at
+        if: steps.pages.outputs.publish != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: guide-site
+          path: _site
+          retention-days: 14
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the guide
+        id: deployment
+        uses: actions/deploy-pages@v4

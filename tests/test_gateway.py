@@ -63,6 +63,35 @@ def test_openai_streaming_and_a_tool_the_role_lacks(standin):
     assert chunks[-1]["usage"]["completion_tokens"] == 24
 
 
+CREW_TASK = ("Current Task: {verb}: {msg}\n\nThis is the expected criteria for your final answer: The worker's answer, passed on as it is.\n"
+             "you MUST return the actual complete content as the final answer, not a summary.")
+
+
+def test_a_crews_planner_sends_the_request_to_one_worker_and_passes_its_answer_on(standin):
+    """The crewai-a2a starter through the gateway: the stand-in plays its planner and its workers by the crew's rules."""
+    url, _ = standin
+    planner = {"model": "agent-model", "tools": [{"type": "function", "function": {"name": "ask_worker"}}],
+               "messages": [{"role": "system", "content": "You are Planner."}, {"role": "user", "content": CREW_TASK.format(verb="Route this request", msg="ORD-1002 arrived damaged. Please refund it.")}]}
+    first = json.loads(_post(url + "/v1/chat/completions", planner))["choices"][0]["message"]["tool_calls"][0]
+    assert first["function"]["name"] == "ask_worker" and json.loads(first["function"]["arguments"]) == {"worker": "refunds", "request": "ORD-1002 arrived damaged. Please refund it."}
+    lookup = dict(planner, messages=[planner["messages"][0], {"role": "user", "content": CREW_TASK.format(verb="Route this request", msg="Where is ORD-1001?")}])
+    assert json.loads(json.loads(_post(url + "/v1/chat/completions", lookup))["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])["worker"] == "orders"
+    planner["messages"] += [{"role": "assistant", "tool_calls": [first]}, {"role": "tool", "tool_call_id": first["id"], "content": json.dumps({"worker": "refunds", "answer": "It waits for a person."})}]
+    assert json.loads(_post(url + "/v1/chat/completions", planner))["choices"][0]["message"]["content"] == "It waits for a person."
+    worker = {"model": "agent-model", "tools": TOOLS_OPENAI, "messages": [{"role": "user", "content": CREW_TASK.format(verb="The person asks", msg="ORD-1002 arrived damaged. Please refund it.")},
+              {"role": "assistant", "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "issue_refund", "arguments": "{}"}}]},
+              {"role": "tool", "tool_call_id": "c1", "content": json.dumps({"ok": False, "pending": True})}]}
+    said = json.loads(_post(url + "/v1/chat/completions", worker))["choices"][0]["message"]["content"]
+    assert said.startswith("This needs approval from a person before it can go ahead: issue_refund")
+    worker["messages"][-1]["content"] = json.dumps({"ok": False, "refused": "limit", "error": "310.00 is above the refunds clerk's limit of 300.00"})
+    assert "above the refunds clerk's limit" in json.loads(_post(url + "/v1/chat/completions", worker))["choices"][0]["message"]["content"]
+    facts = [{"tool": "get_order", "result": {"found": True, "status": "delivered", "total": 42.5}},
+             {"tool": "issue_refund", "result": {"ok": True, "refund_id": "RF-7001", "amount": 42.5}}]
+    after = {"model": "agent-model", "messages": [{"role": "user", "content": "Current Task: The person asked: ORD-1002 arrived damaged. Please refund it.\n"
+                                                    f"What happened, from the tools: {json.dumps(facts)}\nTell the person, in one or two sentences.\n\nThis is the expected criteria"}]}
+    assert json.loads(_post(url + "/v1/chat/completions", after))["choices"][0]["message"]["content"] == "Refund RF-7001 of 42.5 has been issued for order ORD-1002."
+
+
 def test_anthropic_messages_plain_and_streamed(standin):
     url, _ = standin
     ask = {"model": "agent-model", "tools": [{"name": "mcp__orders__get_order"}],

@@ -169,6 +169,8 @@ def make_handler(cfg, con, llm):
                 self._json(404, {"error": "not found"})
 
         def do_POST(self):
+            if self.path == "/retrieval":                    # Dify's External Knowledge API (arag/dify.py)
+                return self._dify()
             if self.path not in ("/api/ask", "/api/feedback"):
                 return self._json(404, {"error": "not found"})
             raw = read_body(self)
@@ -211,6 +213,25 @@ def make_handler(cfg, con, llm):
             out.pop("hits", None)
             out.pop("reason", None)
             self._json(200, out)
+
+        def _dify(self):
+            """A Dify app's retrieval: the key first, then the request; passages for the [dify] identity only."""
+            from . import dify
+            bad = dify.check_key(self.headers.get("Authorization"))
+            if bad:
+                return self._json(*bad)
+            raw = read_body(self)
+            if raw is None or not raw or len(raw) > MAX_BODY:
+                return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE if raw and len(raw) > MAX_BODY else 400, {"error_code": 400, "error_msg": "bad request size"})
+            try:
+                body = json.loads(raw)
+            except ValueError:
+                return self._json(400, {"error_code": 400, "error_msg": "send JSON"})
+            try:
+                status, out = dify.retrieval(con, cfg, body, user=str(cfg["dify"].get("user", "dify")))
+            except Exception as e:  # never a stack trace to the caller
+                return self._json(500, {"error_code": 500, "error_msg": f"could not search ({e.__class__.__name__})"})
+            return self._json(status, out)
 
     return Handler
 

@@ -75,6 +75,16 @@ trusted_proxies = ["127.0.0.1/32", "::1/128"]   # proxy: the only addresses iden
 user = "mcp"
 groups = ["all"]
 
+# Dify's External Knowledge API (arag/dify.py): POST /retrieval on `uv run -m arag serve`, so a Dify app can use these
+# documents as an external knowledge base. Register the server's address, this knowledge_id and the key in Dify; the key
+# lives in ARAG_DIFY_KEY on the server (never here), and with no key the endpoint is off. Dify gets the passages these
+# groups may read, set here by whoever runs the server, never by the request.
+[dify]
+user = "dify"
+knowledge_id = "company-documents"
+groups = ["all"]
+max_top_k = 10
+
 [audit]
 path = ".arag/audit.jsonl"
 store_question = true

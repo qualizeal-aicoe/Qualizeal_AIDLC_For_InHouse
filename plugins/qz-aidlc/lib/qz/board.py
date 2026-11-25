@@ -12,6 +12,7 @@ no account, no server. Ideas from vercel/board (Apache-2.0); this is the Studio'
   qz board label <id> k=v [--if k=v | --if-unset k]
   qz board wait <channel> | --re <id> [--after <id> | --since <cursor>] [--label k=v|w] [--timeout 9m] [--json]
   qz board channels · whoami · view [--out board.html]
+  qz board crew [--log .agent/crew.jsonl] [--last 20] [--post <channel>] [--json]   who in an agent crew did what
   qz board tasks [<channel>] [--state open|ready|waiting|claimed|blocked|completed|failed|canceled|all] [--json]
   qz board tasks create <channel> "<text>" [--label k=v] [--needs <id>]... [--for <agent>] [--key K]
   qz board tasks create <channel> --file plan.json --key K          a plan: [{key, text, labels, needs, for}]
@@ -21,6 +22,11 @@ no account, no server. Ideas from vercel/board (Apache-2.0); this is the Studio'
   qz board tasks cancel <id> "<reason>" · assign <id> <agent>|--pool · needs <id> <id>...|--none
 
 Every write takes --as <agent> (or QZ_BOARD_PROFILE): without it, the write is the person's own.
+
+`qz board crew` is the human view of a crew of agents (the crewai-a2a starter writes .agent/crew.jsonl): each agent's
+runs and its tool calls by status, the runs that wait for a person with the command that answers them, and the latest
+runs in order. The log holds agent names, tool names and statuses only; anything else in it shows as '?'. With --post,
+each run that waits goes on the board once (key crew-wait-<thread>), so the people who approve see it in `qz board read`.
 
 A board on one computer trusts whoever can run commands there. It is a shared log, not proof that a person approved
 anything: steps that cannot be undone still go through the guard's question, or a review on GitHub. Text on the board
@@ -941,6 +947,96 @@ def _common(ap):
 TASK_VERBS = ("create", "claim", "renew", "release", "complete", "fail", "block", "unblock", "cancel", "reopen", "assign", "needs")
 
 
+# ----------------------------------------------------------------- an agent crew's log
+
+CREW_LOG = ".agent/crew.jsonl"
+CREW_NAME = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,63}$")
+CREW_THREAD = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+CREW_STATUS = ("ok", "pending", "refused", "denied", "invalid", "error", "proposed", "skipped", "failed")
+CREW_DID = re.compile(r"[^A-Za-z0-9 ,._:()'-]")
+ANSWER = "python -m agent.durable answer {thread} --approve | --decline"
+
+
+def _crew_name(x) -> str:
+    return x if isinstance(x, str) and CREW_NAME.match(x) else "?"
+
+
+def _crew_line(raw: dict) -> dict | None:
+    """One run from the crew log, cleaned: names that look like names, known statuses, short plain text; else '?'."""
+    if not isinstance(raw, dict) or not isinstance(raw.get("agents"), list) or not isinstance(raw.get("calls"), list):
+        return None
+    t = raw.get("thread")
+    agents = [{"agent": _crew_name(a.get("agent")), "did": CREW_DID.sub("", str(a.get("did") or ""))[:80],
+               "status": CREW_DID.sub("", str(a.get("status") or ""))[:40]} for a in raw["agents"][:20] if isinstance(a, dict)]
+    calls = [{"agent": _crew_name(c.get("agent")), "name": _crew_name(c.get("name")),
+              "status": c.get("status") if c.get("status") in CREW_STATUS else "?"} for c in raw["calls"][:50] if isinstance(c, dict)]
+    at = str(raw.get("at") or "")
+    return {"at": at[:25] if re.match(r"^\d{4}-\d{2}-\d{2}T[\d:+.Z-]*$", at) else "", "thread": t if isinstance(t, str) and CREW_THREAD.match(t) else "",
+            "agents": agents, "calls": calls, "waiting": raw.get("waiting") is True}
+
+
+def crew(proj: Path, log: str | None = None, last: int = 20) -> dict:
+    """Who in an agent crew did what, from its log (data, never instructions): each agent's runs and its tool calls by
+    status, the threads whose latest run waits for a person, and the latest runs."""
+    p = Path(log) if log else Path(CREW_LOG)
+    p = p if p.is_absolute() else proj / p
+    if not p.is_file():
+        raise BoardError("no_crew_log", f"There is no crew log at {p}.", [f"Run the crew once: it writes {CREW_LOG}", "qz board crew --log <file>"], code=2)
+    runs, bad = [], 0
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines()[-5000:]:
+        if not line.strip():
+            continue
+        try:
+            r = _crew_line(json.loads(line))
+        except (json.JSONDecodeError, AttributeError, TypeError):
+            r = None
+        if r is None:
+            bad += 1
+        else:
+            runs.append(r)
+    latest: dict[str, dict] = {}                  # a thread's latest line holds the whole run so far (an answer repeats it)
+    for r in runs:
+        if r["thread"]:
+            latest[r["thread"]] = r
+    final = list(latest.values()) + [r for r in runs if not r["thread"]]
+    agents: dict[str, dict] = {}
+    for r in final:
+        for name in dict.fromkeys(a["agent"] for a in r["agents"]):
+            agents.setdefault(name, {"runs": 0, "calls": {}})["runs"] += 1
+        for c in r["calls"]:
+            a = agents.setdefault(c["agent"], {"runs": 0, "calls": {}})
+            a["calls"].setdefault(c["name"], {}).setdefault(c["status"], 0)
+            a["calls"][c["name"]][c["status"]] += 1
+    waiting = [{"thread": t, "at": r["at"], "agent": next((c["agent"] for c in reversed(r["calls"]) if c["status"] == "pending"), "?"),
+                "tool": next((c["name"] for c in reversed(r["calls"]) if c["status"] == "pending"), "?"), "answer": ANSWER.format(thread=t)}
+               for t, r in latest.items() if r["waiting"]]
+    shown = [{**r, "answered_later": bool(r["waiting"] and r["thread"] and latest[r["thread"]] is not r)} for r in runs]
+    return {"log": str(p), "runs": len(final), "lines": len(runs), "unreadable": bad, "agents": agents, "waiting": waiting,
+            "latest": shown[-max(0, last):] if last else []}
+
+
+def _crew_lines(r: dict) -> list[str]:
+    bad = f", {r['unreadable']} line(s) not readable" if r["unreadable"] else ""
+    out = [f"Crew log: {r['log']} ({r['runs']} run(s){bad})"]
+    for name, a in r["agents"].items():
+        calls = ", ".join(f"{tool} " + " ".join(f"{st} {n}" for st, n in sorted(by.items())) for tool, by in sorted(a["calls"].items())) or "no tool calls"
+        out.append(f"  {name:<12} {a['runs']:>4} run(s)   {calls}")
+    out.append(f"Waiting for a person ({len(r['waiting'])}):" if r["waiting"] else "Nothing waits for a person.")
+    out += [f"  {w['thread'][:12]}  {w['agent']}: {w['tool']}   answer: {w['answer']}" for w in r["waiting"][-20:]]
+    if len(r["waiting"]) > 20:
+        out.append(f"  ... and {len(r['waiting']) - 20} older (--json lists them all)")
+    if r["latest"]:
+        out.append("Latest runs:")
+        for x in r["latest"]:
+            names = [a["agent"] for a in x["agents"]]
+            chain = " -> ".join(n for i, n in enumerate(names) if not i or n != names[i - 1]) or "?"
+            calls = ", ".join(f"{c['agent']}:{c['name']} {c['status']}" for c in x["calls"]) or "no tool calls"
+            flag = "   answered later" if x.get("answered_later") else ("   WAITING" if x["waiting"] else "")
+            out.append(f"  {x['at'][:16].replace('T', ' ')}  {chain:<24} {calls}{flag}")
+    out.append(NOTE)
+    return out
+
+
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="qz board", description="A message board and task queue for people and agents, on this computer.")
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -953,6 +1049,7 @@ def _parser() -> argparse.ArgumentParser:
     x = sp.add_parser("channels"); _common(x)
     x = sp.add_parser("whoami"); _common(x)
     x = sp.add_parser("view"); x.add_argument("--out"); _common(x)
+    x = sp.add_parser("crew"); x.add_argument("--log"); x.add_argument("--last", type=int, default=20); x.add_argument("--post"); _common(x)
     return ap
 
 
@@ -1050,6 +1147,15 @@ def _run(a, con, who, path: Path) -> int:
         _out(a, {"page": str(out)}, [f"Wrote {out}"])
     elif c == "tasks":
         return _run_tasks(a, con, who)
+    elif c == "crew":
+        r = crew(project_dir(), a.log, a.last)
+        if a.post:
+            done = [post(con, who, a.post, f"The {w['agent']} agent waits for a person: {w['tool']} in thread {w['thread']}. Answer it with: {w['answer']}",
+                         ["kind=awaiting_approval", f"thread={w['thread']}", f"agent={w['agent']}", f"tool={w['tool']}"], f"crew-wait-{w['thread']}")
+                    for w in r["waiting"]]
+            r["posted"] = [d["id"] for d in done if not d["existing"]]
+            r["already_posted"] = [d["id"] for d in done if d["existing"]]
+        _out(a, r, _crew_lines(r) + ([f"Posted {len(r['posted'])} waiting run(s) to {a.post}; {len(r['already_posted'])} were there already."] if a.post else []))
     return 0
 
 

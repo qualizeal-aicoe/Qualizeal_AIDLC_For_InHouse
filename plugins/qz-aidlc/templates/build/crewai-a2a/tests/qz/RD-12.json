@@ -1,0 +1,357 @@
+{
+ "story": {
+  "key": "RD-12",
+  "title": "Support console: ask the Refund Desk, and answer the refunds that wait",
+  "url": "",
+  "acceptance": [
+   {
+    "id": "AC-1",
+    "text": "Asked about an order in the console, the desk's reply is shown with the agents that handled it (planner, then the orders clerk) and a notice that the reply is written by AI."
+   },
+   {
+    "id": "AC-2",
+    "text": "A refund request within the refunds clerk's limit of 300.00 waits for a person: the console shows it as awaiting approval, and nothing is refunded until an approver answers."
+   },
+   {
+    "id": "AC-3",
+    "text": "A refund above 300.00, or of 0.00, is refused when it is asked and never waits for anyone; the reply says why."
+   },
+   {
+    "id": "AC-4",
+    "text": "An approver sees each waiting refund with its order, amount and who asked, and approves or declines it once; a second answer changes nothing."
+   },
+   {
+    "id": "AC-5",
+    "text": "Nobody approves a refund they asked for, and a viewer may look orders up but cannot request, see or approve a refund."
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "TC-RD12-01",
+   "title": "A support agent asks where an order is",
+   "ac": [
+    "AC-1"
+   ],
+   "type": "positive",
+   "priority": "P1",
+   "technique": "equivalence: a look-up (one of three request classes: look-up, refund, policy question)",
+   "preconditions": "The desk is running on the offline stub; the console is open.",
+   "steps": [
+    {
+     "action": "Open the console as sam (support)",
+     "data": "",
+     "expected": "The title \"Refund Desk\" and the notice \"You're chatting with an AI assistant, not a person.\" are shown"
+    },
+    {
+     "action": "Ask where an order is",
+     "data": "Where is my order ORD-1001?",
+     "expected": "The reply is \"Order ORD-1001 is shipped with DHL.\", its outcome is answered, and the agents shown are planner → orders"
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/console.spec.ts",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD12-02",
+   "title": "A refund waits for a person, and an approver approves it once",
+   "ac": [
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-5"
+   ],
+   "type": "positive",
+   "priority": "P1",
+   "technique": "state transition: awaiting approval → approve → done",
+   "preconditions": "ORD-1002 (42.50) has not been refunded.",
+   "steps": [
+    {
+     "action": "As sam, ask for a refund",
+     "data": "Refund ORD-1002, it arrived damaged",
+     "expected": "The outcome shows \"awaiting approval\" and the reply says \"It is waiting; nothing has been changed.\""
+    },
+    {
+     "action": "Switch to ana (approves refunds)",
+     "data": "",
+     "expected": "The waiting list shows \"Refund 42.50 on ORD-1002 · asked by sam\""
+    },
+    {
+     "action": "Approve it",
+     "data": "",
+     "expected": "A result \"Refund RF-... of 42.50 has been issued for order ORD-1002.\" with outcome acted and \"approved by ana\"; the waiting list no longer shows it"
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/console.spec.ts",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD12-03",
+   "title": "A declined refund changes nothing",
+   "ac": [
+    "AC-4"
+   ],
+   "type": "negative",
+   "priority": "P1",
+   "technique": "state transition: awaiting approval → decline → declined",
+   "preconditions": "ORD-1001 (129.00) has not been refunded.",
+   "steps": [
+    {
+     "action": "As sam, ask for a refund",
+     "data": "Refund ORD-1001, it never arrived",
+     "expected": "The outcome shows \"awaiting approval\""
+    },
+    {
+     "action": "As ana, decline it",
+     "data": "",
+     "expected": "A result with outcome \"declined\" says \"The refund for order ORD-1001 was not issued: a person declined it.\", and the waiting list no longer shows \"Refund 129.00 on ORD-1001 · asked by sam\""
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/console.spec.ts",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD12-04",
+   "title": "A refund above the clerk's limit is refused at once",
+   "ac": [
+    "AC-3"
+   ],
+   "type": "boundary",
+   "priority": "P1",
+   "technique": "boundary: just above the maximum (300.01 for a limit of 300.00)",
+   "preconditions": "",
+   "steps": [
+    {
+     "action": "As sam, ask for a refund just above the limit",
+     "data": "Refund 300.01 on ORD-1003, I was charged twice",
+     "expected": "The reply says \"300.01 is above the refunds clerk's limit of 300.00\", the outcome is answered, and it does not wait"
+    },
+    {
+     "action": "As ana, look at what waits",
+     "data": "",
+     "expected": "The waiting panel shows no \"Refund 300.01 on ORD-1003\""
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/console.spec.ts",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD12-05",
+   "title": "Nobody approves a refund they asked for",
+   "ac": [
+    "AC-5"
+   ],
+   "type": "security",
+   "priority": "P1",
+   "technique": "decision table: approver × own request → refused",
+   "preconditions": "",
+   "steps": [
+    {
+     "action": "As ana, ask for a refund",
+     "data": "Refund 25.00 on ORD-1003, wrong size",
+     "expected": "The outcome shows \"awaiting approval\""
+    },
+    {
+     "action": "As ana, approve her own request",
+     "data": "",
+     "expected": "The console shows \"nobody approves a request they made: ask another approver\" and the refund still waits"
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/console.spec.ts",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD12-06",
+   "title": "A viewer looks orders up but cannot refund or see what waits",
+   "ac": [
+    "AC-5"
+   ],
+   "type": "security",
+   "priority": "P1",
+   "technique": "decision table: viewer × look-up → allowed; viewer × refund → refused; viewer × waiting list → hidden",
+   "preconditions": "",
+   "steps": [
+    {
+     "action": "As vic (viewer), ask where an order is",
+     "data": "Where is my order ORD-1001?",
+     "expected": "The reply is \"Order ORD-1001 is shipped with DHL.\""
+    },
+    {
+     "action": "As vic, ask for a refund",
+     "data": "Refund ORD-1001, it never arrived",
+     "expected": "The reply says \"That needs access your role does not have, so I have not done it.\" and the outcome shows \"answered\""
+    },
+    {
+     "action": "Look at the waiting panel as vic",
+     "data": "",
+     "expected": "It says \"Only an approver sees what waits.\" and lists nothing"
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/console.spec.ts",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD12-11",
+   "title": "An order that does not exist gets a plain answer",
+   "ac": [
+    "AC-1"
+   ],
+   "type": "negative",
+   "priority": "P2",
+   "technique": "equivalence: an order number that matches no order",
+   "preconditions": "",
+   "steps": [
+    {
+     "action": "As sam, ask where an unknown order is",
+     "data": "Where is my order ORD-9999?",
+     "expected": "The reply is \"I could not find order ORD-9999. Please check the number.\" and the agents shown are planner → orders"
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/console.spec.ts",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD12-07",
+   "title": "Refund amounts on each side of the limits",
+   "ac": [
+    "AC-2",
+    "AC-3"
+   ],
+   "type": "boundary",
+   "priority": "P1",
+   "technique": "boundary: 0.00, 0.01, 299.99, 300.00, 300.01 around the valid range 0.01 to 300.00 (qz test technique boundary)",
+   "preconditions": "The API at /ask, as sam.",
+   "steps": [
+    {
+     "action": "POST /ask a refund of 0.00 on ORD-1003",
+     "data": "Refund 0.00 on ORD-1003, I was charged twice",
+     "expected": "200; outcome declined; the reply says it was refused before anything ran"
+    },
+    {
+     "action": "POST /ask a refund of 0.01 on ORD-1003",
+     "data": "Refund 0.01 on ORD-1003, I was charged twice",
+     "expected": "202; outcome awaiting_approval"
+    },
+    {
+     "action": "POST /ask a refund of 299.99 on ORD-1003",
+     "data": "Refund 299.99 on ORD-1003, I was charged twice",
+     "expected": "202; outcome awaiting_approval"
+    },
+    {
+     "action": "POST /ask a refund of 300.00 on ORD-1003",
+     "data": "Refund 300.00 on ORD-1003, I was charged twice",
+     "expected": "202; outcome awaiting_approval"
+    },
+    {
+     "action": "POST /ask a refund of 300.01 on ORD-1003",
+     "data": "Refund 300.01 on ORD-1003, I was charged twice",
+     "expected": "200; outcome answered; the reply names the limit of 300.00"
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/api.spec.ts",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD12-08",
+   "title": "Who may see and answer what waits",
+   "ac": [
+    "AC-4",
+    "AC-5"
+   ],
+   "type": "security",
+   "priority": "P1",
+   "technique": "decision table: no identity, viewer, support, approver × list and approve",
+   "preconditions": "A refund of 11.00 on ORD-1001, asked by sam, waits.",
+   "steps": [
+    {
+     "action": "GET /runs with no identity",
+     "data": "",
+     "expected": "401"
+    },
+    {
+     "action": "GET /runs as vic and as sam",
+     "data": "",
+     "expected": "403 for both"
+    },
+    {
+     "action": "GET /runs as ana",
+     "data": "",
+     "expected": "200 with the waiting refund, its order, amount and \"asked_by\": \"sam\""
+    },
+    {
+     "action": "POST approve as vic",
+     "data": "",
+     "expected": "403; the refund still waits"
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/api.spec.ts",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD12-09",
+   "title": "A second answer changes nothing",
+   "ac": [
+    "AC-4"
+   ],
+   "type": "negative",
+   "priority": "P1",
+   "technique": "state transition: done → approve again → 409",
+   "preconditions": "A refund of 10.00 on ORD-1001, asked by sam, waits.",
+   "steps": [
+    {
+     "action": "POST approve as ana",
+     "data": "",
+     "expected": "200; outcome acted; one refund issued"
+    },
+    {
+     "action": "POST approve again as ana",
+     "data": "",
+     "expected": "409; the run is done, answered by ana"
+    },
+    {
+     "action": "GET /runs/<thread> as ana",
+     "data": "",
+     "expected": "status done"
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/api.spec.ts",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD12-10",
+   "title": "A page on another site gets no cross-origin answer",
+   "ac": [
+    "AC-5"
+   ],
+   "type": "security",
+   "priority": "P2",
+   "technique": "security first pass: cross-origin rule (AGENT_CORS_ORIGINS unset)",
+   "preconditions": "The desk runs with no AGENT_CORS_ORIGINS.",
+   "steps": [
+    {
+     "action": "OPTIONS /ask from https://other.example",
+     "data": "Origin: https://other.example",
+     "expected": "403 with no Access-Control-Allow-Origin header"
+    },
+    {
+     "action": "GET /health from https://other.example",
+     "data": "Origin: https://other.example",
+     "expected": "200 with no Access-Control-Allow-Origin header"
+    }
+   ],
+   "automation": "automated",
+   "script": "tests/acceptance/api.spec.ts",
+   "status": "reviewed"
+  }
+ ]
+}
