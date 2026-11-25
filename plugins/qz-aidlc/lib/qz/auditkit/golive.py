@@ -297,7 +297,8 @@ def _check(root: Path, gid: str, spec, rec: dict) -> tuple[str, str, list[str]]:
                                        + ": compile it (uv pip compile) so every package is pinned"), specs
         if not VULN.search(wf):
             return "partial", "no dependency vulnerability scan in CI", specs
-        return "pass", f"{', '.join(f.name for f in locks)} pin every dependency (the SBOM's source) and CI scans them", specs
+        names = ", ".join(f.name for f in locks)
+        return "pass", f"{names} {'pins' if len(locks) == 1 else 'pin'} every dependency (the SBOM's source) and CI scans them", specs
     if gid == "dpa":
         eps = [e for e in rec.get("endpoints") or [] if isinstance(e, dict)]
         if not eps:

@@ -58,7 +58,8 @@ def test_the_hook_speaks_only_while_a_run_is_open(tmp_path):
                      r"stop the work in progress, or answer how the work is going\?", ask)
     assert "[qz-midrun]" not in prompt(tmp_path, "yes")
     assert "[qz-midrun]" not in prompt(tmp_path, "Looks good, go ahead with the design.")
-    led = json.loads(next((tmp_path / ".qz" / "runs").glob("*/ledger.json")).read_text())
+    # The general session before the run has a ledger of its own; read the deliver run's, whatever order the folder lists in.
+    led = json.loads(next((tmp_path / ".qz" / "runs").glob("*-deliver-qz-1/ledger.json")).read_text())
     assert led["midrun"]["labels"] == {"correction": 1, "ask": 1} and led["midrun"]["asked"] == 1
     assert qz(tmp_path, "review", "accept").returncode == 0
     assert "[qz-midrun]" not in prompt(tmp_path, "Actually, make it 45 days.")       # an accepted run is closed

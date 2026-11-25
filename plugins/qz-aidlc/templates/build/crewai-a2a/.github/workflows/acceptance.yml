@@ -1,0 +1,38 @@
+name: acceptance
+# Story RD-12's acceptance suite on its own, apart from the unit tests: the support console in a browser and the HTTP
+# interface, one test per case in tests/qz/RD-12.json, each step with its screenshot or its requests and replies, each
+# browser test recorded. The suite starts its own desk on the offline stub: no key, no spend. The packaged suite (the
+# story, its criteria, every case with its evidence and script) is kept with the run; the pages workflow publishes it.
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The suite's packages and its browser
+        working-directory: tests/acceptance
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: The acceptance suite (it starts the desk itself)
+        working-directory: tests/acceptance
+        run: npx playwright test
+      - name: Package the cases, scripts, results and evidence
+        if: always()
+        run: python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --playwright tests/acceptance/reports/playwright.json --out reports/suite --name "RD-12 acceptance"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-suite
+          path: |
+            reports/suite
+            tests/acceptance/reports/html

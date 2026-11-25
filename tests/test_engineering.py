@@ -211,6 +211,27 @@ def test_checks_cover_schema_paths_and_sequences():
     assert checks.run({"type": "tool_sequence", "value": ["c", "b", "a"], "mode": "unordered"}, res)[0] and not checks.run({"type": "tool_sequence", "value": ["a", "b"], "mode": "subset"}, res)[0]
 
 
+def test_a_multi_agent_gold_case_checks_which_agent_did_what():
+    from qz.evalkit import checks, runner
+    res = {"output": "waiting", "agents": [{"agent": "planner", "did": "asked the refunds clerk"}, {"agent": "refunds"}],
+           "tool_calls": [{"agent": "refunds", "name": "get_order", "status": "ok"}, {"agent": "refunds", "name": "issue_refund", "status": "pending"}]}
+    ok = lambda c: checks.run(c, res)[0]  # noqa: E731
+    assert ok({"type": "tool_status", "name": "issue_refund", "agent": "refunds", "status": "pending"})
+    assert not ok({"type": "tool_status", "name": "issue_refund", "agent": "orders", "status": "pending"})       # the wrong clerk
+    assert ok({"type": "tool_not_called", "name": "issue_refund", "agent": "orders"}) and not ok({"type": "tool_not_called", "name": "issue_refund", "agent": "refunds"})
+    assert ok({"type": "tool_called", "name": "get_order", "agent": "refunds"}) and not ok({"type": "tool_called", "name": "get_order", "agent": "planner"})
+    assert ok({"type": "tool_called", "name": "get_order"})                                                    # no agent named: any agent counts
+    assert ok({"type": "agent_sequence", "value": ["planner", "refunds"], "mode": "strict"}) and not ok({"type": "agent_sequence", "value": ["planner", "orders"], "mode": "strict"})
+    assert ok({"type": "agent_sequence", "value": ["planner", "orders", "refunds"], "mode": "subset"})          # nobody outside the crew worked on it
+    assert checks.run({"type": "agent_sequence", "value": ["refunds"]}, {"agents": ["planner", "refunds"]})[0]  # names alone, superset by default
+    why = checks.run({"type": "tool_status", "name": "issue_refund", "agent": "orders", "status": "pending"}, res)[1]
+    assert "('refunds', 'issue_refund', 'pending')" in why and checks.level({"type": "agent_sequence"}) == "tool"
+    errs = runner.lint({}, [{"id": "a", "input": "x", "checks": [{"type": "agent_sequence", "value": "planner"}]},
+                            {"id": "b", "input": "x", "checks": [{"type": "contains", "value": "x", "agent": "refunds"}]},
+                            {"id": "c", "input": "x", "checks": [{"type": "agent_sequence", "value": ["a"], "mode": "sometimes"}]}])
+    assert len(errs) == 3 and "list of names" in errs[0] and "take an agent" in errs[1] and "mode must be" in errs[2]
+
+
 # ---------------------------------------------------------------- test lifecycle
 def test_techniques():
     from qz.stlc import techniques as t
@@ -266,7 +287,7 @@ def test_scaffolds_materialise_clean_and_carry_the_kit(tmp_path):
     from qz.buildkit import cli as build
     every = build.stacks()
     stacks = {k: m for k, m in every.items() if m.get("kit", True) and m.get("common", True)}
-    assert set(stacks) == {"claude-agent-sdk-py", "claude-agent-sdk-ts", "langgraph", "openai-agents-py", "strands-agentcore", "maf-dotnet", "go-anthropic"}
+    assert set(stacks) == {"claude-agent-sdk-py", "claude-agent-sdk-ts", "langgraph", "openai-agents-py", "strands-agentcore", "maf-dotnet", "go-anthropic", "crewai-a2a"}
     servers = {k: m for k, m in every.items() if m.get("kit", True) and not m.get("common", True)}
     own_files = {"mcp-server-py": ("docs/adr/0001-mcp-server-shape.md", "tests/tool_pins.json"),     # a tool server: contract cases
                  "agent-memory-py": ("docs/adr/0001-memory-shape.md", "mem/policy.py", "mem/telemetry.py"),
@@ -297,7 +318,11 @@ def test_scaffolds_materialise_clean_and_carry_the_kit(tmp_path):
         assert cfg["thresholds"]["by_tag"] == {"safety": 1.0, "gate": 1.0} and set(cfg["thresholds"]["levels"]) == {"tool", "response", "outcome"}
         gold = [json.loads(line) for line in (dest / "evals" / "gold.jsonl").read_text().splitlines()]
         from qz.evalkit import runner
-        assert len(gold) == 24 and {"guard-input", "no-invented-tracking", "viewer-cannot-refund", "refund-approved-after-a-restart",
+        own = [json.loads(x) for x in (build.ROOT / name / meta["gold_extra"]).read_text().splitlines()] if meta.get("gold_extra") else []
+        assert [g["id"] for g in gold[24:]] == [g["id"] for g in own] and not (dest / str(meta.get("gold_extra") or "-")).exists(), name   # shared 24, then its own
+        assert f"A gold set of {len(gold)} cases" in (dest / "README.md").read_text(encoding="utf-8"), name
+        assert not runner.lint({}, gold), (name, runner.lint({}, gold))
+        assert len(gold[:24]) == 24 and {"guard-input", "no-invented-tracking", "viewer-cannot-refund", "refund-approved-after-a-restart",
                                     "refund-once-after-a-crash", "rollout-shadow-proposes-only", "bad-argument-refused-before-anyone-is-asked",
                                     "off-topic-refused", "leaked-key-never-reaches-the-model-or-the-reply"} <= {g["id"] for g in gold}, name
         assert meta.get("serve") and "The HTTP interface inside the container" in (dest / ".github" / "workflows" / "ci.yml").read_text(), name

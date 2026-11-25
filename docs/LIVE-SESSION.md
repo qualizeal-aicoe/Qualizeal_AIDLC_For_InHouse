@@ -1,16 +1,19 @@
 # A live session with the Studio
 
-Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE). For Studio 1.1.0.
+Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE). For Studio 1.9.0. The same plan, with the
+videos and what each step should show, is the guide's live-session playbook:
+<https://qualizeal-aicoe.github.io/Qualizeal_AIDLC_For_InHouse/playbooks/live-session.html>.
 
 One small use case, start to finish: a knowledge assistant over a company handbook, built with the hybrid RAG
 (retrieval-augmented generation) kit. It answers from the documents and cites the section it used. It refuses when the
 handbook does not say, or when the person asking may not read it. Northwind Freight, whose handbook it is, is a
 fictional company.
 
-[![The handbook demo, under a minute](media/handbook-demo-poster.jpg)](media/handbook-demo.mp4)
+[![The handbook demo, two minutes](media/handbook-demo-poster.jpg)](media/handbook-demo.mp4)
 
-The video (under a minute, no sound) is made from real output of the commands below; nothing in it was mocked. It
-was recorded with 1.0.0: since 1.0.1 a refusal also says what it looked for, the closest sections and who to ask.
+The video (two minutes, no sound, with captions) is a screen recording of the commands below as they ran; nothing
+in it was mocked. It
+was recorded with 1.9.0.
 
 ## Five days before: every laptop ready
 

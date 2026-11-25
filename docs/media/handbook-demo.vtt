@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.834 --> 00:00:03.214
+The Studio, cloned on a laptop
+
+00:00:03.214 --> 00:00:13.421
+A knowledge assistant from the hybrid RAG kit
+
+00:00:13.421 --> 00:00:16.976
+Its packages, at the versions CI tested
+
+00:00:16.976 --> 00:00:25.574
+14 documents indexed on the CPU: no GPU, no vector database
+
+00:00:25.574 --> 00:00:32.838
+Asked in your own words: a cited answer
+
+00:00:32.838 --> 00:00:39.627
+A trace for every answer: what each search found, how they were fused, what the reranker kept
+
+00:00:39.627 --> 00:00:46.131
+Access before search: an employee is refused, and told who to ask
+
+00:00:46.131 --> 00:00:52.961
+The same question from HR: the band and its source
+
+00:00:52.961 --> 00:01:14.468
+The gate CI runs: hybrid 41 of 43 golden questions, keyword search alone 38
+
+00:01:14.468 --> 00:01:22.290
+The chat page, on this laptop
+
+00:01:22.290 --> 00:01:31.608
+The chat page: the same answers, marked as written by AI
+
+00:01:31.608 --> 00:01:38.086
+An employee asks for the salary bands: refused, with the closest sections they may read
+
+00:01:38.086 --> 00:01:44.652
+HR asks: the band, with its source
+
+00:01:44.652 --> 00:01:52.350
+A repeat question comes from the cache: no search, no model call

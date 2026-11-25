@@ -1,0 +1,236 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "__NAME__ agent",
+    "version": "1.0.0",
+    "description": "Ask the __NAME__ agent. It looks things up and asks for changes; a change that writes, sends or pays waits for a person, who approves it outside this tool (the agent's /runs endpoints, as an approver). Who is asking comes from the Authorization header (the identity provider's token); a demo agent takes X-Demo-User instead."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "the agent's HTTP interface: change it to the agent's address"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "the caller's token from the identity provider"
+      }
+    },
+    "schemas": {
+      "Reply": {
+        "type": "object",
+        "required": [
+          "output",
+          "outcome",
+          "thread_id",
+          "tool_calls",
+          "ai_generated"
+        ],
+        "properties": {
+          "output": {
+            "type": "string",
+            "description": "the reply for the person"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "acted",
+              "answered",
+              "refused",
+              "withheld",
+              "awaiting_approval",
+              "proposed",
+              "declined",
+              "failed"
+            ]
+          },
+          "thread_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "the run; a run that waits for a person keeps it"
+          },
+          "awaiting_approval": {
+            "type": "boolean",
+            "description": "true: a person must approve before anything changes"
+          },
+          "tool_calls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "status"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "agent": {
+                  "type": "string",
+                  "description": "the agent that made the call, in a crew"
+                }
+              }
+            }
+          },
+          "ai_generated": {
+            "type": "boolean"
+          },
+          "ai_notice": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/ask": {
+      "post": {
+        "operationId": "ask_agent",
+        "summary": "Ask the agent a question or for a change",
+        "description": "The reply, or a run that waits for a person's approval (202). Nothing changes until a person approves.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "message"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000,
+                    "description": "the person's words"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "the reply",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "a run that waits for a person's approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "the message is missing or too long",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no identity, or one the agent does not accept",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "the caller's groups may not use this agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too many requests: try again after Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{thread}": {
+      "get": {
+        "operationId": "run_status",
+        "summary": "How a run stands and what waits for a person",
+        "parameters": [
+          {
+            "name": "thread",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no such run, or not the caller's",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

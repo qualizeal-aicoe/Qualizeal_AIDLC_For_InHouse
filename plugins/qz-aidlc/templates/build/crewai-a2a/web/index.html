@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Refund Desk · support console</title>
+<link rel="stylesheet" href="web/console.css">
+<script src="web/config.js"></script>
+<script src="web/console.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Refund Desk</h1>
+    <p class="sub">Support console: ask the desk about an order, and answer the refunds that wait for a person.</p>
+  </div>
+  <label class="who">Asking as
+    <select id="who" data-testid="who">
+      <option value="sam">sam · support</option>
+      <option value="ana">ana · support, approves refunds</option>
+      <option value="vic">vic · may only look orders up</option>
+    </select>
+  </label>
+</header>
+<p class="notice" data-testid="notice">You're chatting with an AI assistant, not a person. Answers are written by AI: check them before you act.</p>
+<div id="offline" class="offline" role="alert" hidden data-testid="offline"></div>
+<main class="grid">
+  <section class="panel" aria-labelledby="ask-h">
+    <h2 id="ask-h">Ask the desk</h2>
+    <form id="ask" class="ask">
+      <label for="message">Your request</label>
+      <textarea id="message" name="message" rows="2" maxlength="4000" required placeholder="Where is my order ORD-1001?" data-testid="message"></textarea>
+      <div class="row">
+        <button type="submit" id="send" data-testid="ask">Ask</button>
+        <span class="hint">Try a refund: “Refund ORD-1002, it arrived damaged”.</span>
+      </div>
+    </form>
+    <ol id="results" class="results" aria-live="polite" data-testid="results"></ol>
+  </section>
+  <section class="panel" aria-labelledby="wait-h">
+    <div class="panel-head">
+      <h2 id="wait-h">Waiting for a person</h2>
+      <button type="button" id="refresh" class="quiet" data-testid="refresh">Refresh</button>
+    </div>
+    <p id="wait-note" class="muted" data-testid="wait-note"></p>
+    <ul id="waiting" class="waiting" aria-live="polite" data-testid="waiting-list"></ul>
+  </section>
+</main>
+<footer class="foot"><span id="status" data-testid="status">Checking the desk…</span><span>Built with the QualiZeal AI-DLC Studio.</span></footer>
+</body>
+</html>

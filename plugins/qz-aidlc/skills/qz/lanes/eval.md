@@ -7,7 +7,8 @@ Read `qz-agentic-engineering/references/evaluation.md`. Works on any repository,
    with what it returned (`result`), `effects` what the run changed, `outcome` how it ended. Wire it to the agent.
 2. **Write the gold set** with the person, from real inputs where they exist: core tasks, edge cases, and attack or
    refusal cases tagged `safety`. The mandate: three levels, each with a floor in `thresholds.levels` and at least
-   three cases. Tool: `tool_called` (with args), `tool_not_called`, `tool_sequence`, `tool_status`. Response:
+   three cases. Tool: `tool_called` (with args), `tool_not_called`, `tool_sequence`, `tool_status` (in a crew, each with
+   the `agent` that made the call), `agent_sequence`. Response:
    `contains`, `regex`, `json_schema`, `grounded` (every code and amount in the reply came from a tool or the input).
    Outcome: `effect`, `no_effect`, `outcome`. Add a rubric only for what code cannot decide. `eval [lint]` shows the
    coverage per level and flags cases that can never fail.

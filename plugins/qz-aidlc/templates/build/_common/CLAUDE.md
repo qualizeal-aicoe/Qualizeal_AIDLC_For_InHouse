@@ -19,6 +19,7 @@ __STACK_LINE__
 
 - `__AGENT_DIR__` agent, tools, limits, offline stub model
 - `evals/` gold set, adapter, recorded outputs, results
+- `integrations/` the agent behind workflow builders: an n8n workflow (two webhooks) and a Dify tool description; they pass on who is asking and never approve anything
 - `arch/` requirements, option decision, feasibility, three-level diagrams (created by the Architect lane)
 - `docs/adr/` architecture decision records · `docs/decisions/` team decisions about the code · `docs/runbook.md` how to run and roll back
 - `.claude/qz/` the QualiZeal engineering kit used by CI (do not edit; refresh with `qz vendor`)
