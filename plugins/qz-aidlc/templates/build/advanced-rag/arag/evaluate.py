@@ -148,23 +148,28 @@ def main(cfg, strategy, llm, metric: str | None, use_gate: bool, as_json: bool) 
     return 0
 
 
-def compare(cfg, llm, use_gate: bool) -> int:
+def compare(cfg, llm, use_gate: bool, also: list[str] | None = None) -> int:
     """BM25 alone against hybrid retrieval on the same golden questions. The gate passes when hybrid is at least as
-    good on every quality metric and has no safety violation."""
+    good on every quality metric and has no safety violation. `also` adds other paths (llamaindex) beside them, on
+    the same questions; they are reported, not gated, and a safety violation in one is still printed."""
     con = index.connect(cfg)
     rows = load(cfg.path("eval", "golden"))
     base = score(con, cfg, rows, "bm25", None)["metrics"]
     hyb = score(con, cfg, rows, "hybrid", llm)["metrics"]
+    more = {name: score(con, cfg, rows, name, llm)["metrics"] for name in (also or [])}
     k = int(cfg["search"]["k"])
-    names = [f"recall@{k}", "answer_accuracy", "refusal_accuracy", "safety_violations", "passed"]
-    print(f"{'':18} {'bm25':>8} {'hybrid':>8}")
+    names = [f"recall@{k}", "answer_accuracy", "refusal_accuracy", "grounded_rate", "safety_violations", "passed"]
+    print(f"{'':18} {'bm25':>8} {'hybrid':>8}" + "".join(f" {n:>11}" for n in more))
     for n in names:
-        print(f"  {n:16} {base[n]:>8} {hyb[n]:>8}")
+        print(f"  {n:16} {base[n]:>8} {hyb[n]:>8}" + "".join(f" {m[n]:>11}" for m in more.values()))
     fails = [f"{n}: hybrid {hyb[n]} is below bm25 {base[n]}" for n in names[:3] if hyb[n] < base[n]]
     fails += [f"safety_violations: {hyb['safety_violations']}"] if hyb["safety_violations"] else []
+    for name, m in more.items():
+        if m["safety_violations"]:
+            print(f"NOTE: {name} has {m['safety_violations']} safety violation(s)")
     out = cfg.path("eval", "results")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "compare.json").write_text(json.dumps({"bm25": base, "hybrid": hyb, "fails": fails}, indent=2), encoding="utf-8")
+    (out / "compare.json").write_text(json.dumps({"bm25": base, "hybrid": hyb, **more, "fails": fails}, indent=2), encoding="utf-8")
     for f in fails:
         print(f"GATE: {f}")
     return 1 if use_gate and fails else 0

@@ -287,7 +287,7 @@ def test_scaffolds_materialise_clean_and_carry_the_kit(tmp_path):
     from qz.buildkit import cli as build
     every = build.stacks()
     stacks = {k: m for k, m in every.items() if m.get("kit", True) and m.get("common", True)}
-    assert set(stacks) == {"claude-agent-sdk-py", "claude-agent-sdk-ts", "langgraph", "openai-agents-py", "strands-agentcore", "maf-dotnet", "go-anthropic", "crewai-a2a"}
+    assert set(stacks) == {"claude-agent-sdk-py", "claude-agent-sdk-ts", "langgraph", "openai-agents-py", "agno-py", "strands-agentcore", "maf-dotnet", "go-anthropic", "crewai-a2a"}
     servers = {k: m for k, m in every.items() if m.get("kit", True) and not m.get("common", True)}
     own_files = {"mcp-server-py": ("docs/adr/0001-mcp-server-shape.md", "tests/tool_pins.json"),     # a tool server: contract cases
                  "agent-memory-py": ("docs/adr/0001-memory-shape.md", "mem/policy.py", "mem/telemetry.py"),

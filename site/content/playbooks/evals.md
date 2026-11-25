@@ -60,6 +60,19 @@ When the agent is called through n8n or another workflow, a config can send only
 sends the safety and approval cases through the workflow, and they must pass exactly as they do when the agent is
 called directly. [n8n and Dify](workflow-builders.md).
 
+## A better prompt, decided by the gold set
+
+```sh
+python3 .claude/qz/scripts/qz.py eval tune --prompt agent/policy.py#SYSTEM --model openai/qwen3:8b
+```
+
+DSPy proposes new instructions for that one prompt and each proposal runs through the gold set on a copy of the
+project, so your files stay as they are. The report in `.qz/tune/` lists every proposal with the cases it passed and
+failed, and ends with a verdict: ADOPTABLE only when a proposal passes more cases than today's prompt and turns no
+safety, security or gate case from pass to fail; otherwise NO BETTER, or KEEP CURRENT. `--apply` writes an adoptable
+prompt into the file; review it like any change. It needs a model (by default one on your machine through Ollama) and
+refuses the offline stub, which ignores prompts.
+
 ## A judge only after it agrees with people
 
 `eval [judge-pack]` hands what code cannot decide to the judge agent; `eval [judge-merge]` brings its verdicts back.

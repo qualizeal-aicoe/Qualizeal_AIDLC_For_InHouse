@@ -24,7 +24,7 @@ def stages(dockerfile: str) -> list[str]:
 
 
 def test_there_are_fourteen_starters_and_each_has_a_container():
-    assert len(STARTERS) == 14, STARTERS
+    assert len(STARTERS) == 15, STARTERS
     for s in STARTERS:
         assert (BUILD / s / "Dockerfile").is_file() and (BUILD / s / ".dockerignore").is_file(), s
 

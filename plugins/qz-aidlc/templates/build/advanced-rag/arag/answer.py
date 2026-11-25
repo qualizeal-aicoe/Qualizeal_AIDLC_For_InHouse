@@ -246,8 +246,8 @@ def answer(con: sqlite3.Connection, cfg, question: str, user: str, strategy: str
     strategy = strategy or cfg["answer"]["strategy"]
     groups = list(groups) if groups is not None else cfg.groups(user)
     cs = S.concepts(question, S.load_synonyms(cfg))
-    if strategy == "hybrid":
-        return _hybrid(con, cfg, question, user, groups, cs, llm, start)
+    if strategy in ("hybrid", "llamaindex"):
+        return _hybrid(con, cfg, question, user, groups, cs, llm, start, strategy)
     flags: list[str] = []
     if strategy == "tree":
         try:
@@ -291,14 +291,20 @@ def answer(con: sqlite3.Connection, cfg, question: str, user: str, strategy: str
     return ans
 
 
-def _hybrid(con, cfg, question: str, user: str, groups: list[str], cs: list[S.Concept], llm, start: float) -> Answer:
-    """BM25 plus vectors, fused and reranked; the answer is extracted (or written by a model and checked), and
-    every step is kept in a trace the person can open with `uv run -m arag explain <id>`."""
+def _hybrid(con, cfg, question: str, user: str, groups: list[str], cs: list[S.Concept], llm, start: float,
+            strategy: str = "hybrid") -> Answer:
+    """BM25 plus vectors, fused and reranked (or LlamaIndex's retrieval, arag/llamaindex.py); the answer is extracted
+    (or written by a model and checked), and every step is kept in a trace the person can open with
+    `uv run -m arag explain <id>`."""
     from . import explain, hybrid
+    retrieve = hybrid.search
+    if strategy == "llamaindex":
+        from . import llamaindex
+        retrieve = llamaindex.search
     trace = explain.Trace(cfg, question, user)
     trace.add("grounding", concepts=[c.word for c in cs])
     stats: dict = {}
-    hits = hybrid.search(con, cfg, question, groups, cs, trace, stats)
+    hits = retrieve(con, cfg, question, groups, cs, trace, stats)
     ok, why = hybrid.sufficient(hits, cfg, cs)
     text, cites, reason, flags, used = "", [], "" if ok else why, [], None
     by_model = False
@@ -321,7 +327,7 @@ def _hybrid(con, cfg, question: str, user: str, groups: list[str], cs: list[S.Co
         text, cites = extractive(question, hits, cs, int(cfg["answer"]["max_sentences"]), hybrid.pick(question, hits, cfg, cs, int(cfg["answer"]["max_sentences"])))
         reason = "" if text else "no sentence in the best sections answers the question"
     _scoped(con, cites, flags)
-    ans = Answer(question, user, text or REFUSAL, not text, reason, "hybrid", cites, [h.node_id for h in hits], flags)
+    ans = Answer(question, user, text or REFUSAL, not text, reason, strategy, cites, [h.node_id for h in hits], flags)
     if not text:
         ans.text, ans.searched, ans.closest, ans.contact = refusal(con, cfg, cs, hits)
     ans.ai_generated = by_model and bool(text) and not any(f.endswith("extractive answer used") for f in flags)

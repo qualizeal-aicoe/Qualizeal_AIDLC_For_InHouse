@@ -14,9 +14,10 @@ it is safe to show live.
 |---|---|---|
 | Backend | `agent/` | A CrewAI planner that sends each request to an orders clerk or a refunds clerk, each with its own tools and limits in code; an HTTP interface where a refund waits for a person and is answered once; each agent also over A2A |
 | Frontend | `web/` | The support console: ask as sam, approve as ana, look up as vic. Served by the backend at `/`; nothing from the desk is put on the page as HTML |
-| Test cases | `tests/qz/RD-12.json` | Story RD-12: 5 acceptance criteria, 11 cases designed with boundary, equivalence, state and decision-table techniques; `qz test check` reads READY |
-| Test scripts | `tests/acceptance/` | TypeScript Playwright, one test per case, step names read from the case file, a screenshot or the requests and replies for every step, a recording of every browser test |
-| Unit tests and evals | `tests/`, `evals/` | 98 tests; a 32-case gold set checked at the tool, response and outcome levels, 8 of them on which agent did what |
+| Chat page | `copilot/` | CopilotKit's chat (Next.js) on the desk's AG-UI endpoint: the agents that worked on each run, what waits, and an approval card for approvers; replies shown as text |
+| Test cases | `tests/qz/RD-12.json`, `RD-15.json` | Story RD-12: 5 acceptance criteria, 11 cases designed with boundary, equivalence, state and decision-table techniques; story RD-15, the chat page: 5 criteria, 10 cases; `qz test check` reads READY for both |
+| Test scripts | `tests/acceptance/`, `copilot/e2e/` | TypeScript Playwright, one test per case, step names read from the case file, a screenshot or the requests and replies for every step, a recording of every browser test |
+| Unit tests and evals | `tests/`, `evals/` | 106 tests; a 32-case gold set checked at the tool, response and outcome levels, 8 of them on which agent did what |
 | CI pipeline | `.github/workflows/ci.yml`, `acceptance.yml` | Unit tests, the gold set, the QualiZeal standards, the container, a vulnerability scan; the acceptance suite as a job of its own, on every pull request and by hand |
 | GitHub Pages | `.github/workflows/pages.yml`, `web/pages.py` | The console and the packaged suite as they ran on main, published once a person turns Pages on |
 
@@ -87,6 +88,35 @@ Test suite PASS: 11/11 cases passed (0 failed, 0 not run) · 5/5 criteria covere
 Package: reports/suite/index.html · zip: reports/TestSuite_RD-12_acceptance.zip
 ```
 
+### The chat page, and its suite
+
+```sh
+cd copilot && npm ci                                        # every version pinned; no install script runs
+```
+
+```term
+$ PW_CHANNEL=chrome npx playwright test
+Running 10 tests using 1 worker
+  ✓   1 e2e/desk.spec.ts:15:3 › TC-RD15-01 A support agent asks where an order is and sees the agents that answered (1.8s)
+  ✓   2 e2e/desk.spec.ts:34:3 › TC-RD15-02 A refund waits for a person, and the person who asked cannot approve it (1.5s)
+  ✓   3 e2e/desk.spec.ts:53:3 › TC-RD15-03 An approver asks what waits and approves the refund once (2.8s)
+  ✓   4 e2e/desk.spec.ts:86:3 › TC-RD15-04 A declined refund changes nothing (2.7s)
+  ✓   5 e2e/desk.spec.ts:106:3 › TC-RD15-05 A second answer from another tab changes nothing (4.0s)
+  ✓   6 e2e/desk.spec.ts:131:3 › TC-RD15-07 Only an approver sees what waits (2.8s)
+  ✓   7 e2e/desk.spec.ts:146:3 › TC-RD15-08 Markup in a reply is shown as text, and the page fetches nothing from other sites (2.4s)
+  ✓   8 e2e/desk.spec.ts:172:3 › TC-RD15-09 An order that does not exist gets a plain answer (1.4s)
+  ✓   9 e2e/desk.spec.ts:184:3 › TC-RD15-10 A refund above the clerk's limit is refused and never waits (2.3s)
+  ✓  10 e2e/desk.spec.ts:203:3 › TC-RD15-06 Nobody approves a refund they asked for (2.2s)
+  10 passed (60.0s)
+$ cd .. && python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --playwright tests/acceptance/reports/playwright.json --playwright copilot/reports/playwright.json --out reports/suite --name "Refund Desk acceptance"
+Test suite PASS: 21/21 cases passed (0 failed, 0 not run) · 10/10 criteria covered and passing · 49/49 steps with evidence
+```
+
+The suite builds the page and starts it, the desk on the offline stub with a scratch state database, and a stand-in
+knowledge service that answers with Markdown, a link, an image and HTML, so case 08 can show they stay text. To use the
+page yourself: `uv run python -m agent.server` in one terminal, `cd copilot && npm run dev` in another, then
+http://localhost:3000. Ask as sam for a refund on ORD-1002, switch to ana and ask what waits.
+
 ### Put the site together, and use the console
 
 ```sh
@@ -102,6 +132,11 @@ To try the hosted console before Pages is on, serve `_site` and allow it:
 !!! success "What you should see"
     <figure class="shot"><img src="../media/refund-desk-suite.jpg" alt="The packaged acceptance suite: 11 of 11 cases passed, 5 of 5 criteria covered and passing, each case with its type, priority, result, evidence and script" loading="lazy" width="1366" height="1424"><figcaption>The packaged suite: each criterion with the cases that cover it, and each case with its result, evidence and script. Each case opens to its steps, a screenshot after every step, the recording and the script that ran it.</figcaption></figure>
 
+!!! success "What the chat page shows an approver"
+    <figure class="shot"><img src="../media/refund-desk-copilot-approval.jpg" alt="The CopilotKit page signed in as ana, an approver: the reply says one refund waits, Refund 42.50 on ORD-1002 asked by sam, under it an approval card with Approve and Decline, and beside the chat the run's outcome, listed" loading="lazy" width="1160" height="405"><figcaption>Ana asks what waits. The answer comes from the desk's records, not from a model, and the card goes only to an approver who did not ask: sam cannot approve his own refund, and ana gets no card for one of hers.</figcaption></figure>
+    <figure class="shot"><img src="../media/refund-desk-copilot-text.jpg" alt="The CopilotKit page answering how long the refund window is: the stand-in document's bold text, link, image and HTML tag appear as plain characters, with the source named" loading="lazy" width="1160" height="405"><figcaption>A document with Markdown, a link, an image and an HTML tag in it: shown as text, so nothing on the page can be made to load from another site.</figcaption></figure>
+
+## On GitHub
 ## On GitHub
 
 1. Put the project in a repository: `/qz-aidlc:qz-publish` (a new private repository, an existing one, or the team's).
@@ -143,8 +178,11 @@ To try the hosted console before Pages is on, serve `_site` and allow it:
   cases, the 11 acceptance cases in a browser and over HTTP, the package (PASS, 29 of 29 steps with evidence), the
   site put together and served, and the console calling the desk across origins. The outputs on this page are
   from the run in the video above, except the gold set, which is not in it.
-- <span class="pill ok">Run</span> The Studio's CI creates this project on every pull request, runs the suite on its
-  own, packages it and builds the site.
+- <span class="pill ok">Run</span> Here, with Studio 1.11.0: the 106 unit tests, the chat page's type check and its 10
+  cases in Chrome, both stories packaged together (21 of 21 cases, 49 of 49 steps with evidence). The chat page's
+  outputs and pictures on this page are from that run.
+- <span class="pill ok">Run</span> The Studio's CI creates this project on every pull request, runs both suites on
+  their own, packages them and builds the site.
 - <span class="pill warn">Not yet</span> The project's own workflows on GitHub, and a Pages deployment: they run once
   the project is in a repository and Pages is turned on.
 - <span class="pill warn">Not yet</span> The two Claude Code sessions of the 15-minute demo: they are the

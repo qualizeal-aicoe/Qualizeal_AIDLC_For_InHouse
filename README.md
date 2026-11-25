@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.10.0
+# QualiZeal AI-DLC Studio · 1.11.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -78,11 +78,12 @@ external knowledge (`POST /retrieval`).
 |---|---|---|
 | `langgraph` | LangGraph with LangChain (Python); live runs default to an open-weight model on your own machine | 48 tests and 16 gold cases at three levels, with interrupt and resume from its SQLite saver, a restart between the approval request and the answer, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway; Windows and Linux |
 | `openai-agents-py` | OpenAI Agents SDK (Python); live runs default to an open-weight model on your own machine | 49 tests and 16 gold cases at three levels, with an approval, a declined refund, a resume from saved state in another process, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway; Windows and Linux |
-| `crewai-a2a` | A CrewAI crew (Python): a planner and two workers, an orders clerk and a refunds clerk, each with its own tools and limits enforced in code; each agent is also an A2A (Agent2Agent) agent other teams' agents can call, with a caller token and a separate approver token; a support console, and a story's test cases with their TypeScript Playwright suite and a GitHub Pages site (the full-stack demo below); live runs default to an open-weight model on your own machine | 98 tests and 32 gold cases at three levels, 8 of them checking which agent did what (`agent_sequence`, and the agent on each tool call), with a refund that waits for a person across processes, the A2A server, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway, and its safety and approval cases through n8n; the acceptance suite, 11 cases in a browser and over HTTP, packaged, and the Pages site built; Windows and Linux |
+| `agno-py` | Agno (Python): a refund pauses the run until a person answers, and the paused run is kept as Agno's own JSON and carried on from any process; Agno's usage data to Agno is off; live runs default to an open-weight model on your own machine | 88 tests and 24 gold cases at three levels, with an approved and a declined refund, a paused run carried on by another agent and from another process, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway; Windows and Linux |
+| `crewai-a2a` | A CrewAI crew (Python): a planner and two workers, an orders clerk and a refunds clerk, each with its own tools and limits enforced in code; each agent is also an A2A (Agent2Agent) agent other teams' agents can call, with a caller token and a separate approver token; a support console and a CopilotKit page, each with a story's test cases and their TypeScript Playwright suite, and a GitHub Pages site (the full-stack demo below); live runs default to an open-weight model on your own machine | 106 tests and 32 gold cases at three levels, 8 of them checking which agent did what (`agent_sequence`, and the agent on each tool call), with a refund that waits for a person across processes, the A2A server, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway, and its safety and approval cases through n8n; the console's 11 cases and the CopilotKit page's 10 in a browser and over HTTP, packaged together, and the Pages site built; Windows and Linux |
 | `claude-agent-sdk-py` | Claude Agent SDK (Python) | 47 tests and 16 gold cases at three levels, with a restart between the approval request and the answer, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway; Windows and Linux |
 | `claude-agent-sdk-ts` | Claude Agent SDK (TypeScript), traced with OpenTelemetry | type check, 34 tests and 16 gold cases at three levels, with a restart between the approval request and the answer, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway; Linux |
 | `mcp-server-py` | A read-only MCP (Model Context Protocol) server in Python, for other agents to call | 8 tests and 9 contract cases through a real MCP client; Windows and Linux |
-| `advanced-rag` | Hybrid RAG (retrieval-augmented generation): keyword search and vectors, fused and then reranked, all on the CPU; web pages come in through an allow-listed crawler, and files, Confluence and GitHub through read-only connectors; an MCP tool for Claude Code; Dify's external knowledge API; a re-index embeds only the sections that changed | 118 tests; 41 of 43 golden questions with the real models, against 38 for keyword search alone; no safety violations; Windows and Linux |
+| `advanced-rag` | Hybrid RAG (retrieval-augmented generation): keyword search and vectors, fused and then reranked, all on the CPU; web pages come in through an allow-listed crawler, and files, Confluence and GitHub through read-only connectors; an MCP tool for Claude Code; Dify's external knowledge API; a re-index embeds only the sections that changed; LlamaIndex as an option on the same path | 123 tests; 41 of 43 golden questions with the real models, against 38 for keyword search alone, and LlamaIndex also 41 of 43; no safety violations; Windows and Linux |
 | `vectorless-rag` | RAG with no vector database: a tree of headings and SQLite full-text search, built live one stage per story; the same crawler | 74 tests; 35 of 40 golden questions with keyword search, 39 with synonyms, 40 with outline navigation added (offline stub); Windows and Linux |
 | `agent-memory-py` | Long-term memory for agents: kept per person with its history, recalled when it helps, erased after the person's yes, sensitive kinds only with consent; a library, a command line and an MCP server | 18 tests and 18 gold cases that check the reply and the memory calls behind it, a hash-chained audit log under threads and processes; Windows and Linux |
 | `text-to-sql` | Questions in plain words over a database, on LangGraph: read-only and role-scoped, a guard on the parsed SQL, double counts and wrong values caught and retried, instructions in the data withheld, follow-ups on a thread | 54 tests and 27 gold cases: execution accuracy 15 of 15 and safety 11 of 11 with the offline scripted model; Windows and Linux |
@@ -100,7 +101,7 @@ Every starter also ships a container. `docker build` gives an image that runs th
 their gate) with no network and no key, runs as a non-root user, has a health check, and never holds keys, rates or
 run ledgers (its `.dockerignore` keeps them out). Each project's `docs/release.md` is the release recipe: one image per
 release tag, shadow, a small share of traffic, then everyone, and a rollback that points back at the previous tag. The
-Studio's CI builds all 14 images on a release branch, on a tag, or when asked, and runs each check inside the image.
+Studio's CI builds all 15 images on a release branch, on a tag, or when asked, and runs each check inside the image.
 
 ### Mobile apps for an agent
 
@@ -132,6 +133,14 @@ The video (under three minutes, captions, no sound) is a screen recording of the
 command that creates the project to an approved refund; nothing in it was mocked. The guide's playbook has each step
 with its output, and a 15-minute live demo built on it.
 
+The same desk also has a chat page, built on CopilotKit (`copilot/`, Next.js): CopilotKit's chat talks to the desk's
+AG-UI endpoint (`POST /agui`) and shows, for each run, the agents that worked on it, the outcome, and what waits and
+who asked. An approver who asks what waits gets an approval card; the desk checks Approve and Decline like any other
+answer, so nobody approves their own request and nothing is answered twice. Replies are shown as text, never as
+Markdown or HTML, the page calls its own site only, and CopilotKit's and Next.js's telemetry are off. Story RD-15's ten
+cases have their own Playwright suite, which starts the desk, a stand-in knowledge service and the page by itself, and
+`qz test pack` packages both stories together.
+
 ## A whole solution
 
 `qz build solution <agent starter> <folder>` puts an agent and the knowledge service in one repository, the way a
@@ -139,7 +148,7 @@ client's GenAI solution ships:
 
 | Part | What it does |
 |---|---|
-| The agent | Any of the eight agent starters at the root: tools, approvals in its HTTP interface, guards, durable runs, tracing, the gold set |
+| The agent | Any of the nine agent starters at the root: tools, approvals in its HTTP interface, guards, durable runs, tracing, the gold set |
 | `knowledge/` | The hybrid kit as the knowledge service: sample support documents with who may read each, its tests, and its gate. It trusts the person's name and role only from the agent's address, so a viewer never reads the internal approval limits |
 | Documents in | `uv run -m arag fetch` brings files, a Confluence space or a GitHub repository's documents into the corpus, read-only, with tokens from the environment only; documents are parsed next to the data, and card and ID numbers are masked before anything is indexed |
 | `.mcp.json` | The knowledge service as an MCP tool (`ask_knowledge`) for Claude Code, answering as a least-privileged identity |
@@ -170,13 +179,13 @@ plan tests that need no cloud account (`tofu test`).
 In an agent starter the model gateway runs beside the agent, and the agent's own model names map to the cloud's
 models, so nothing in the agent changes. The templates name every key and never hold its value: the first apply
 creates the secret-store entries empty and starts nothing, a person sets the values, then applies again. Nobody at
-QualiZeal applies them; CI lints, policy-scans, validates and plans all four for all 14 starters with no cloud
+QualiZeal applies them; CI lints, policy-scans, validates and plans all four for all 15 starters with no cloud
 account. Each cloud's README ends with what the template does not do.
 
 ## The QualiZeal standards
 
 Everything the Studio builds, and the Studio itself, meets eight standards. `qz standards` prints one scorecard, and on
-GitHub it lands on the pull request's checks page. The CI of every starter that carries the Studio's kit (12 of the 14)
+GitHub it lands on the pull request's checks page. The CI of every starter that carries the Studio's kit (13 of the 15)
 fails without it; the two RAG kits carry no kit and gate on their own golden questions, so the Deliver lane runs the
 scorecard for them before a change is called done.
 
@@ -191,7 +200,7 @@ scorecard for them before a change is called done.
 | Agent evals | Every case is checked at three levels: tool (the right tool, arguments and order), response (one reply, grounded in what the tools returned) and outcome (what the session changed and how it ended), each with a floor and at least three cases; CI runs the set, and `qz eval monitor` scores live traffic from the audit log at the same levels and, with `--slo`, against each agent's targets (errors, latency, grounded replies, waits for a person, cost per run); see [docs/EVALS.md](docs/EVALS.md) |
 | Controls | `docs/controls.md` maps every control to the EU AI Act, the OWASP Top 10 for LLM applications (2025) and the NIST AI RMF, and each row names the gold case, file or check that proves it. The check fails when any evidence is missing, or when one of the ten OWASP risks, Articles 9 to 15 and 50, or the four NIST functions has no row. Required wherever the code defines tools |
 
-All 14 starters meet all eight the moment they are created; `tests/test_standards.py` creates each one and checks.
+All 15 starters meet all eight the moment they are created; `tests/test_standards.py` creates each one and checks.
 
 ## Lanes
 
@@ -278,6 +287,15 @@ negation or moved table cells. The hybrid kit's retrieval moves to a team's clus
 --gate` shows it is as good. The Python agent starters can ask a safety model about what their rule filters let
 through, once `AGENT_SAFETY_URL` names the team's endpoint and `python -m agent.safety measure` shows it helps.
 
+### A prompt, tuned against the gold set
+
+`qz eval tune --prompt <file>[#NAME]` has DSPy propose better instructions for one of a project's prompts (Python, C#,
+TypeScript, JavaScript and Go strings, or a whole file) and runs each proposal through the project's own gold set on a
+copy of the project. A proposal is ADOPTABLE only when it passes more cases than the current prompt and turns no
+safety, security or gate case from pass to fail; `--apply` writes it only then, and a person still reviews the change.
+It runs against any OpenAI-compatible model, by default one on your own machine through Ollama, and refuses the
+offline stub, which ignores prompts.
+
 ## A live session
 
 [docs/LIVE-SESSION.md](docs/LIVE-SESSION.md) is the plan for an instructed session: what everyone does five days and
@@ -350,23 +368,28 @@ a playbook, with this video and the others.
 
 ## What was run, and what was not
 
-Run on 26 November 2026 for 1.10.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
+Run on 26 November 2026 for 1.11.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
 request; when the pull request opens, CI runs all of it again on Windows, Linux and macOS:
-- **The Studio's tests**: 615 passed and 2 skipped (the two that need the internal pricing workbook), 9 of them new in
-  1.10.0 for the mobile apps, their checks, the package's JUnit readers and the agents.
-- **The three mobile apps**, each created from the Studio: React Native on Node 22 with Expo 58.0.26 and React Native
-  0.88.1, the type check and 11 tests, all ten cases of RD-14; Android's core module on JDK 21 with Gradle 9.9.2 and
-  Kotlin 2.4.21, 7 tests, Kotlin and Java, three of the cases; iOS's Swift package on Linux with Swift 6.4.3, 10
-  tests, all ten cases; `qz mobile check` 7 of 7 on each, and 0 of 7 on a copy with a planted key, signing file,
-  model SDK, missing notice, rendered markup, logged message and plain http; the packages, PASS 10 of 10 for React
-  Native and iOS.
+- **The Studio's tests**: 630 passed and 3 skipped (the two that need the internal pricing workbook, and the tuning run
+  that needs DSPy, which passed on its own with DSPy 3.5.0 installed), 16 of them new in 1.11.0.
+- **The CopilotKit page**, created from the Studio with Next.js 16.4.6, React 19.3.1 and CopilotKit 1.90.2: the type
+  check and story RD-15's suite in Chrome, 10 of 10, with the desk on its offline stub, a stand-in knowledge service
+  and the page started by the suite; nothing requested from another site; both stories packaged together, 21 of 21
+  cases with 49 of 49 steps evidenced. The crew starter's 106 tests and 32 gold cases.
+- **LlamaIndex in the hybrid kit**, llama-index-core 0.14.26 with bge-small-en-v1.5 and ms-marco-MiniLM-L-6-v2 on the
+  CPU: 41 of 43 golden questions, the same as hybrid on every measure, refusals 5 of 5, no safety violations; 123
+  tests.
+- **The Agno starter**, agno 3.2.1 on the stub: 88 tests, 24 of 24 gold cases at three levels, the project audit READY
+  and the standards 8 of 8.
+- **`qz eval tune`**, with DSPy's own DummyLM standing in for the model, on a test project: proposals scored on the
+  gold set, a worse prompt refused, a better one adopted and written only with `--apply`.
 - **The guard's red-team**, 186 of 186. The Studio's own evals: tool 241 of 241, response 9 of 9, outcome 13 of 13.
-  The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,986
-  tokens, 6 fewer than 1.9.0 with two more agents.
-- 1.9.0 ran here the same way the day before: 606 Studio tests; the crew starter's 98 tests and 32 gold cases; the
-  Refund Desk's acceptance suite in Chrome, 11 of 11, packaged with 29 of 29 steps evidenced and recorded as it ran;
-  the guide's 36 pages built with `--check`. 1.8.0 and 1.7.0 before it (579 and 570 Studio tests). Each goes through
-  CI with its own pull request.
+  The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,989
+  tokens.
+- 1.10.0 ran here the same way earlier that day: 615 Studio tests; the three mobile apps (React Native 11 tests,
+  Android's core module 7, iOS's package 10, `qz mobile check` 7 of 7 on each). 1.9.0 the day before: 606 Studio
+  tests; the Refund Desk's acceptance suite in Chrome, 11 of 11, recorded as it ran; the guide's 36 pages built with
+  `--check`. Each goes through CI with its own pull request.
 
 1.6.0 adds the night lane and changes nothing else, and was checked the same way as 1.5.0: the full test suite with
 the night's 13 new tests, the red-team, the evals and the bench in CI on Windows, Linux and macOS through its release
@@ -419,8 +442,12 @@ Run on 24 November 2026 for 1.5.0:
   credential proxy; the handbook demo end to end with the real models, for 1.0.2.
 
 Not run:
-- **1.10.0, 1.9.0, 1.8.0 and 1.7.0 in CI.** Everything listed for them above ran here; CI runs it on Windows, Linux
-  and macOS with each pull request.
+- **1.11.0, 1.10.0, 1.9.0, 1.8.0 and 1.7.0 in CI.** Everything listed for them above ran here; CI runs it on
+  Windows, Linux and macOS with each pull request.
+- **DSPy's tuning on a model.** No model server was available here, so there is no number yet for what a tuned
+  prompt gains; the mechanism and the decision rule ran against DSPy's DummyLM. A team runs it on its own model.
+- **The CopilotKit page and the Agno starter on a live model**, and the page behind a client's sign-in, which is a
+  function to fill (`accessToken`) as on the phone apps.
 - **The Android app and the iOS app themselves.** Android's screen tests (Robolectric) and a debug build need the
   Android SDK, whose licence must be accepted on the machine; iOS's app, Objective-C test and UI tests need Xcode. CI's
   `mobile` and `mobile-ios` jobs run them. No app has run on a phone, an emulator or a simulator, nor have the

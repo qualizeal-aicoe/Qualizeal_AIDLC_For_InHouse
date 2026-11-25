@@ -1,7 +1,7 @@
 """A packaged test suite: every test case with its script, its result and the evidence for each step,
 in one folder and one zip that opens without any tool.
 
-    qz test pack [--cases tests/qz] [--playwright reports/playwright.json] [--junit reports/pytest.xml]
+    qz test pack [--cases tests/qz] [--playwright reports/playwright.json]... [--junit reports/pytest.xml]...
                  [--coverage reports/coverage.json] [--eval reports/eval.json] [--pipeline reports/pipeline.json]
                  [--out reports/suite] [--name "Suite name"]
 
@@ -42,7 +42,16 @@ def load_cases(src: Path) -> list[dict]:
     return out
 
 
-def playwright_results(path: Path) -> dict[str, dict]:
+def playwright_results(path: Path | list | None) -> dict[str, dict]:
+    """Results by case id from Playwright's JSON report, or from several (one suite per report): a case failing in any
+    report fails."""
+    if isinstance(path, (list, tuple)):
+        merged: dict[str, dict] = {}
+        for p in path:
+            for cid, res in playwright_results(p).items():
+                if cid not in merged or res["status"] == "failed":
+                    merged[cid] = res
+        return merged
     if not path or not path.is_file():
         return {}
     data, found = json.loads(path.read_text(encoding="utf-8")), {}
@@ -237,7 +246,7 @@ def _case_page(suite_name: str, story: dict, case: dict, res: dict | None, ev: d
     return page(f"{case['id']} · {case.get('title', '')}", f"{esc(suite_name)}<br>{esc(now()[:10])}", body, "evidence was captured by the scripts as they ran")
 
 
-def build(root: Path, cases_src: Path, out: Path, name: str, playwright: Path | None = None, junit: Path | list | None = None, coverage: Path | None = None,
+def build(root: Path, cases_src: Path, out: Path, name: str, playwright: Path | list | None = None, junit: Path | list | None = None, coverage: Path | None = None,
           evals: Path | None = None, pipeline: Path | None = None) -> dict:
     stories = load_cases(cases_src)
     if not stories:
