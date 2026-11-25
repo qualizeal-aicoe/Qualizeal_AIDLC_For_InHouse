@@ -1,0 +1,7 @@
+[
+  {"id": "ORD-1001", "status": "shipped", "total": 120.0},
+  {"id": "ORD-1002", "status": "pending", "total": 42.5},
+  {"id": "ORD-1003", "status": "refunded", "total": 19.99},
+  {"id": "ORD-1004", "status": "shipped", "total": 310.0},
+  {"id": "ORD-1005", "status": "pending", "total": 7.25}
+]

@@ -1,6 +1,6 @@
 # A live session with the Studio
 
-Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE). For Studio 1.11.0. The same plan, with the
+Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE). For Studio 1.12.0. The same plan, with the
 videos and what each step should show, is the guide's live-session playbook:
 <https://qualizeal-aicoe.github.io/Qualizeal_AIDLC_For_InHouse/playbooks/live-session.html>.
 

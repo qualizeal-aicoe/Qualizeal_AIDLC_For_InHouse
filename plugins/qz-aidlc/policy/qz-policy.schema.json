@@ -43,6 +43,13 @@
             "type": "string"
           },
           "description": "Paths (regular expressions) the merge-request diff scan skips: documentation and examples the platform team ships on purpose."
+        },
+        "guardFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Paths (regular expressions, matched against the path a call writes) that hold the guard itself in a project: the vendored kit and other tools' hooks, MCP servers and Studio files. Written only by `qz vendor` and `qz harness install`."
         }
       },
       "additionalProperties": false

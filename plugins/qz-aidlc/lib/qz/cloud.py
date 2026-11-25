@@ -26,9 +26,9 @@ import shutil
 import sys
 from pathlib import Path
 
-from .util import PLUGIN_ROOT
+from .util import studio_home
 
-ROOT = PLUGIN_ROOT / "templates" / "cloud"
+ROOT = studio_home() / "templates" / "cloud"
 FACTS = ROOT / "clouds.json"
 CLOUDS = ("azure", "aws", "gcp", "kubernetes")
 GEOS = ("us", "eu", "global")
