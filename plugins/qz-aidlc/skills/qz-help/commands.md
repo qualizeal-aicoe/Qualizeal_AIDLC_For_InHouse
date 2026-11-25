@@ -86,6 +86,7 @@ Type a command, then one line saying what you need. Every command starts a run, 
 | The organisation rollout | `/qz-aidlc:qz-setup org` | Managed settings (models, effort cap, the marketplace) and the admin's steps |
 | Setup checked | `/qz-aidlc:qz-setup doctor` | What works, the one fix for each gap, the context footprint |
 | This guide | `/qz-aidlc:qz-help` then `tokens`, `names` or `recipes` | One section at a time |
+| The Studio in another tool | `qz harness install cursor --dest <project>` (or `codex`, `copilot`, `opencode`, `kiro`, `all`) · `qz harness doctor` · `qz harness table` | The rules, a command per lane, the agents, the guard as that tool's hooks and the qz MCP server, from the same files as the plugin; the doctor runs each tool's hook for real; the table says what each tool enforces and what is advice |
 | The live map (desktop app) | `/qz-console` | A pane beside the chat showing the run as it happens |
 
 You can also just say it:

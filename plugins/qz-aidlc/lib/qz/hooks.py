@@ -150,7 +150,9 @@ def user_prompt(p: dict) -> dict | None:
         led["guard"]["prompt_blocked"] += 1
         ledger.save(proj, led)
         audit.append(proj, "PROMPT_BLOCKED", rule=sec[0].rule, run=led["run_id"])
-        return {"decision": "block", "reason": f"{tag('qz-guard')} your message contains what looks like a secret ({sec[0].rule}), so it was not sent. Store tokens in /plugin > qz-aidlc > Configure, then ask again without the token."}
+        store = ("Save it in your system's keychain from a terminal (uv run --no-project python .claude/qz/scripts/qz.py credproxy store <name>)"
+                 if p.get("harness") else "Store tokens in /plugin > qz-aidlc > Configure")      # another tool has no /plugin menu
+        return {"decision": "block", "reason": f"{tag('qz-guard')} your message contains what looks like a secret ({sec[0].rule}), so it was not sent. {store}, then ask again without the token."}
     pii = guard.scan_pii(text)                         # gate 1: card and national ID numbers never reach a model
     if pii:
         led["guard"]["prompt_blocked"] += 1
@@ -216,6 +218,20 @@ def _route(proj: Path, led: dict, text: str) -> str | None:
 
 
 def pre_tool(p: dict) -> dict | None:
+    """The guard before a call. A name another harness gave its tool (Cursor's Shell, Codex's apply_patch, Kiro's
+    fs_write) is first put in Claude Code's terms: Cursor runs Claude Code hooks with its own names, and a guard that only
+    knew "Bash" would let "Shell" through. A patch touching several files is several calls, and the strictest answer wins."""
+    from .harnesses import canon
+    tool = str(p.get("tool_name", ""))
+    if not p.get("harness") and tool not in canon.CLAUDE and not tool.startswith("mcp__"):
+        cs = canon.canonical(tool, p.get("tool_input") or {}, foreign=True)
+        outs = [_pre_tool_one({**p, "tool_name": n, "tool_input": i}) for n, i in cs]
+        rank = {"deny": 3, "ask": 2, "allow": 1}
+        return max(outs, key=lambda o: rank.get(((o or {}).get("hookSpecificOutput") or {}).get("permissionDecision"), 0), default=None)
+    return _pre_tool_one(p)
+
+
+def _pre_tool_one(p: dict) -> dict | None:
     proj = project_dir(p)
     tool, tin, tid = p.get("tool_name", ""), p.get("tool_input") or {}, p.get("tool_use_id", "")
     try:
@@ -305,7 +321,7 @@ def pre_tool(p: dict) -> dict | None:
         audit.append(proj, "GUARD_ASK", rule="QZ-ASK-DECISION-CONFLICT", tool=tool, run=led["run_id"], stage=led["stage"])
         out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
                                       "permissionDecisionReason": f"{tag('qz-decisions')} {dc['message']} (rule QZ-ASK-DECISION-CONFLICT)"}}
-    elif tool == "Read" and (msg := _quiet(ctxhook.read_redirect, proj, tin)):
+    elif tool == "Read" and not p.get("harness") and (msg := _quiet(ctxhook.read_redirect, proj, tin)):
         ledger.count(led, "deny", "QZ-CTX-PEEK")
         out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": f"{tag('qz-context')} {msg}"}}
     elif tool in ("Task", "Agent"):
@@ -388,6 +404,10 @@ def _text_of(resp) -> str:
 
 
 def post_tool(p: dict) -> dict | None:
+    from .harnesses import canon
+    if not p.get("harness") and str(p.get("tool_name", "")) not in canon.CLAUDE and not str(p.get("tool_name", "")).startswith("mcp__"):
+        n, i = (canon.canonical(str(p.get("tool_name", "")), p.get("tool_input") or {}, foreign=True) or [("", {})])[0]
+        p = {**p, "tool_name": n, "tool_input": i}
     proj = project_dir(p)
     tool, tin, resp, tid = p.get("tool_name", ""), p.get("tool_input") or {}, p.get("tool_response"), p.get("tool_use_id", "")
     led = ledger.load(proj)

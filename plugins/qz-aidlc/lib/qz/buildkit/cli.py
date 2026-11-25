@@ -22,9 +22,9 @@ import shutil
 from pathlib import Path
 
 from ..lanekit import record, slug
-from ..util import PLUGIN_ROOT, read_json
+from ..util import NO_STUDIO, PLUGIN_ROOT, read_json, studio_home
 
-ROOT = PLUGIN_ROOT / "templates" / "build"
+ROOT = studio_home() / "templates" / "build"
 TEXT = {".py", ".ts", ".js", ".json", ".jsonl", ".md", ".yml", ".yaml", ".txt", ".toml", ".cs", ".csproj", ".go", ".mod", ".gitignore", ""}
 SKIP_PARTS = {"__pycache__", "bin", "obj", "node_modules", ".vrag", ".pytest_cache", "results"}
 MARKER = ".qz-build.json"
@@ -99,6 +99,8 @@ def stage_files(stack: str, upto: int) -> dict[str, Path]:
 
 def new(stack: str, dest: Path, name: str, module: str | None = None, kit: bool = True, stage: int | None = None) -> dict:
     all_ = stacks()
+    if not all_:
+        raise SystemExit(NO_STUDIO)
     if stack not in all_:
         raise SystemExit(f"Unknown stack '{stack}'. Choose one of: {', '.join(all_)}")
     if dest.exists() and any(dest.iterdir()):
@@ -459,6 +461,10 @@ def main(name: str, rest: list[str]) -> None:
             print(f"  wrote {rel}")
         return
     if a.cmd == "list":
+        if not stacks():
+            raise SystemExit(NO_STUDIO)
+        if studio_home() != PLUGIN_ROOT:                # a project's own copy of the kit, using a whole Studio's starters
+            print(f"Starters from {studio_home()}")
         for k, m in stacks().items():
             staged = f" Stages 0 to {m['stages']}." if m.get("stages") else ""
             print(f"{k}\n    {m['title']}: {m['summary']}{staged}\n    Checked: {m['verified']}")

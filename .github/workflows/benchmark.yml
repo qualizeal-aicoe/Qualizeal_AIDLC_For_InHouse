@@ -1,0 +1,140 @@
+# With and without the Studio: the same four tasks (a fix, a feature, a review, a RAG change), each run in plain Claude
+# Code and in Claude Code with the Studio's plugin, on the same model, prompt, tools and spending cap, scored by hidden
+# tests or by the planted problems a review names. See benchmarks/with-without/README.md.
+#
+# Run it from the Actions tab (Run workflow). It needs the ANTHROPIC_API_KEY repository secret, and spends at most the
+# spending cap per session: 4 tasks x 2 conditions x the runs asked for (24 sessions at $3 each for the defaults). With
+# "stand-in" ticked it needs no key and spends nothing: a scripted stand-in plays the model, which proves the runner and
+# measures the context and the time the Studio adds, but not the work. A pull request that changes the benchmark runs
+# the stand-in too. With "publish" ticked, the results come back as a pull request that adds them under
+# benchmarks/with-without/results/.
+name: benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model for both conditions (a Claude Code alias or a model id)"
+        default: "sonnet"
+      runs:
+        description: "Runs per task and condition (medians are reported)"
+        default: "3"
+      tasks:
+        description: "Tasks, comma-separated"
+        default: "fix,feature,review,rag"
+      budget_usd:
+        description: "Spending cap per session, in US dollars"
+        default: "3"
+      standin:
+        description: "No key, no spend: a scripted stand-in plays the model"
+        type: boolean
+        default: false
+      publish:
+        description: "Open a pull request that adds the results to the repository"
+        type: boolean
+        default: true
+      claude_code:
+        description: "Claude Code version (npm @anthropic-ai/claude-code)"
+        default: "2.1.332"
+  pull_request:
+    paths:
+      - "benchmarks/with-without/**"
+      - "tests/test_with_without.py"
+      - ".github/workflows/benchmark.yml"
+permissions:
+  contents: read
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONUTF8: "1"
+  UV_NO_PROGRESS: "1"
+  DISABLE_AUTOUPDATER: "1"
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Claude Code
+        env:
+          VERSION: ${{ inputs.claude_code || '2.1.332' }}
+        run: |
+          case "$VERSION" in (*[!0-9.]*|"") echo "::error::Claude Code version must be digits and dots, not '$VERSION'"; exit 1;; esac
+          npm install -g "@anthropic-ai/claude-code@$VERSION"
+          claude --version
+      - name: Run the benchmark
+        env:
+          ANTHROPIC_API_KEY: ${{ (github.event_name == 'workflow_dispatch' && !inputs.standin) && secrets.ANTHROPIC_API_KEY || '' }}
+          STANDIN: ${{ (github.event_name == 'pull_request' || inputs.standin) && 'yes' || 'no' }}
+          MODEL: ${{ inputs.model || 'sonnet' }}
+          RUNS: ${{ inputs.runs || '1' }}
+          TASKS: ${{ inputs.tasks || 'fix,feature,review,rag' }}
+          BUDGET: ${{ inputs.budget_usd || '3' }}
+        run: |
+          set -eu
+          case "$RUNS" in (*[!0-9]*|"") echo "::error::runs must be a whole number"; exit 1;; esac
+          case "$BUDGET" in (*[!0-9.]*|"") echo "::error::budget_usd must be a number"; exit 1;; esac
+          case "$MODEL" in (*[!A-Za-z0-9.:_-]*|"") echo "::error::model must be a model alias or id"; exit 1;; esac
+          case "$TASKS" in (*[!a-z,]*|"") echo "::error::tasks must be task names separated by commas"; exit 1;; esac
+          args="--runs $RUNS --tasks $TASKS --budget-usd $BUDGET --out $RUNNER_TEMP/results"
+          if [ "$STANDIN" = yes ]; then
+            args="$args --standin"
+          elif [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+            echo "::error::The ANTHROPIC_API_KEY repository secret is not set. Add it, or run with stand-in ticked."; exit 1
+          else
+            args="$args --model $MODEL"
+          fi
+          # shellcheck disable=SC2086
+          uv run -q --no-project --python 3.12 --with "pytest>=8,<10" python -I -X utf8 benchmarks/with-without/run.py $args
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/results/summary.md" ]; then cat "$RUNNER_TEMP/results/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: with-without-results
+          path: ${{ runner.temp }}/results/
+          if-no-files-found: ignore
+
+  publish:
+    # The results as a pull request, from a job of its own so the job that holds the key cannot write to the repository.
+    needs: run
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: with-without-results
+          path: ${{ runner.temp }}/results
+      - name: Pull request with the results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -eu
+          meta="$RUNNER_TEMP/results/summary.json"
+          [ -f "$meta" ] || { echo "::error::The run wrote no summary."; exit 1; }
+          name=$(python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1]))["meta"]; print(("standin-" if m["model"]=="claude-standin" else "")+m["date"]+("" if m["model"]=="claude-standin" else "-"+m["model"]))' "$meta")
+          case "$name" in (*[!A-Za-z0-9.:_-]*|"") echo "::error::unexpected results name '$name'"; exit 1;; esac
+          dest="benchmarks/with-without/results/$name"
+          mkdir -p "$dest"
+          cp "$RUNNER_TEMP/results/runs.jsonl" "$RUNNER_TEMP/results/summary.json" "$RUNNER_TEMP/results/summary.md" "$dest/"
+          branch="benchmark/$name-$RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "$dest"
+          git commit -q -m "benchmark: with and without the Studio, $name"
+          git push -q origin "$branch"
+          body="The with-and-without-the-Studio benchmark, run $RUN_ID of this workflow. The results are added under \`$dest\`, as the run wrote them."
+          gh pr create --base "${GITHUB_REF_NAME}" --head "$branch" --title "benchmark: with and without the Studio, $name" --body "$body" || {
+            echo "::warning::The results are on branch $branch. GitHub did not let this workflow open the pull request (Settings, Actions, General: allow GitHub Actions to create pull requests); open it from the branch."; }

@@ -8,9 +8,9 @@ import sys
 from pathlib import Path
 
 from .. import audit, ledger
-from ..util import PLUGIN_ROOT, now, project_dir, project_config
+from ..util import now, project_dir, project_config, studio_home
 
-TEMPLATES = PLUGIN_ROOT / "templates"
+TEMPLATES = studio_home() / "templates"
 
 
 def _workbook(arg: str | None) -> Path:

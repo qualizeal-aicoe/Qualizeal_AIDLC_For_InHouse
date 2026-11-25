@@ -57,7 +57,17 @@ def load_policy(path: str = str(POLICY_FILE)) -> dict:
     p["_placeholder"] = re.compile(w.get("placeholder", r"(?!)"), re.I)
     p["_rdeny"] = [re.compile(x) for x in p.get("read", {}).get("denyPaths", [])]
     p["_fw"] = [re.compile(x) for x in p.get("settings", {}).get("frameworkPaths", [])]
+    p["_guardfiles"] = [re.compile(x) for x in p.get("settings", {}).get("guardFiles", [])]
     return p
+
+
+def guard_file(path: str, p: dict, proj: Path | None = None) -> bool:
+    """True when the path is part of the guard in a project (the vendored kit, other tools' hooks and MCP servers).
+    Matched against the path written, never against a command that merely mentions one."""
+    rel = _rel(str(path).replace("\\", "/"), proj) if path else ""
+    while rel.startswith("./"):
+        rel = rel[2:]
+    return bool(rel) and any(rx.search(rel) for rx in p.get("_guardfiles", []))
 
 
 def normalise(t: str) -> str:
@@ -235,6 +245,11 @@ def eval_shell(cmd: str, p: dict, proj: Path | None = None, cwd: str | None = No
     if any(tampers_with_framework(t, p) for t in texts) or any(
             WRITE_API.search(c) and any(rx.search(c) or rx.search(cmd) for rx in p["_fw"]) for c in sc.codes):
         return Decision("deny", "QZ-FRAMEWORK", FRAMEWORK_MSG)
+    hit = next((w.text for q in sc.parts for w in q.targets if guard_file(w.text, p, proj)), None) or next(
+        (c for c in sc.codes if WRITE_API.search(c) and any(rx.search(c.replace("\\", "/")) for rx in
+                                                           [re.compile(x.replace("(^|/)", "(^|[/'\"\\s(=])").replace("$", "(?=['\"\\s),;]|$)")) for x in p.get("settings", {}).get("guardFiles", [])])), None)
+    if hit:
+        return _code_rule(p, "deny", "QZ-GUARD-FILES", hit)
     sec = scan_secrets(cmd, p)
     if sec:
         return Decision("deny", sec[0].rule, SECRET_MSG, sec)
@@ -363,6 +378,8 @@ def eval_write(tool_input: dict, p: dict, proj: Path | None) -> Decision:
         return Decision("deny", r["id"], r.get("message", r["id"]))
     if any(rx.search(rel) for rx in p["_fw"]):
         return Decision("deny", "QZ-FRAMEWORK", f"{rel} is a framework file. Framework files change only through a reviewed plugin release.")
+    if guard_file(path, p, proj):
+        return _code_rule(p, "deny", "QZ-GUARD-FILES", rel)
     text = tool_input.get("content") or tool_input.get("new_string") or tool_input.get("new_source") or ""
     for e in tool_input.get("edits") or []:
         text += "\n" + (e.get("new_string") or "")
