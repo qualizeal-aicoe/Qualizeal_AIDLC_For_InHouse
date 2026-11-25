@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     a = sp.add_parser("ask", help="answer a question with citations")
     a.add_argument("question")
     a.add_argument("--as", dest="user", default="employee")
-    a.add_argument("--strategy", choices=["bm25", "tree", "hybrid"])
+    a.add_argument("--strategy", choices=["bm25", "tree", "hybrid", "llamaindex"])
     a.add_argument("--llm", help="none, stub or anthropic (overrides arag.toml)")
     a.add_argument("--json", action="store_true")
     m = sp.add_parser("map", help="the outline of a document, as a model navigating it sees it")
@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     pc.add_argument("--gate", action="store_true", help="exit 1 on any critical error or a character error rate above the limit")
     pc.add_argument("--json", action="store_true")
     e = sp.add_parser("eval", help="score the golden questions")
-    e.add_argument("--strategy", choices=["bm25", "tree", "hybrid"])
+    e.add_argument("--strategy", choices=["bm25", "tree", "hybrid", "llamaindex"])
     e.add_argument("--llm")
     e.add_argument("--metric", help="print one metric only, e.g. recall@5 (for hillclimbing)")
     e.add_argument("--gate", action="store_true", help="exit 1 when a threshold in evals/thresholds.json fails")
@@ -108,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
     cp = sp.add_parser("compare", help="the golden questions with BM25 alone and with hybrid retrieval, side by side")
     cp.add_argument("--gate", action="store_true", help="exit 1 unless hybrid is at least as good as BM25 and safe")
     cp.add_argument("--cluster", action="store_true", help="this computer's models against the team's cluster ([cluster]) instead")
+    cp.add_argument("--with", dest="also", action="append", choices=["llamaindex"], default=[],
+                    help="also score another path on the same questions, beside them (not gated)")
     sp.add_parser("calibrate", help="where the reranker's refusal threshold should sit for these documents")
     co = sp.add_parser("core", help="export the index and its sources as a knowledge core, or load one")
     co.add_argument("action", choices=["export", "load"])
@@ -163,6 +165,11 @@ def main(argv: list[str] | None = None) -> int:
             flags = stats["flags"]
             print(f"Indexed {stats['docs']} documents, {stats['nodes']} sections into {stats['index']} "
                   f"({stats['embedded']} embedded, {stats['reused']} unchanged and kept).")
+            if cfg["answer"]["strategy"] == "llamaindex":
+                from . import llamaindex
+                con = idx.connect(cfg)
+                llamaindex.build(con, cfg)
+                print(f"LlamaIndex index built in {cfg['llamaindex']['path']}.")
         for p in res.problems:
             print(f"  skipped: {p}")
         if flags:
@@ -212,7 +219,9 @@ def main(argv: list[str] | None = None) -> int:
         return need("evaluate").calibrate(cfg)
     if args.cmd == "compare":
         ev = need("evaluate")
-        return (ev.compare_cluster if args.cluster else ev.compare)(cfg, provider(cfg, None), args.gate)
+        if args.cluster:
+            return ev.compare_cluster(cfg, provider(cfg, None), args.gate)
+        return ev.compare(cfg, provider(cfg, None), args.gate, args.also)
     if args.cmd == "map":
         idx = optional("index")
         if idx is None:

@@ -25,9 +25,10 @@ STACKS = {
     "OpenAI Agents SDK": r"openai[-_]agents|from agents import|\bagents\.(Agent|Runner)\b",
     "OpenAI API": r"\bopenai\b(?![-_]agents)",
     "CrewAI / AutoGen": r"\bcrewai\b|\bautogen\b|\bag2\b",
+    "Agno": r"\bfrom agno\b|\bimport agno\b|\bagno==",
     "MCP": r"modelcontextprotocol|\bmcp\b",
 }
-GATE = r"can_use_tool|canUseTool|permission_mode|permissionMode|HumanInTheLoopMiddleware|interrupt_on|\binterrupt\(|ApprovalRequiredAIFunction|FunctionApprovalRequest|BeforeToolCallEvent|human[_-]?in[_-]?the[_-]?loop|require[sd]?[_ ]approval|approval[_ ]required|RequireConfirmation|needs_approval|approve\("
+GATE = r"can_use_tool|canUseTool|permission_mode|permissionMode|HumanInTheLoopMiddleware|interrupt_on|\binterrupt\(|ApprovalRequiredAIFunction|FunctionApprovalRequest|BeforeToolCallEvent|human[_-]?in[_-]?the[_-]?loop|require[sd]?[_ ]approval|approval[_ ]required|RequireConfirmation|requires_confirmation|needs_approval|approve\("
 TOOLDEF = r"@tool\b|\btool\(|create_sdk_mcp_server|createSdkMcpServer|AIFunctionFactory|\[KernelFunction\]|bind_tools|tools\s*=\s*\[|ToolParam|mcp\.AddTool|functiontool\.New|\"input_schema\"|@function_tool\b|\bfunction_tool\(|FunctionTool\(|@(?:mcp|server|app)\.tool\b"
 EXEC = r"subprocess\.(run|Popen|call|check_output)|os\.system\(|(?<![.\w$])eval\(|(?<![.\w$])exec\(|child_process|execSync\(|exec\.Command\(|Process\.Start\(|shell\s*=\s*True"   # .exec( is a RegExp method, not a shell
 SANDBOX = r"sandbox|docker|firecracker|gvisor|e2b|seccomp|allow[-_]?list|allowed_commands|code[-_]interpreter"

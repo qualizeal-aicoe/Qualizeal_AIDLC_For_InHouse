@@ -3,6 +3,54 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.11.0 · 26 November 2026
+
+A chat page for agents, and three more frameworks, each measured before it ships. The Refund Desk gets a CopilotKit
+page that shows which agents worked on a request and an approval card for what waits; the hybrid kit gets LlamaIndex as
+an option; Agno joins the agent starters; and `qz eval tune` lets DSPy propose a better prompt that the gold set then
+judges.
+
+### Added
+
+- **A CopilotKit page for the Refund Desk** (`copilot/` in `crewai-a2a`): CopilotKit's chat (1.90, on Next.js 16.4 and
+  React 19.3) in front of the desk's new AG-UI endpoint (`POST /agui`, `agent/agui.py`). For each run it shows the
+  agents that worked on it, the outcome, and what waits and who asked; an approver who asks what waits gets an
+  approval card, and the desk checks Approve and Decline like any other answer: only an approver, never the person
+  who asked, and once. Replies are shown as text, never Markdown or HTML; the page's content security policy lets it
+  call its own site only; CopilotKit's and Next.js's telemetry are off and no install script runs. Story RD-15 (5
+  criteria, 10 cases, READY) and its Playwright suite, which starts the desk, a stand-in knowledge service and the page
+  itself. `qz-fullstack/references/agent-ui.md` says how to put any agent behind such a page.
+- **LlamaIndex in the hybrid kit, as an option** (`strategy = "llamaindex"`, llama-index-core 0.14.26 as an extra):
+  its splitter, vector index and fusion retriever over the same sections, with access control inside the query as on
+  the kit's own path, so nobody's results are filtered afterwards; `compare --with llamaindex` puts it beside the
+  others. On the 43 golden questions with the same two models it scored 41 of 43, the same as hybrid on every measure,
+  so it stays an option rather than the default: it adds 44 packages.
+- **The `agno-py` starter**, the fifteenth: Agno 3.2.1, the refund behind `requires_confirmation`, a paused run kept as
+  Agno's own JSON and carried on by another agent or process, a tool-call limit, OpenTelemetry, and Agno's usage data
+  to Agno off; the same HTTP interface, gateway wiring, knowledge tool and production behaviour as the other agent
+  starters. `qz audit-project` knows Agno and its confirmation gate.
+- **`qz eval tune --prompt <file>[#NAME]`**: DSPy 3.5 (COPRO) proposes instructions for one prompt, and each proposal
+  runs through the project's own gold set on a copy of the project. It is ADOPTABLE only if it passes more cases and
+  turns no safety, security or gate case from pass to fail; `--apply` writes it only then, and a person reviews the
+  change. It runs on any OpenAI-compatible model (by default a local Ollama one) and refuses the offline stub unless
+  told to, because the stub ignores prompts. The report and every proposal's cases go to `.qz/tune/`.
+- `qz test pack` takes `--playwright` once per suite and merges the reports; a case that fails in any suite fails.
+
+### Changed
+
+- The Refund Desk's `acceptance.yml` and `pages.yml` run both suites and package them together; the Pages site
+  carries both reports.
+- The eval lane names `qz eval tune`; the always-loaded context is 7,989 tokens, still under 8,000.
+
+### Limits
+
+- DSPy's tuning did not run on a model here: there was no model server (two CPU cores, no GPU). The mechanism ran with
+  DSPy's DummyLM on a test project, so there is no number yet for what a tuned prompt gains.
+- The CopilotKit page and the Agno starter ran on the offline stub. Sign-in with the client's identity provider is a
+  function to fill (`accessToken`), as on the phone apps.
+- LlamaIndex was measured on the kit's own golden questions, not as the knowledge service of a whole solution, where
+  the kit's own path stays the default.
+
 ## 1.10.0 · 26 November 2026
 
 Mobile development and testing. Two agents join the lanes: one builds Android, iOS and React Native apps test-first,

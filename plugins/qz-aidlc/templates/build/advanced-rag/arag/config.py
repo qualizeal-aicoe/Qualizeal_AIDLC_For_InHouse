@@ -26,6 +26,7 @@ DEFAULTS: dict = {
     "rerank": {"reranker": "overlap", "model": "Xenova/ms-marco-MiniLM-L-6-v2", "min_score": -7.0,
                "sentence_margin": 4.0, "sentence_min": -7.0},
     "hybrid": {"fetch_k": 20, "weights": [1.0, 1.0]},
+    "llamaindex": {"chunk_size": 512, "chunk_overlap": 64, "fuse_bm25": True, "path": ".arag/llamaindex"},
     "cluster": {"url": "", "embed_model": "BAAI/bge-small-en-v1.5", "query_prefix": "", "rerank_api": "sie",
                 "rerank_model": "", "min_score": -7.0, "allowed_hosts": ["localhost", "127.0.0.1"], "timeout_s": 30},
     "trace": {"path": ".arag/traces"},

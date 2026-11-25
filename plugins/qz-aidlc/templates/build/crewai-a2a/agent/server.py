@@ -265,6 +265,8 @@ def make_handler(keys=None, lim: Limits | None = None):
 
         def do_POST(self):
             m = THREAD.match(self.path)
+            if self.path == "/agui":
+                return self._agui()
             if self.path != "/ask" and not (m and m.group(2)):
                 return self._json(404, {"error": "not found"})
             try:
@@ -313,6 +315,45 @@ def make_handler(keys=None, lim: Limits | None = None):
             finally:
                 lim.leave()
             return self._reply(200, r, who)
+
+        def _agui(self) -> None:
+            """AG-UI over Server-Sent Events, for CopilotKit and any AG-UI client (agent/agui.py)."""
+            from . import agui
+            try:
+                who = self._who()
+            except identity.Refused as e:
+                return self._json(e.status, {"error": str(e)})
+            try:
+                body = self._body()
+            except ValueError:
+                return self._json(400, {"error": "send an AG-UI RunAgentInput as JSON"})
+            wait = self._busy(who)
+            if wait:
+                return self._json(429, {"error": "too many requests: try again shortly"}, retry_after=wait)
+            role = role_of(who.groups)
+
+            def checked(r: dict) -> dict:
+                bad = guardrails.validate(public(r), REPLY_SCHEMA, "reply")
+                if bad:
+                    audit.append("schema", who.user, role or "", run_id=str(r.get("thread_id") or ""), problems=bad[:5])
+                    raise ValueError("the reply did not match its schema")
+                return r
+
+            try:
+                events = agui.run(body, who, ask=lambda text: checked(app.run(text[:MAX_MESSAGE], role=role, actor=who.user)),
+                                  answer=lambda t, ok: checked(app.answer(t, ok, approver=who.user)), load=durable.load, waiting=durable.waiting,
+                                  may_ask=role is not None, may_approve=approver(who.groups), self_approval=policy.SELF_APPROVAL)
+            except Exception as e:
+                events = [{"type": "RUN_ERROR", "message": f"the run failed ({type(e).__name__})"}]
+            finally:
+                lim.leave()
+            self.send_response(200)
+            self._cors()
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            for ev in events:
+                self.wfile.write(agui.sse(ev))
 
         def _decided(self, thread: str, saved: dict, who: identity.Who) -> None:
             """Shadow mode: what a person did about the agent's proposal, kept as the agent's record. Nothing runs."""
