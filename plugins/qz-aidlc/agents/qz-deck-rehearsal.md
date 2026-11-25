@@ -1,6 +1,6 @@
 ---
 name: qz-deck-rehearsal
-description: Rehearsal audience for a deck - plays the most sceptical decision-maker in the room, reads only the titles, notes and context, and returns the questions the deck does not survive, with where each answer should live
+description: Rehearsal audience for a deck - the most sceptical decision-maker, reading only titles, notes and context; returns the questions the deck does not survive
 model: sonnet
 effort: low
 tools: Read, Glob

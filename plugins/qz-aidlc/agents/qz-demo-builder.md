@@ -1,6 +1,6 @@
 ---
 name: qz-demo-builder
-description: Builds QualiZeal prospect demos, decks and POCs to reference quality from the starters (story-site, ops-dashboard, agent-console, arch-flow) and the deck kinds, verified with demo_check, design_review, ui_run and deck_review
+description: Builds QualiZeal prospect demos, decks and POCs to reference quality from the starters and deck kinds, verified with demo_check, design_review, ui_run and deck_review
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, mcp__plugin_qz-aidlc_qz__kf_search, mcp__plugin_qz-aidlc_qz__demo_list, mcp__plugin_qz-aidlc_qz__demo_new, mcp__plugin_qz-aidlc_qz__demo_check, mcp__plugin_qz-aidlc_qz__demo_bundle, mcp__plugin_qz-aidlc_qz__demo_record, mcp__plugin_qz-aidlc_qz__deck_build, mcp__plugin_qz-aidlc_qz__design_review, mcp__plugin_qz-aidlc_qz__web_audit, mcp__plugin_qz-aidlc_qz__ui_probe, mcp__plugin_qz-aidlc_qz__ui_run, mcp__plugin_qz-aidlc_qz__deck_review

@@ -1,0 +1,39 @@
+# The app's checks on every pull request: types, the unit and screen tests (one per case in tests/qz/RD-14.json, with
+# a JUnit report), the mobile checks, and the test package with each case's result and script.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npx tsc --noEmit
+      - name: Unit and screen tests
+        run: npm run test:ci
+      - name: Mobile checks (no key or model SDK in the app, the AI notice, replies as text)
+        run: python3 .claude/qz/scripts/qz.py mobile check .
+      - name: Test design, then the package
+        run: |
+          python3 .claude/qz/scripts/qz.py test check --file tests/qz/RD-14.json
+          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --junit reports/junit.xml --out reports/suite --name "RD-14 on a phone"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-suite
+          path: reports/

@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.9.0
+# QualiZeal AI-DLC Studio · 1.10.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -101,6 +101,20 @@ their gate) with no network and no key, runs as a non-root user, has a health ch
 run ledgers (its `.dockerignore` keeps them out). Each project's `docs/release.md` is the release recipe: one image per
 release tag, shadow, a small share of traffic, then everyone, and a rollback that points back at the previous tag. The
 Studio's CI builds all 14 images on a release branch, on a tag, or when asked, and runs each check inside the image.
+
+### Mobile apps for an agent
+
+`qz build mobile <platform> <folder>` makes a phone app for an agent starter's HTTP interface: the Refund Desk on a
+phone, with story RD-14's ten test cases and a test named for every one. The app holds no key and calls no model;
+`qz mobile check` fails its build on a key, a signing file, a model SDK, a missing AI notice, a reply rendered as
+markup, a logged message or plain http outside a laptop. In Claude Code, `qz-mobile-developer` builds on it and
+`qz-mobile-tester` automates the cases.
+
+| Platform | What it is | Checked |
+|---|---|---|
+| `react-native` | Expo 58 and React Native 0.88 in TypeScript; Jest with Testing Library; Maestro flows for a device | Here: the type check and 11 tests, all ten cases |
+| `android` | Kotlin with Jetpack Compose, a Java class in the client, Gradle 9.9 with its checksum pinned; JUnit and Robolectric | Here: the core module's 7 tests (three cases); the app's screen tests and a debug build in CI |
+| `ios` | SwiftUI with an Objective-C class; the client and the screen's state in a Swift package; XCTest and XCUITest | Here, on Linux: the package's tests, all ten cases; the app and its UI tests on a Mac in CI |
 
 ## A full-stack demo, with its tests
 
@@ -335,26 +349,23 @@ a playbook, with this video and the others.
 
 ## What was run, and what was not
 
-Run on 26 November 2026 for 1.9.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
+Run on 26 November 2026 for 1.10.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
 request; when the pull request opens, CI runs all of it again on Windows, Linux and macOS:
-- **The Studio's tests**: 606 passed and 2 skipped (the two that need the internal pricing workbook), 27 of them new in
-  1.9.0 for the crew starter, the workflow builders, the full-stack demo, the board's crew view and the guide.
-- **The crew starter**, created from the Studio on CrewAI 1.15.45 and a2a-sdk 1.3.1: 98 tests; its gold set 32 of 32
-  at the tool, response and outcome levels on the stub, 8 of them on which agent did what, and 32 of 32 again through
-  CrewAI's own OpenAI client against a stand-in provider; its 18 safety and approval cases over HTTP the way the n8n
-  workflow sends them, 18 of 18; the standards 8 of 8; the four clouds' templates linted.
-- **The full-stack demo**, recorded as it ran: story RD-12's 11 cases for 5 criteria READY; their Playwright suite on
-  its own in Chrome, 11 of 11; the package, 11 of 11 cases and 29 of 29 steps with evidence; the Pages site put
-  together and served, and the console on it calling the desk across origins as sam, then ana.
-- **The hybrid kit** with Dify's External Knowledge API, 118 passed.
-- **The guide**: 36 pages built with `--check`, every page opened in Chrome with no console error, and the new pages
-  looked at on a desktop and a phone, light and dark.
+- **The Studio's tests**: 615 passed and 2 skipped (the two that need the internal pricing workbook), 9 of them new in
+  1.10.0 for the mobile apps, their checks, the package's JUnit readers and the agents.
+- **The three mobile apps**, each created from the Studio: React Native on Node 22 with Expo 58.0.26 and React Native
+  0.88.1, the type check and 11 tests, all ten cases of RD-14; Android's core module on JDK 21 with Gradle 9.9.2 and
+  Kotlin 2.4.21, 7 tests, Kotlin and Java, three of the cases; iOS's Swift package on Linux with Swift 6.4.3, 10
+  tests, all ten cases; `qz mobile check` 7 of 7 on each, and 0 of 7 on a copy with a planted key, signing file,
+  model SDK, missing notice, rendered markup, logged message and plain http; the packages, PASS 10 of 10 for React
+  Native and iOS.
 - **The guard's red-team**, 186 of 186. The Studio's own evals: tool 241 of 241, response 9 of 9, outcome 13 of 13.
-  The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,992
-  tokens (11 more than 1.8.0, for the crew starter's name in the scaffold tool).
-- 1.8.0 and 1.7.0, the releases before this one, ran here the same way (579 and 570 Studio tests; for 1.8.0,
-  laya-multilingual measured on this CPU and refused for both its tasks, as it must: [docs/MODELS.md](docs/MODELS.md))
-  and go through CI with their own pull requests.
+  The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,986
+  tokens, 6 fewer than 1.9.0 with two more agents.
+- 1.9.0 ran here the same way the day before: 606 Studio tests; the crew starter's 98 tests and 32 gold cases; the
+  Refund Desk's acceptance suite in Chrome, 11 of 11, packaged with 29 of 29 steps evidenced and recorded as it ran;
+  the guide's 36 pages built with `--check`. 1.8.0 and 1.7.0 before it (579 and 570 Studio tests). Each goes through
+  CI with its own pull request.
 
 Run on 24 November 2026 for 1.5.0:
 - **CI**, on Windows (Python 3.12), Linux (Python 3.11 and 3.13) and macOS (Python 3.12): the Studio's 516 tests (514
@@ -400,8 +411,12 @@ Run on 24 November 2026 for 1.5.0:
   credential proxy; the handbook demo end to end with the real models, for 1.0.2.
 
 Not run:
-- **1.9.0, 1.8.0 and 1.7.0 in CI.** Everything listed for them above ran here; CI runs it on Windows, Linux and macOS
-  with each pull request.
+- **1.10.0, 1.9.0, 1.8.0 and 1.7.0 in CI.** Everything listed for them above ran here; CI runs it on Windows, Linux
+  and macOS with each pull request.
+- **The Android app and the iOS app themselves.** Android's screen tests (Robolectric) and a debug build need the
+  Android SDK, whose licence must be accepted on the machine; iOS's app, Objective-C test and UI tests need Xcode. CI's
+  `mobile` and `mobile-ios` jobs run them. No app has run on a phone, an emulator or a simulator, nor have the
+  Maestro flows.
 - **n8n itself, and the new workflows on GitHub.** The workflow was checked against what n8n 2.46.7 imports and the
   cases sent the way it sends them; CI's `workflows` job runs them through a real n8n once the branch is pushed. The
   same goes for the Refund Desk's own `acceptance` and `pages` workflows and for the guide's publishing, which also

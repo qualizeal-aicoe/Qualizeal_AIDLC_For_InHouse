@@ -1,0 +1,63 @@
+# The app's checks. On every pull request, on Linux: DeskKit's tests (the client and the screen's state, one per case in
+# tests/qz/RD-14.json), the mobile checks and the test package. On main, and by hand: the app on a Mac, its Objective-C
+# test and its UI tests on a simulator (macOS minutes cost ten times as much, so pull requests skip them).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deskkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: DeskKit's tests
+        working-directory: DeskKit
+        run: swift test --parallel --xunit-output ../reports/deskkit.xml
+      - name: Python for the Studio's checks
+        run: apt-get update -qq && apt-get install -y -qq python3 > /dev/null
+      - name: Mobile checks (no key or model SDK in the app, the AI notice, replies as text)
+        run: python3 .claude/qz/scripts/qz.py mobile check .
+      - name: Test design, then the package
+        run: |
+          python3 .claude/qz/scripts/qz.py test check --file tests/qz/RD-14.json
+          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --junit reports/deskkit.xml --out reports/suite --name "RD-14 on iOS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deskkit-suite
+          path: reports/
+
+  ios:
+    if: github.event_name != 'pull_request'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: brew install xcodegen xcbeautify
+      - name: The project, from project.yml
+        run: xcodegen generate
+      - name: Build, the Objective-C test and the UI tests on a simulator
+        run: |
+          set -o pipefail
+          sim=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild test -project RefundDesk.xcodeproj -scheme RefundDesk -destination "id=$sim" -resultBundlePath reports/RefundDesk.xcresult \
+            | xcbeautify --report junit --report-path reports --junit-report-filename ios.xml
+      - name: The package, with DeskKit's tests too
+        run: |
+          (cd DeskKit && swift test --parallel --xunit-output ../reports/deskkit.xml)
+          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --junit reports/deskkit.xml --junit reports/ios.xml --out reports/suite --name "RD-14 on iOS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-suite
+          path: reports/

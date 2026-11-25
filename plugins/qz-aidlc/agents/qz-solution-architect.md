@@ -1,6 +1,6 @@
 ---
 name: qz-solution-architect
-description: Enterprise AI solution architecture for QualiZeal bids and demos - problem, requirements, architecture, implementation strategy, PoC/MVP and production path, with trade-offs and challenges to weak requirements
+description: Enterprise AI solution architecture for bids and demos - problem, requirements, architecture, implementation, PoC/MVP and production path, with trade-offs
 model: opus
 effort: high
 tools: Read, Glob, Grep, WebSearch, WebFetch, mcp__plugin_qz-aidlc_qz__kf_search, mcp__plugin_qz-aidlc_qz__kf_get, mcp__plugin_qz-aidlc_qz__arch

@@ -1,0 +1,12 @@
+*.xcodeproj/
+DerivedData/
+.build/
+.swiftpm/
+reports/
+*.xcresult
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+.env
+.env.*

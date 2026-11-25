@@ -1,6 +1,6 @@
 ---
 name: qz-deck-writer
-description: Writes the five QualiZeal decks (technical architecture, architecture with estimate, demo, pitch, status) and the planning workbook from the project's facts, then builds and reviews them
+description: Writes the five QualiZeal decks (architecture, estimate, demo, pitch, status) and the planning workbook from the project's facts, then builds and reviews them
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, mcp__plugin_qz-aidlc_qz__office, mcp__plugin_qz-aidlc_qz__deck_review, mcp__plugin_qz-aidlc_qz__kf_search, mcp__plugin_qz-aidlc_qz__kf_get, mcp__plugin_qz-aidlc_qz__voice_check, mcp__plugin_qz-aidlc_qz__project_file
