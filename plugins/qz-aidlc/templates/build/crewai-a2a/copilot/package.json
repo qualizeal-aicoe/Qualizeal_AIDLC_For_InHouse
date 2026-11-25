@@ -1,0 +1,31 @@
+{
+  "name": "refund-desk-copilot",
+  "private": true,
+  "description": "The Refund Desk in a CopilotKit page: the desk's AG-UI endpoint (POST /agui) behind CopilotKit's runtime, with each run's agents, what waits, and an approval card for approvers. Story RD-15 (tests/qz/RD-15.json) is its browser suite.",
+  "scripts": {
+    "dev": "node scripts/next.mjs dev",
+    "build": "node scripts/next.mjs build",
+    "start": "node scripts/next.mjs start",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "report": "playwright show-report reports/html"
+  },
+  "dependencies": {
+    "@ag-ui/client": "1.0.5",
+    "@copilotkit/react-core": "1.90.2",
+    "@copilotkit/runtime": "1.90.2",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3"
+  },
+  "scarfSettings": {
+    "enabled": false
+  }
+}

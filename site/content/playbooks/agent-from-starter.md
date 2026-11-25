@@ -14,6 +14,7 @@ for every starter.
 |---|---|
 | A graph of steps with a checkpoint, in Python | `langgraph` |
 | OpenAI's Agents SDK, in Python | `openai-agents-py` |
+| Agno, in Python, with a paused run kept as Agno's own JSON | `agno-py` |
 | Claude as the agent, in Python or TypeScript | `claude-agent-sdk-py`, `claude-agent-sdk-ts` |
 | Several agents with their own jobs, which other teams' agents can call | `crewai-a2a` |
 | AWS: Strands on Bedrock AgentCore, with Kiro specs | `strands-agentcore` |

@@ -25,14 +25,15 @@ def main(name: str, rest: list[str]) -> None:
     x = sub.add_parser("export"); x.add_argument("format", choices=["xray", "csv", "gherkin", "playwright"]); x.add_argument("--project", default=""); x.add_argument("--out"); x.add_argument("--file", default=STORE)
     x = sub.add_parser("pack"); x.add_argument("--cases", default="tests/qz"); x.add_argument("--out", default="reports/suite"); x.add_argument("--name", default="")
     x.add_argument("--junit", action="append", help="JUnit XML: a file or a folder of them; give it more than once for several suites")
-    for opt, default in (("--playwright", "reports/playwright.json"), ("--coverage", "reports/coverage.json"), ("--eval", "reports/eval.json"), ("--pipeline", "reports/pipeline.json")):
+    x.add_argument("--playwright", action="append", help="Playwright's JSON report; give it more than once for several suites")
+    for opt, default in (("--coverage", "reports/coverage.json"), ("--eval", "reports/eval.json"), ("--pipeline", "reports/pipeline.json")):
         x.add_argument(opt, default=default)
     a = ap.parse_args(rest)
     proj = project_dir()
     if a.cmd == "pack":
         from . import pack
         at = lambda rel: (proj / rel) if rel else None
-        r = pack.build(proj, at(a.cases), at(a.out), a.name or proj.name.replace("-", " ").replace("_", " ").title(), at(a.playwright), [at(j) for j in (a.junit or ["reports/pytest.xml"])], at(a.coverage), at(getattr(a, "eval")), at(a.pipeline))
+        r = pack.build(proj, at(a.cases), at(a.out), a.name or proj.name.replace("-", " ").replace("_", " ").title(), [at(p) for p in (a.playwright or ["reports/playwright.json"])], [at(j) for j in (a.junit or ["reports/pytest.xml"])], at(a.coverage), at(getattr(a, "eval")), at(a.pipeline))
         print(f"Test suite {r['verdict']}: {r['passed']}/{r['cases']} cases passed ({r['failed']} failed, {r['not_run']} not run) · {r['criteria_covered_and_passing']}/{r['criteria']} criteria covered and passing"
               f" · {r['steps_with_evidence']}/{r['steps']} steps with evidence" + (f" · code coverage {r['code_coverage']}%" if r["code_coverage"] is not None else "")
               + (f" · evaluation {r['evaluation']}" if r["evaluation"] else ""))

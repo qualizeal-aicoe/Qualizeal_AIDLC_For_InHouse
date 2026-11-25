@@ -10,7 +10,7 @@ claimed that was not run. The qz-fullstack-developer agent follows this; so do y
 
 ## 1. Find the stack and read its recipe
 `ship_check` detects the stacks in the repository (its first lines say which). Read only the matching section of
-`${CLAUDE_SKILL_DIR}/references/stacks.md`. A mobile app (Android, iOS or React Native): `${CLAUDE_SKILL_DIR}/references/mobile.md` first. For a new project, follow the house style (`house_style`); with no
+`${CLAUDE_SKILL_DIR}/references/stacks.md`. A mobile app (Android, iOS or React Native): `${CLAUDE_SKILL_DIR}/references/mobile.md` first. An agent's own page (chat, steps, approvals): `${CLAUDE_SKILL_DIR}/references/agent-ui.md`. For a new project, follow the house style (`house_style`); with no
 house style, use the recipe's defaults and say so. Personal and proof-of-concept work follows the zero-cost
 ladder: SQLite or JSON first, browser storage next, a hosted database only when forced.
 

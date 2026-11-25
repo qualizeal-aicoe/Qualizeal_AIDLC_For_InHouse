@@ -1,15 +1,18 @@
 """The project's GitHub Pages site, from what this repository already holds: the support console, and the acceptance
-suite as it last ran, with every case's steps, screenshots, recordings and script.
+suites as they last ran (stories RD-12 and RD-15), with every case's steps, screenshots, recordings and script.
 
     python web/pages.py [--out _site] [--api http://127.0.0.1:8080]
 
-Reads web/ and, when the acceptance suite has run and been packaged, reports/suite (qz test pack) and
-tests/acceptance/reports/html (Playwright's own report). Writes:
+Reads web/ and, when the suites have run and been packaged, reports/suite (qz test pack) and Playwright's own reports
+(tests/acceptance/reports/html for the console, copilot/reports/html for the CopilotKit page). Writes:
 
   _site/index.html      what is here, the last run's result, and how to connect the console
   _site/console/        the console; it calls the desk at --api, on the computer of whoever opens it
-  _site/tests/          the packaged suite: story, criteria, cases, results, evidence, scripts
-  _site/report/         Playwright's report, with traces for anything that failed
+  _site/tests/          the packaged suite: stories, criteria, cases, results, evidence, scripts
+  _site/report/         Playwright's report for the console suite (RD-12), with traces for anything that failed
+  _site/report-copilot/ the same for the CopilotKit page's suite (RD-15)
+
+The CopilotKit page itself is not on the site: it has a server (its route calls the desk), so it runs beside the desk.
 
 Nothing secret goes on the site: the console holds no key and no data, and the suite's evidence passed the secret
 screen when it was packaged. The console on a public site reaches the desk only when the desk allows that site's
@@ -37,7 +40,7 @@ def build(out: Path, api: str) -> dict:
     (out / "console" / "web" / "config.js").write_text(
         "/* Written by web/pages.py: the console on this site calls the desk on the computer of whoever opens it. */\n"
         f"window.DESK_API = {json.dumps(api)};\n", encoding="utf-8")
-    suite, report = ROOT / "reports" / "suite", ROOT / "tests" / "acceptance" / "reports" / "html"
+    suite, report, copilot = ROOT / "reports" / "suite", ROOT / "tests" / "acceptance" / "reports" / "html", ROOT / "copilot" / "reports" / "html"
     summary = {}
     if (suite / "index.html").is_file():
         shutil.copytree(suite, out / "tests")
@@ -45,12 +48,15 @@ def build(out: Path, api: str) -> dict:
             summary = json.loads((suite / "suite.json").read_text(encoding="utf-8"))
     if (report / "index.html").is_file():
         shutil.copytree(report, out / "report")
-    (out / "index.html").write_text(landing(summary, (out / "tests").is_dir(), (out / "report").is_dir(), api), encoding="utf-8")
+    if (copilot / "index.html").is_file():
+        shutil.copytree(copilot, out / "report-copilot")
+    (out / "index.html").write_text(landing(summary, (out / "tests").is_dir(), (out / "report").is_dir(), api,
+                                            (out / "report-copilot").is_dir()), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     return summary
 
 
-def landing(s: dict, tests: bool, report: bool, api: str) -> str:
+def landing(s: dict, tests: bool, report: bool, api: str, copilot: bool = False) -> str:
     sha = os.environ.get("GITHUB_SHA", "")[:12]
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     origin = f"https://{repo.split('/')[0].lower()}.github.io" if repo else "https://<owner>.github.io"
@@ -61,10 +67,12 @@ def landing(s: dict, tests: bool, report: bool, api: str) -> str:
         verdict = "<p class='v'>The acceptance suite has not been packaged on this run.</p>"
     links = ["<li><a href='console/'>The support console</a>: ask the desk and answer what waits for a person</li>"]
     if tests:
-        links.append("<li><a href='tests/'>The acceptance suite</a>: the story, its criteria, each case with its steps, "
+        links.append("<li><a href='tests/'>The acceptance suites</a>: the stories, their criteria, each case with its steps, "
                      "screenshots, recording and script</li>")
     if report:
-        links.append("<li><a href='report/'>Playwright's report</a> for the same run</li>")
+        links.append("<li><a href='report/'>Playwright's report</a> for the console's suite (RD-12)</li>")
+    if copilot:
+        links.append("<li><a href='report-copilot/'>Playwright's report</a> for the CopilotKit page's suite (RD-15)</li>")
     built = f"Built from commit <code>{html.escape(sha)}</code>." if sha else "Built locally."
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -76,8 +84,8 @@ code{{font:13.5px ui-monospace,Consolas,monospace;background:#fff;border:1px sol
 pre{{background:#0B1F3A;color:#E6EDF7;padding:12px 14px;border-radius:10px;overflow:auto}}</style></head>
 <body><main>
 <h1>Refund Desk</h1>
-<p>A CrewAI crew behind an HTTP interface, a support console in front of it, and story RD-12's acceptance suite, built
-and checked by this repository's pipeline. {built}</p>
+<p>A CrewAI crew behind an HTTP interface, a support console and a CopilotKit page in front of it, and the acceptance
+suites of stories RD-12 and RD-15, built and checked by this repository's pipeline. {built}</p>
 {verdict}
 <ul>{''.join(links)}</ul>
 <h2>Use the console with the desk on your computer</h2>
@@ -85,7 +93,9 @@ and checked by this repository's pipeline. {built}</p>
 <pre>AGENT_CORS_ORIGINS={html.escape(origin)} uv run python -m agent.server</pre>
 <p>Chrome or Edge may ask whether this site may reach your computer's network: allow it for the demo. The desk refuses
 demo identities when <code>APP_ENV</code> says production, so this is for a laptop, never for a shared server.</p>
-<p>Built with the QualiZeal AI-DLC Studio. Answers in the console are written by AI.</p>
+<p>The CopilotKit page runs beside the desk, not on this site: <code>cd copilot &amp;&amp; npm ci &amp;&amp; npm run dev</code>, then
+http://localhost:3000.</p>
+<p>Built with the QualiZeal AI-DLC Studio. Answers in the console and the page are written by AI.</p>
 </main></body></html>
 """
 

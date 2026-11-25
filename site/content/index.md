@@ -50,7 +50,16 @@ No GPU, no Docker and no administrator rights. About fifteen minutes, most of it
 - **Claim more than was run.** Every starter says what was checked before you got it, and every release lists what
   was run and what was not. [What was run, and what was not](governance/evidence.md) is in this guide.
 
-## New in 1.10.0
+## New in 1.11.0
+
+- **A chat page for agents.** The Refund Desk on CopilotKit: the agents that worked on each request, what waits, and
+  an approval card that only an approver who did not ask can answer, once; replies shown as text.
+  [See it](playbooks/fullstack-demo.md).
+- **LlamaIndex, Agno and DSPy, measured first.** LlamaIndex in the hybrid kit as an option (41 of 43, the same as
+  the kit's own search); the `agno-py` starter; `qz eval tune`, where DSPy proposes a prompt and the gold set decides.
+  [Evals](playbooks/evals.md).
+
+## In 1.10.0
 
 - **Mobile apps, and the agents that build and test them.** `qz build mobile` makes the Refund Desk on a phone in
   React Native, in Kotlin with Java, or in Swift with Objective-C, each with the same story's ten cases and a test for

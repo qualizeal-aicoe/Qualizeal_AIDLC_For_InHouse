@@ -28,6 +28,13 @@ annual leave). The two it misses: "Can I work from home?" (it answers about work
 requirement?" (the small reranker does not know the acronym; `corpus/synonyms.json` fixes that one). `uv run -m arag
 compare` prints this table for your own documents.
 
+LlamaIndex is an option on the same path (`uv sync --extra llamaindex`, then `[answer] strategy = "llamaindex"`): the
+kit's parsers, masks and access rules stay, and LlamaIndex splits the sections into nodes, keeps their vectors and
+retrieves, with access control in the query, before the same reranker and answer checks. On the same 43 questions
+with the same two models (26 November 2026) it passed 41 of 43, with the same scores as hybrid on every measure, and
+41 of 43 with its vectors alone. It is not the default: it scores the same and adds 44 packages. `uv run -m arag
+compare --with llamaindex` puts it beside BM25 and hybrid for your documents.
+
 ## Run it
 
 ```

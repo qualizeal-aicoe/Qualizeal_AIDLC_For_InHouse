@@ -1,6 +1,6 @@
 name: pages
-# The project's GitHub Pages site, from main: the support console and the RD-12 acceptance suite as it ran on this
-# commit (python web/pages.py). Off until a person turns it on, once: Settings > Pages > Source: GitHub Actions, and
+# The project's GitHub Pages site, from main: the support console and the acceptance suites (stories RD-12 and RD-15)
+# as they ran on this commit (python web/pages.py). Off until a person turns it on, once: Settings > Pages > Source: GitHub Actions, and
 # the repository variable DEPLOY_PAGES set to true. The console on Pages calls the desk on the computer of whoever opens
 # it, which must allow this site: AGENT_CORS_ORIGINS=https://<owner>.github.io uv run python -m agent.server
 on:
@@ -16,7 +16,7 @@ jobs:
   build:
     if: vars.DEPLOY_PAGES == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -24,13 +24,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: The acceptance suite on this commit
-        working-directory: tests/acceptance
-        run: npm ci && npx playwright install --with-deps chromium && npx playwright test
-      - name: Package it, then put the site together
+      - name: The acceptance suites on this commit (stories RD-12 and RD-15)
+        run: |
+          (cd tests/acceptance && npm ci && npx playwright install --with-deps chromium && npx playwright test) && a=0 || a=$?
+          (cd copilot && npm ci && npx playwright test) && b=0 || b=$?
+          exit $(( a || b ))
+      - name: Package them, then put the site together
         if: always()
         run: |
-          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --playwright tests/acceptance/reports/playwright.json --out reports/suite --name "RD-12 acceptance"
+          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --playwright tests/acceptance/reports/playwright.json --playwright copilot/reports/playwright.json --out reports/suite --name "Refund Desk acceptance"
           uv run python web/pages.py --out _site
       - uses: actions/configure-pages@v5
         if: always()
