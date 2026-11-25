@@ -1,6 +1,7 @@
 # Test lane · designed test cases from a story, traceable, run with evidence, and exported only after a person approves
 
-Read `qz-agentic-engineering/references/test-design.md`. For anything with a screen, also the `qz-ui-testing` skill.
+Read `qz-agentic-engineering/references/test-design.md`. For anything with a screen, also the `qz-ui-testing` skill;
+for a mobile app, hand the scripts to `qz-mobile-tester`.
 
 **Only testing a page or a flow** (no story): go straight to steps 6 and 7.
 

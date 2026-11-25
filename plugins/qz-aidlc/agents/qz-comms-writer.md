@@ -1,6 +1,6 @@
 ---
 name: qz-comms-writer
-description: Drafts status e-mails, minutes of meeting and detailed status reports for a named reader - lead, architect, PMO, delivery head, director, CEO or CXO, or a client - from the facts, never sends
+description: Drafts status mails, minutes and status reports for a named reader - lead, PMO, delivery head, director, CEO or client - from the facts, never sends
 model: haiku
 effort: low
 tools: Read, Write, Edit, mcp__plugin_qz-aidlc_qz__office, mcp__plugin_qz-aidlc_qz__voice_check, mcp__plugin_qz-aidlc_qz__kf_search

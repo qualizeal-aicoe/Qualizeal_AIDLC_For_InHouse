@@ -1,0 +1,29 @@
+{
+  "react-native": {
+    "title": "React Native (Expo, TypeScript)",
+    "summary": "The Refund Desk on a phone, for Android and iOS from one TypeScript codebase: Expo 58, React Native 0.88, Jest with Testing Library, Maestro flows.",
+    "test_cmd": "`npm run test:ci`",
+    "ui_script": "__tests__/DeskScreen.test.tsx",
+    "client_script": "__tests__/desk.test.ts",
+    "verified": "Checked: here, on Node 22 with Expo 58.0.26 and React Native 0.88.1: the type check, and 9 tests with Jest and Testing Library against a fake desk with the real desk's replies, 9 of 9, one per case of RD-14 that runs below a device. Not run: the app on an emulator, a simulator or a phone; the Maestro flows (`e2e-android.yml`, by hand).",
+    "next": ["Point EXPO_PUBLIC_DESK_URL at a desk the phone can reach.", "Sign people in with the client's identity provider and return the token from accessToken() in src/config.ts.", "Run the Maestro flows on an emulator: Actions > e2e-android, with the DESK_URL variable set."]
+  },
+  "android": {
+    "title": "Android (Kotlin, Jetpack Compose, with Java)",
+    "summary": "The Refund Desk on Android: a Kotlin client of the desk on HttpURLConnection with a Java formatter, a Compose screen, JUnit and Robolectric tests on the JVM.",
+    "test_cmd": "`./gradlew :core:test :app:testDebugUnitTest`",
+    "ui_script": "app/src/test/kotlin/com/qualizeal/desk/app/DeskScreenTest.kt",
+    "client_script": "core/src/test/kotlin/com/qualizeal/desk/DeskClientTest.kt",
+    "verified": "Checked: here, on JDK 21 with Gradle 9.9.2 and Kotlin 2.4.21: the core module's 6 tests, Kotlin and Java, 6 of 6, two of them cases of RD-14. Not run here: the app module and its Robolectric screen tests, which need the Android SDK and run in CI on GitHub's runners; the app on an emulator or a phone.",
+    "next": ["Open the folder in Android Studio, or run ./gradlew :app:installDebug with an emulator open.", "Sign people in with the client's identity provider (AppAuth) and return the token from accessToken().", "Build releases with -PdeskUrl=https://... from the team's pipeline, which holds the signing key."]
+  },
+  "ios": {
+    "title": "iOS (SwiftUI, with Objective-C)",
+    "summary": "The Refund Desk on iPhone: a Swift package with the client and the screen's state, tested on Linux and on a Mac; a SwiftUI app with an Objective-C formatter; XCTest and XCUITest.",
+    "test_cmd": "`cd DeskKit && swift test`",
+    "ui_script": "DeskKit/Tests/DeskKitTests/DeskTests.swift",
+    "client_script": "DeskKit/Tests/DeskKitTests/DeskTests.swift",
+    "verified": "Checked: here, on Linux with Swift 6.4.3: DeskKit's 8 tests, the client and the screen's state, one per case of RD-14, 8 of 8. Not run here: the SwiftUI app, its Objective-C test and its UI tests, which need Xcode and run in CI on a Mac (on main and by hand).",
+    "next": ["brew install xcodegen, then xcodegen in this folder, and open RefundDesk.xcodeproj.", "Sign people in with the client's identity provider (AppAuth) and return the token from Config.accessToken.", "Set DESK_URL to the desk over https for release builds."]
+  }
+}

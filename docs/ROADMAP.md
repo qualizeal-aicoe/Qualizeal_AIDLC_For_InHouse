@@ -67,7 +67,7 @@ parsed next to the data so Claude works from a small artifact, and every model p
 come with it: releases before 0.13.0 send usage telemetry unless it is switched off, so our templates switch it off
 explicitly, and each model it serves has its own licence, which `qz stack` records before the model is used.
 
-## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.6.1, 1.7.0, 1.8.0 and 1.9.0
+## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.6.1, 1.7.0, 1.8.0, 1.9.0 and 1.10.0
 
 | Item | What shipped | How it is checked |
 |---|---|---|
@@ -100,17 +100,17 @@ explicitly, and each model it serves has its own licence, which `qz stack` recor
 | Workflow builders: n8n and Dify (1.9.0) | In every agent project, an n8n workflow with two webhooks in front of the HTTP interface that passes on who asks and decides nothing, and a Dify custom-tool description; the hybrid kit as a Dify External Knowledge API | The crew's 18 safety and approval cases pass over HTTP the way the workflow sends them; CI imports and publishes the workflow in a local n8n and sends them through it; Dify's contract checked against its published API |
 | A full-stack demo with its tests (1.9.0) | The Refund Desk from one command: a support console, a story's 11 test cases for 5 criteria, their TypeScript Playwright suite that runs on its own, `acceptance.yml`, and a GitHub Pages site with the console and the packaged suite | The suite 11 of 11 in Chrome, packaged with 29 of 29 steps evidenced, the site served and the console calling the desk across origins, recorded as it ran; the Studio's CI creates the project and runs it all on every pull request |
 | The guide as a site (1.9.0) | `site/`: quickstart, playbooks, reference, governance and videos, partly included from the README and docs; built strictly and published to GitHub Pages by `guide.yml` | `--check` fails on a missing page, a broken link or anchor, anything from another server or a name the Studio never ships; CI builds it on every pull request |
+| Mobile development and testing (1.10.0) | `qz-mobile-developer` and `qz-mobile-tester`; `qz build mobile` for React Native, Android (Kotlin with Java) and iOS (Swift with Objective-C), each the Refund Desk on a phone with story RD-14's ten cases; `qz mobile check`; `qz test pack` reading JUnit from Jest, Gradle, XCTest and Maestro | React Native's 11 tests, Android's core module and iOS's package (on Linux) here, all passing; the mobile checks failing where they must; CI runs the Android screen tests and a debug build, and the iOS app on a Mac |
 
-## Next: 1.10 onward
+## Next: 1.11 onward
 
-In this order: 1.10.0 mobile development and testing; 1.11.0 CopilotKit, and LlamaIndex, Agno and DSPy; 1.12.0 every
+In this order: 1.11.0 CopilotKit, and LlamaIndex, Agno and DSPy; 1.12.0 every
 harness AWS AI-DLC runs on, and the Studio measured with and without itself; 1.13.0 ahead of AWS AI-DLC on its own
 ground: workflow profiles, sensors that trace the work end to end, production failures turned into gold cases, their
 engine kept current, and the comparison with its evidence.
 
 | Item | What we build | Done means |
 |---|---|---|
-| Mobile development and testing (1.10.0) | A mobile developer agent and a mobile tester agent in the Deliver and Test lanes, with stack packs for Android (Kotlin and Java: Gradle, JUnit, Espresso), iOS (Swift and Objective-C: Xcode, XCTest, XCUITest) and React Native (JavaScript and TypeScript: Jest, and Maestro for the screens); the tester turns a story's approved cases into scripts on the same case file as the web suite; the standards applied to apps (no model or provider key in an app bundle, the AI notice on screen, personal data masked before it leaves the device) | A sample app per platform built and tested in CI (Android on Linux with an emulator, React Native with Jest, iOS on a macOS runner when asked); the tester's scripts run there and package their evidence the way the web suite does; the guard refuses a key in a bundle |
 | A front end for agents: CopilotKit (1.11.0) | A React page that shows an agent's steps, its approval requests and its answers, for the demo lane and for client prototypes | The approval flow works end to end in a browser test; nothing is rendered as HTML from model or tool output |
 | More retrieval and optimisation: LlamaIndex, Agno, DSPy (1.11.0) | LlamaIndex as an alternative ingest and retrieval path in the hybrid kit; an Agno starter; DSPy to tune a prompt against a gold set | Each is measured against what 1.0.0 already does on the same gold set; it ships only if it is at least as good, or it ships as an option with the numbers beside it |
 | Every harness AWS AI-DLC runs on (1.12.0) | The Studio's layer (lanes, rules, the guard, the ledger, the evals and the standards) on Cursor, the Codex CLI, GitHub Copilot (CLI and VS Code), opencode and Kiro (IDE and CLI), next to Claude Code: one source projected into each tool's own files (rules, commands, agents, hooks and MCP), `qz harness install <tool>` and `qz harness doctor` | The same starters scaffold and pass their tests from each tool; the guard's rules apply wherever the tool runs hooks, and a table says, tool by tool, what is enforced and what is advice |

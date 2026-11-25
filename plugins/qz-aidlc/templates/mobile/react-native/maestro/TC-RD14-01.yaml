@@ -1,0 +1,18 @@
+# TC-RD14-01 A support agent asks where an order is: on a device or emulator, against a running desk.
+appId: __APP_ID__
+name: TC-RD14-01 A support agent asks where an order is
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "who-sam"
+- assertVisible:
+    id: "notice"
+- takeScreenshot: TC-RD14-01-step-1
+- tapOn:
+    id: "message"
+- inputText: "Where is my order ORD-1001?"
+- tapOn:
+    id: "ask"
+- assertVisible: "Order ORD-1001 is shipped with DHL."
+- takeScreenshot: TC-RD14-01-step-2

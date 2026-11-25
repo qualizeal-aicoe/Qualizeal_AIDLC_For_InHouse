@@ -2,6 +2,7 @@
 
 Runs on the AWS AI-DLC workflow (`/aidlc`) with QualiZeal's conventions on top. Jira and GitHub through whichever
 tools this session has. Reading needs no approval; every write waits for the person's yes; agents never merge.
+Mobile apps: `qz-mobile-developer` builds them.
 
 1. **Intake** (`stage requirements-analysis`). Read the story with the Atlassian connector: summary, description,
    acceptance criteria, links, comments. If key facts are missing (acceptance criteria, target repository,

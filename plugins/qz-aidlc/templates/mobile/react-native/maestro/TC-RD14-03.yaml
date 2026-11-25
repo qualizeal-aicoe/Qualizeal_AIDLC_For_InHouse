@@ -1,0 +1,25 @@
+# TC-RD14-02 and TC-RD14-03: sam asks for a refund, it waits; ana approves it once. Against a running desk.
+appId: __APP_ID__
+name: TC-RD14-03 An approver sees what waits and approves it once
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "who-sam"
+- tapOn:
+    id: "message"
+- inputText: "Refund ORD-1002, it arrived damaged"
+- tapOn:
+    id: "ask"
+- assertVisible: "awaiting approval"
+- takeScreenshot: TC-RD14-02-step-1
+- tapOn:
+    id: "who-ana"
+- assertVisible: "Refund 42.50 on ORD-1002 · asked by sam"
+- takeScreenshot: TC-RD14-03-step-1
+- tapOn:
+    id: "approve"
+- assertVisible: "approved by ana"
+- assertNotVisible:
+    id: "waiting-item"
+- takeScreenshot: TC-RD14-03-step-2

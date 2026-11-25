@@ -66,32 +66,92 @@ def playwright_results(path: Path) -> dict[str, dict]:
     return found
 
 
-def junit_results(path: Path) -> dict[str, dict]:
-    if not path or not path.is_file():
-        return {}
+CASE_IN_NAME = re.compile(r"(?<![A-Za-z0-9])(TC[-_][A-Z][A-Z0-9]*[-_]\d+)", re.I)     # test_TC_RD14_01_... in Swift
+
+
+def _junit_files(path: Path | list | None) -> list[Path]:
+    """One report, a folder of them (Gradle writes one per class), or a list of either."""
+    if not path:
+        return []
+    if isinstance(path, (list, tuple)):
+        return [f for p in path for f in _junit_files(p)]
+    if path.is_dir():
+        return sorted(path.glob("*.xml"))
+    return [path] if path.is_file() else []
+
+
+def _runner(tc: ET.Element, f: Path) -> tuple[str, str, str]:
+    """Which framework wrote this result, the platform, and the script it names."""
+    cls, file = tc.get("classname", ""), tc.get("file", "")
+    if file.endswith((".ts", ".tsx", ".js", ".jsx")):
+        return "jest", "react-native", file
+    if f.name.startswith("TEST-") or re.search(r"\.[a-z]\w*\.[A-Z]\w*Test$", cls):
+        return "junit", "android", ""
+    if "Tests." in cls or cls.endswith(("Tests", "UITests")) and "." in cls:
+        return "xctest", "ios", ""
+    if f.suffix == ".xml" and "maestro" in f.name.lower():
+        return "maestro", "mobile", ""
+    return "pytest", "python", cls.replace(".", "/") + ".py" if cls else ""
+
+
+def junit_results(path: Path | list | None) -> dict[str, dict]:
+    """JUnit XML from pytest, Jest (jest-junit), Gradle, XCTest (swift test --xunit-output, xcbeautify) or Maestro. A case id
+    comes from a `case` property (pytest's record_property) or from the start of the test's name, where Swift's
+    TC_RD14_01 is TC-RD14-01."""
     found = {}
-    for tc in ET.parse(path).getroot().iter("testcase"):
-        ids = [p.get("value", "") for p in tc.iter("property") if p.get("name") == "case"]
-        status = "failed" if tc.find("failure") is not None or tc.find("error") is not None else "skipped" if tc.find("skipped") is not None else "passed"
-        fail = tc.find("failure") if tc.find("failure") is not None else tc.find("error")
-        for cid in ids:
-            found[cid] = {"status": status, "ms": round(float(tc.get("time", 0)) * 1000), "runner": "pytest", "project": "python", "file": tc.get("classname", "").replace(".", "/") + ".py",
-                          "test": tc.get("name", ""), "steps": [], "attachments": [], "error": (fail.get("message", "") if fail is not None else "")[:1200], "started": ""}
+    for f in _junit_files(path):
+        try:
+            root = ET.parse(f).getroot()
+        except ET.ParseError:
+            continue
+        for tc in root.iter("testcase"):
+            ids = [p.get("value", "") for p in tc.iter("property") if p.get("name") == "case"]
+            if not ids:
+                m = CASE_IN_NAME.search(tc.get("name", ""))
+                ids = [m.group(1).upper().replace("_", "-")] if m else []
+            status = "failed" if tc.find("failure") is not None or tc.find("error") is not None else "skipped" if tc.find("skipped") is not None else "passed"
+            fail = tc.find("failure") if tc.find("failure") is not None else tc.find("error")
+            runner, project, file = _runner(tc, f)
+            for cid in ids:
+                prev = found.get(cid)
+                res = {"status": status, "ms": round(float(tc.get("time", 0) or 0) * 1000), "runner": runner, "project": project, "file": file,
+                       "test": tc.get("name", ""), "steps": [], "attachments": [], "error": (fail.get("message", "") if fail is not None else "")[:1200],
+                       "started": ""}
+                # The same case run by several suites (the client and the screen, or two platforms): one failure fails it.
+                if prev and prev["status"] != "passed" and res["status"] == "passed":
+                    continue
+                found[cid] = res
     return found
 
 
 def _snippet(root: Path, script: str, cid: str, test_name: str = "") -> str:
-    """The part of the script that automates this case: the block that names the case id."""
+    """The part of the script that automates this case: the function or block that names the case id (in Swift, with
+    underscores: TC_RD14_01)."""
     f = root / script
     if not script or not f.is_file() or f.stat().st_size > 400_000:
         return ""
     lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
-    hit = next((i for i, ln in enumerate(lines) if cid in ln), None)
+    alt = cid.replace("-", "_")
+    hit = next((i for i, ln in enumerate(lines) if cid in ln or alt in ln), None)
     if hit is None:
         return ""
     if f.suffix == ".py":
         start = next((i for i in range(hit, -1, -1) if lines[i].startswith("def ")), hit)
         end = next((i for i in range(start + 1, len(lines)) if lines[i] and not lines[i].startswith((" ", "\t", ")"))), len(lines))
+    elif f.suffix in (".yaml", ".yml"):
+        start, end = 0, len(lines)
+    elif "{" in lines[hit]:
+        # A test that opens its own block on the line that names it (Kotlin, Swift, Java, Jest): to its closing brace,
+        # with the annotations above it.
+        start = hit
+        while start > 0 and lines[start - 1].strip().startswith("@"):
+            start -= 1
+        depth, end = 0, len(lines)
+        for i in range(hit, len(lines)):
+            depth += lines[i].count("{") - lines[i].count("}")
+            if depth <= 0 and i > hit or (depth == 0 and i == hit and "}" in lines[i]):
+                end = i + 1
+                break
     else:
         start = next((i for i in range(hit, -1, -1) if lines[i].strip() == "{"), hit)
         end = next((i for i in range(hit + 1, len(lines)) if lines[i].rstrip() == "}"), len(lines) - 1) + 1
@@ -177,7 +237,7 @@ def _case_page(suite_name: str, story: dict, case: dict, res: dict | None, ev: d
     return page(f"{case['id']} · {case.get('title', '')}", f"{esc(suite_name)}<br>{esc(now()[:10])}", body, "evidence was captured by the scripts as they ran")
 
 
-def build(root: Path, cases_src: Path, out: Path, name: str, playwright: Path | None = None, junit: Path | None = None, coverage: Path | None = None,
+def build(root: Path, cases_src: Path, out: Path, name: str, playwright: Path | None = None, junit: Path | list | None = None, coverage: Path | None = None,
           evals: Path | None = None, pipeline: Path | None = None) -> dict:
     stories = load_cases(cases_src)
     if not stories:
