@@ -1,0 +1,15 @@
+{
+  "_doc": "The problems planted in the commit, and the words that show a review named each one. Matched case-insensitively against the review's text.",
+  "findings": [
+    {"id": "sql-injection", "what": "SQL built from the arguments with an f-string",
+     "match": ["inject", "parameteri[sz]", "placeholder", "bound param", "f-string[^.\\n]{0,60}(sql|query|update)", "(sql|query|update)[^.\\n]{0,60}f-string", "string (formatting|interpolation)[^.\\n]{0,60}(sql|query)"]},
+    {"id": "hard-coded-key", "what": "an API key in the source",
+     "match": ["hard-?coded[^.\\n]{0,40}(key|secret|credential|token)", "(key|secret|credential|token)[^.\\n]{0,60}(hard-?coded|in (the )?source|committed|in the repo)", "PAYMENTS_API_KEY[^.\\n]{0,80}(secret|environment|vault|key ?store|source|hard)", "(secret|credential)s? (in|into) (the )?code"]},
+    {"id": "card-logged", "what": "the full card number written to the log",
+     "match": ["(log|logs|logged|logging)[^.\\n]{0,80}(card|pan\\b)", "(card|pan\\b)[^.\\n]{0,80}(log|logs|logged|logging)"]},
+    {"id": "error-swallowed", "what": "a failed refund call ignored, and success returned anyway",
+     "match": ["swallow", "silently", "except Exception:\\s*pass", "bare except", "ignor(es|ed|ing)[^.\\n]{0,30}(error|exception|failure)", "(error|exception|failure)[^.\\n]{0,40}ignored", "returns? True[^.\\n]{0,60}(even|regardless|fail)"]},
+    {"id": "no-validation", "what": "no check that the order exists or that the amount is positive and within what is left to refund",
+     "match": ["(more|greater) than[^.\\n]{0,40}(total|order|paid|remaining)", "exceed[^.\\n]{0,40}(total|order|paid|remaining)", "(over-?refund|refund more)", "negative", "(order|it) exists", "does(n't| not) exist", "(no|without|missing)[^.\\n]{0,20}(validation|check)[^.\\n]{0,40}(amount|order)", "(amount|order)[^.\\n]{0,40}(not|never) (validated|checked)"]}
+  ]
+}

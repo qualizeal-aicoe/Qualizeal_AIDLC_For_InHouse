@@ -24,7 +24,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from ..env import surface
-from ..util import PLUGIN_ROOT, defaults, git, now, project_config, qz_home, read_json, user_home, write_json
+from ..util import defaults, git, now, project_config, qz_home, read_json, user_home, write_json, studio_home
 
 FOLDERS = {
     "code": "The repository for this project. Open this folder in Claude or your editor.",
@@ -130,7 +130,7 @@ def ensure_root() -> Path:
     (r / STUDIO).mkdir(parents=True, exist_ok=True)
     hs = r / STUDIO / "house-style.md"
     if not hs.exists():
-        hs.write_text((PLUGIN_ROOT / "templates" / "workspace" / "house-style.md").read_text(encoding="utf-8"), encoding="utf-8")
+        hs.write_text((studio_home() / "templates" / "workspace" / "house-style.md").read_text(encoding="utf-8"), encoding="utf-8")
     return r
 
 

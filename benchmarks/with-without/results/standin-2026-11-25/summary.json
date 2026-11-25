@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "date": "2026-11-25",
+    "started_utc": "2026-11-25T23:33:34Z",
+    "model": "claude-standin",
+    "claude_version": "2.1.332",
+    "studio_version": "1.12.0",
+    "runs": 3,
+    "note": "A scripted stand-in played the model: every session does the same work, so the score says nothing; the tokens are estimated from each request's size and show the context each condition carries; the time includes the hooks.",
+    "outside_files": []
+  },
+  "summary": {
+    "fix": {
+      "plain": {
+        "runs": 3,
+        "score": 1.0,
+        "fresh_tokens": 85390,
+        "cache_read": 0,
+        "wall_s": 1.2,
+        "cost_usd": null,
+        "turns": 6,
+        "denials": 0,
+        "errors": 0,
+        "first_request": 13477
+      },
+      "studio": {
+        "runs": 3,
+        "score": 1.0,
+        "fresh_tokens": 105568,
+        "cache_read": 0,
+        "wall_s": 3.8,
+        "cost_usd": null,
+        "turns": 6,
+        "denials": 0,
+        "errors": 0,
+        "first_request": 16839
+      }
+    },
+    "feature": {
+      "plain": {
+        "runs": 3,
+        "score": 1.0,
+        "fresh_tokens": 85814,
+        "cache_read": 0,
+        "wall_s": 1.2,
+        "cost_usd": null,
+        "turns": 6,
+        "denials": 0,
+        "errors": 0,
+        "first_request": 13509
+      },
+      "studio": {
+        "runs": 3,
+        "score": 1.0,
+        "fresh_tokens": 106229,
+        "cache_read": 0,
+        "wall_s": 3.7,
+        "cost_usd": null,
+        "turns": 6,
+        "denials": 0,
+        "errors": 0,
+        "first_request": 16908
+      }
+    },
+    "review": {
+      "plain": {
+        "runs": 3,
+        "score": 1.0,
+        "fresh_tokens": 27630,
+        "cache_read": 0,
+        "wall_s": 1.0,
+        "cost_usd": null,
+        "turns": 2,
+        "denials": 0,
+        "errors": 0,
+        "first_request": 13504
+      },
+      "studio": {
+        "runs": 3,
+        "score": 1.0,
+        "fresh_tokens": 34354,
+        "cache_read": 0,
+        "wall_s": 2.4,
+        "cost_usd": null,
+        "turns": 2,
+        "denials": 0,
+        "errors": 0,
+        "first_request": 16866
+      }
+    },
+    "rag": {
+      "plain": {
+        "runs": 3,
+        "score": 1.0,
+        "fresh_tokens": 87700,
+        "cache_read": 0,
+        "wall_s": 1.3,
+        "cost_usd": null,
+        "turns": 6,
+        "denials": 0,
+        "errors": 0,
+        "first_request": 13494
+      },
+      "studio": {
+        "runs": 3,
+        "score": 1.0,
+        "fresh_tokens": 107878,
+        "cache_read": 0,
+        "wall_s": 3.8,
+        "cost_usd": null,
+        "turns": 6,
+        "denials": 0,
+        "errors": 0,
+        "first_request": 16855
+      }
+    }
+  }
+}

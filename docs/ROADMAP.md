@@ -55,8 +55,9 @@ Studio is ahead where QualiZeal's work is (production agent runtimes in five lan
 CI gate, live monitoring and targets, a hash-chained audit log, go-live gates, the EU AI Act, OWASP and NIST mapping,
 enterprise trackers, and bid and office lanes with rates kept out of client view) and behind on harness breadth and
 the depth of the delivery workflow in its own lanes. 1.7.0 closed the first part (stage moves in every lane and a
-learning loop checked against the team's decisions); 1.12.0 and 1.13.0 close the rest in our own code, with the
-method only: nothing of theirs is copied or run, and their engine stays theirs, pinned and updated.
+learning loop checked against the team's decisions), 1.12.0 the harness breadth (the Studio on all seven, with a table
+of what each one enforces), and 1.13.0 closes the rest in our own code, with the method only: nothing of theirs is
+copied or run, and their engine stays theirs, pinned and updated.
 
 SIE (the Superlinked Inference Engine, Apache-2.0) shapes the open-model side of these. One self-hosted cluster serves
 the small task models an agent needs (embeddings, rerankers, OCR, extraction, typed decisions, content safety) behind
@@ -66,7 +67,7 @@ parsed next to the data so Claude works from a small artifact, and every model p
 come with it: releases before 0.13.0 send usage telemetry unless it is switched off, so our templates switch it off
 explicitly, and each model it serves has its own licence, which `qz stack` records before the model is used.
 
-## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0 and 1.11.0
+## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0 and 1.12.0
 
 | Item | What shipped | How it is checked |
 |---|---|---|
@@ -101,17 +102,18 @@ explicitly, and each model it serves has its own licence, which `qz stack` recor
 | Mobile development and testing (1.10.0) | `qz-mobile-developer` and `qz-mobile-tester`; `qz build mobile` for React Native, Android (Kotlin with Java) and iOS (Swift with Objective-C), each the Refund Desk on a phone with story RD-14's ten cases; `qz mobile check`; `qz test pack` reading JUnit from Jest, Gradle, XCTest and Maestro | React Native's 11 tests, Android's core module and iOS's package (on Linux) here, all passing; the mobile checks failing where they must; CI runs the Android screen tests and a debug build, and the iOS app on a Mac |
 | A front end for agents: CopilotKit (1.11.0) | The Refund Desk's CopilotKit page (Next.js) on the desk's AG-UI endpoint: each run's agents and outcome, what waits and who asked, and an approval card the desk checks like any answer; replies as text only, the page calling its own site only, telemetry off; story RD-15 with its Playwright suite | RD-15's 10 cases in Chrome, 10 of 10, with the desk on its stub; both stories packaged together, 21 of 21; tests that markup comes back as text and that a self-approval or a second answer is refused |
 | More retrieval and optimisation: LlamaIndex, Agno, DSPy (1.11.0) | LlamaIndex as an option on the hybrid kit's path (`strategy = "llamaindex"`), with access control in the query; the `agno-py` starter; `qz eval tune`, where DSPy proposes a prompt and the gold set decides | LlamaIndex 41 of 43 on the same golden questions and models, the same as hybrid, so an option; Agno's 88 tests and 24 of 24 gold cases; the tuning's decision rule tested with DSPy's DummyLM (not yet run on a model) |
+| Every harness AWS AI-DLC runs on (1.12.0) | `qz harness install`, `uninstall`, `doctor` and `table` for Cursor, the Codex CLI, GitHub Copilot (CLI and VS Code), opencode and Kiro (IDE and CLI): one source projected into each tool's rules, commands, agents, hooks and MCP files, with the kit in `.claude/qz/`; the guard answering in each tool's hook format and refusing changes to its own files; the starters taken from the Studio that installed the kit; a table of what each tool enforces and what is advice | Each tool's documented hook payloads through the guard, answered in that tool's format; the doctor running each tool's hook command for real, a force-push refused and `git status` allowed; the `langgraph` starter made through a project's kit with all five installed, the same files as the Studio makes, its 86 tests passing (also a CI job); the red-team 198 of 198. The tools themselves not run: each needs a sign-in |
+| With and without the Studio (1.12.0) | Four tasks (a fix, a feature, a review, a RAG change) with hidden tests or planted problems; `benchmarks/with-without/run.py` and the `benchmark` workflow, whose results come back as a pull request; a scripted stand-in for a run with no key | Each task fails as given and passes with its reference solution; a review that names nothing, or pastes the diff, scores nothing; a stand-in run end to end in the tests and on each pull request that changes the benchmark. Not yet run against a model (no key here); the stand-in measured what the Studio adds before a model answers |
 
-## Next: 1.12 onward
+## Next: 1.13 onward
 
-In this order: 1.12.0 every harness AWS AI-DLC runs on, and the Studio measured with and without itself; 1.13.0
-ahead of AWS AI-DLC on its own ground: workflow profiles, sensors that trace the work end to end, production failures
-turned into gold cases, their engine kept current, and the comparison with its evidence.
+1.13.0: ahead of AWS AI-DLC on its own ground: workflow profiles, sensors that trace the work end to end, production
+failures turned into gold cases, their engine kept current, and the comparison with its evidence. The with-and-without
+benchmark runs against a model once the repository holds an API key (the `benchmark` workflow); its numbers are added
+to `benchmarks/with-without/results/` with the date, the Studio's worse ones included.
 
 | Item | What we build | Done means |
 |---|---|---|
-| Every harness AWS AI-DLC runs on (1.12.0) | The Studio's layer (lanes, rules, the guard, the ledger, the evals and the standards) on Cursor, the Codex CLI, GitHub Copilot (CLI and VS Code), opencode and Kiro (IDE and CLI), next to Claude Code: one source projected into each tool's own files (rules, commands, agents, hooks and MCP), `qz harness install <tool>` and `qz harness doctor` | The same starters scaffold and pass their tests from each tool; the guard's rules apply wherever the tool runs hooks, and a table says, tool by tool, what is enforced and what is advice |
-| With and without the Studio (1.12.0) | The same tasks (a fix, a feature, a review, a RAG change) run with the Studio and with plain Claude Code, measured on tokens, time, tests passing and review findings | A script anyone can rerun; the numbers published with the tasks and the date, including any where the Studio does worse |
 | Workflow profiles for the lanes (1.13.0) | A profile per kind of work (express, feature, bug fix, refactor, infrastructure, security patch, proof of concept, MVP, enterprise, workshop) naming the stages each lane runs, how deep, and which gates hold; picked from the request by a rule and the person's words, shown before the first stage, changed at any time | A test per profile for its stages and gates; a gold set of requests each given the right profile or asked about; a change of profile mid-run keeps the finished stages |
 | Sensors that trace the work (1.13.0) | Deterministic checks on each stage's output, advisory unless a team makes one block at a gate: every requirement reaches a design, code, a test case, a gold case and a control; required sections present; claims with their sources; lint and type checks the project already has. `qz trace` shows the matrix and the gaps | A seeded project where each kind of gap is found and named; a clean one passes; a blocking sensor stops its gate and says what to fix |
 | Production failures become gold cases (1.13.0) | From the live monitor's sample and labels, each failed or ungrounded production run becomes a candidate gold case with its masked input and the checks it broke, kept only after a person approves it, so every incident becomes a regression test | A test where a labelled failure becomes a case that fails the build before the fix and passes after it; no unmasked number or key in any candidate |

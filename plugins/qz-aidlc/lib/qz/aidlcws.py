@@ -26,9 +26,9 @@ import sys
 from pathlib import Path
 
 from . import practices as P
-from .util import PLUGIN_ROOT, git, read_json, write_json
+from .util import git, read_json, write_json, studio_home
 
-KIT = PLUGIN_ROOT / "workspace-kit"
+KIT = studio_home() / "workspace-kit"
 IGNORE_MARK = "# QualiZeal shared AI-DLC workspace"
 IGNORE = f"""
 {IGNORE_MARK}: the service repositories are their own clones, not part of this repository

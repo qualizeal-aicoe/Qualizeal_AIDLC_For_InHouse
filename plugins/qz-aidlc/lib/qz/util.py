@@ -37,6 +37,56 @@ def qz_home() -> Path:
     return Path(os.environ.get("QZ_HOME") or user_home() / ".qz")
 
 
+def studio_candidates(kit: Path = PLUGIN_ROOT) -> list[Path]:
+    """Folders that may hold a whole Studio, in the order find_studio tries them."""
+    out = [Path(os.environ["QZ_STUDIO_HOME"])] if os.environ.get("QZ_STUDIO_HOME") else []
+    if kit.name == "qz" and kit.parent.name == ".claude":                            # a project's own copy of the kit
+        proj = kit.parent.parent
+        rec = (read_json(proj / ".qz" / "scratch" / "studio.json", {}) or {}).get("root")
+        if rec:
+            try:
+                inside = Path(rec).resolve().is_relative_to(proj.resolve())
+            except (OSError, ValueError):
+                inside = True
+            if not inside:                     # never a folder in the project, which anyone who can commit could fill
+                out.append(Path(rec))
+    want = (read_json(kit / "VERSION.json", {}) or {}).get("version")
+    for base in dict.fromkeys((claude_dir(), user_home() / ".claude")):
+        found = [*(base / "plugins" / "cache").glob("*/qz-aidlc/*"), *(base / "plugins" / "cache").glob("*/qz-aidlc"),
+                 *(base / "plugins" / "marketplaces").glob("*/plugins/qz-aidlc")]
+        out += [c for c in sorted(found) if want and (read_json(c / ".claude-plugin" / "plugin.json", {}) or {}).get("version") == want]
+    return out
+
+
+def find_studio(kit: Path = PLUGIN_ROOT) -> Path | None:
+    """The whole Studio a kit takes its templates from: the kit itself when it carries them, else the first candidate
+    that is the Studio (by its plugin.json) and holds the starters."""
+    if (kit / "templates" / "build").is_dir():
+        return kit
+    for c in studio_candidates(kit):
+        if (c / "templates" / "build").is_dir() and (read_json(c / ".claude-plugin" / "plugin.json", {}) or {}).get("name") == "qz-aidlc":
+            return c
+    return None
+
+
+_STUDIO: list[Path] = []
+
+
+def studio_home() -> Path:
+    """Where the Studio's templates (the starters among them), workspace kit and icons are. The plugin carries them.
+    A project's own copy of the kit (.claude/qz, from `qz vendor` or `qz harness install`) leaves them out to stay
+    small and uses a whole Studio instead: QZ_STUDIO_HOME if it is set, else the Studio that installed the copy (the
+    project's .qz/scratch/studio.json), else one of the same version that Claude Code installed. With none, the kit's
+    own folder, and the command that needs a template says what to set."""
+    if not _STUDIO:
+        _STUDIO.append(find_studio() or PLUGIN_ROOT)
+    return _STUDIO[0]
+
+
+NO_STUDIO = ("This copy of the Studio's kit carries no templates or starters, and no whole Studio was found. Set "
+             "QZ_STUDIO_HOME to the Studio's plugins/qz-aidlc folder, or install the Studio in Claude Code, then ask again.")
+
+
 def now() -> str:
     return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 

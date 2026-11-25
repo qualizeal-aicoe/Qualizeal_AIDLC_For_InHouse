@@ -6,9 +6,9 @@ import re
 import shutil
 from pathlib import Path
 
-from ..util import PLUGIN_ROOT
+from ..util import studio_home
 
-ROOT = PLUGIN_ROOT / "templates" / "demo"
+ROOT = studio_home() / "templates" / "demo"
 STARTERS = {
     "story-site": ("data.js", "Scroll-story product demo on a dark editorial theme: hero with a live concept graph, an ask box that answers "
                    "with verbatim citations, inspectable confidence, source lineage, corpus health and insights. For knowledge, search, "

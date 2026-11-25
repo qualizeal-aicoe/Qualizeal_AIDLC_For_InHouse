@@ -16,11 +16,11 @@ import re
 import shutil
 from pathlib import Path
 
-from ..util import PLUGIN_ROOT
+from ..util import studio_home
 from . import pipeline
 from .cli import new, shape_files, stacks
 
-TEMPLATE = PLUGIN_ROOT / "templates" / "solution"
+TEMPLATE = studio_home() / "templates" / "solution"
 AGENTS = ["langgraph", "openai-agents-py", "agno-py", "claude-agent-sdk-py", "claude-agent-sdk-ts", "strands-agentcore", "go-anthropic", "maf-dotnet", "crewai-a2a"]
 # How each stack serves its HTTP interface on this machine, without its image (scripts/agent.sh adds --host and --port).
 LOCAL_SERVE = {"langgraph": "uv run python -m agent.server", "openai-agents-py": "uv run python -m agent.server", "agno-py": "uv run python -m agent.server",
