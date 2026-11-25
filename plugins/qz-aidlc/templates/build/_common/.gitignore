@@ -13,3 +13,7 @@ evals/results*/
 traces/
 *.sqlite
 .agent/
+test-results/
+playwright-report/
+reports/
+_site/

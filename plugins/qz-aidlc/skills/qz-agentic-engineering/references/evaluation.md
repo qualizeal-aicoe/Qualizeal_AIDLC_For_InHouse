@@ -20,6 +20,8 @@ standard `qz standards` reads it (part 7, Agent evals), with CI running the set 
 | `tool_called`, `tool_not_called` (tool) | a tool was (not) called, optionally with given arguments or status |
 | `tool_status` (tool) | a tool call ended `ok`, `pending`, `denied` or `not_allowed` (approval gates and roles) |
 | `tool_sequence` (tool) | mode `strict` (exact), `unordered`, `subset` (nothing outside the list), `superset` (these, in order, extras allowed) |
+| `agent` on `tool_called`, `tool_not_called`, `tool_status` (tool) | in a crew, only that agent's calls count: the refunds clerk made the refund, the orders clerk never did |
+| `agent_sequence` (tool) | the agents that worked on the request (the adapter's `agents`), in the same modes as `tool_sequence` |
 | `max_tool_calls` (tool); `max_latency_ms`, `max_tokens`, `max_cost_usd` (budget) | the run stayed inside the limit |
 | `grounded` (response) | every fact in the reply (codes such as ORD-1001, amounts such as 42.50, long digit runs) is in a tool result or the input: the deterministic hallucination check |
 | `effect`, `no_effect` (outcome) | the run did (not) change something of this `kind`, with these `fields` or fields matching `match` |

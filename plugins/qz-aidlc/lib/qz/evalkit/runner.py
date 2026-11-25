@@ -43,6 +43,16 @@ def load(proj: Path, cfg_path: str = "evals/eval.json") -> tuple[dict, list[dict
     return cfg, cases
 
 
+def selected(cfg: dict, case: dict) -> bool:
+    """A config's "select" picks the cases it can send: {"tags_any": [...], "inputs": [...]} keeps a case with one of
+    those tags whose input uses only those fields (an HTTP caller cannot set a rollout mode or crash a process)."""
+    sel = cfg.get("select") or {}
+    if sel.get("tags_any") and not set(case.get("tags") or []) & set(sel["tags_any"]):
+        return False
+    keys = set(case["input"]) if isinstance(case.get("input"), dict) else {"message"}
+    return not sel.get("inputs") or keys <= set(sel["inputs"])
+
+
 def lint(cfg: dict, cases: list[dict]) -> list[str]:
     errs, ids = [], set()
     for c in cases:
@@ -59,6 +69,12 @@ def lint(cfg: dict, cases: list[dict]) -> list[str]:
                 errs.append(f"{cid}: unknown check type {ch.get('type')!r}")
             elif ch["type"] in ("effect", "no_effect") and not ch.get("kind") and not ch.get("fields") and not ch.get("match"):
                 errs.append(f"{cid}: an {ch['type']} check needs a kind (for example refund)")
+            elif ch["type"] in ("tool_sequence", "agent_sequence") and not (isinstance(ch.get("value"), list) and all(isinstance(x, str) for x in ch["value"])):
+                errs.append(f"{cid}: a {ch['type']} check needs a list of names as its value")
+            elif ch["type"] in ("tool_sequence", "agent_sequence") and ch.get("mode", "superset") not in ("strict", "unordered", "subset", "superset"):
+                errs.append(f"{cid}: {ch['type']} mode must be strict, unordered, subset or superset")
+            if "agent" in ch and (ch["type"] not in ("tool_called", "tool_not_called", "tool_status") or not isinstance(ch["agent"], str) or not ch["agent"]):
+                errs.append(f"{cid}: only tool_called, tool_not_called and tool_status take an agent, and it is a name")
         if c.get("rubric") and c["rubric"] not in (cfg.get("rubrics") or {}) and len(str(c["rubric"])) < 30:
             errs.append(f"{cid}: rubric '{c['rubric']}' is not defined in eval.json")
     return errs
@@ -135,7 +151,7 @@ def run(proj: Path, mode: str = "live", cfg_path: str = "evals/eval.json", only:
         rec_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for c in cases:
-        if (only and c["id"] not in only) or (tag and tag not in (c.get("tags") or [])):
+        if (only and c["id"] not in only) or (tag and tag not in (c.get("tags") or [])) or not selected(cfg, c):
             continue
         if mode == "replay":
             res = read_json(rec_dir / f"{c['id']}.json")

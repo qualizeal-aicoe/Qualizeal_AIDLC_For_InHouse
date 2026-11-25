@@ -51,9 +51,43 @@ AMOUNT = re.compile(r"(?<![\w.-])(\d{1,7}\.\d{2})(?![\w-])")     # an amount the
 NOT_ALLOWED = "That needs access your role does not have, so I have not done it. A colleague who handles refunds can help."
 
 
+REFUND = re.compile(r"\brefund", re.I)
+KNOWLEDGE = re.compile(r"\b(polic(?:y|ies)|handbook|procedures?|warranty|return window|refund window|limits?|how long|how many days|eligible|allowed to)\b", re.I)
+CREW_TASK = re.compile(r"(?:The person asks|Route this request):\s*(.*?)\n\s*\nThis is the expected criteria", re.S)
+CREW_REPLY = re.compile(r"The person asked:\s*(.*?)\nWhat happened, from the tools:\s*(\[.*?\])\s*\nTell the person", re.S)
+
+
+def person_text(user_text: str) -> str:
+    """The person's words inside the task prompt a CrewAI crew writes; any other prompt as it is."""
+    hit = CREW_TASK.search(user_text or "")
+    return hit.group(1).strip() if hit else (user_text or "")
+
+
 def decide(user_text: str, results: list[tuple[str, dict]], available=None) -> dict:
-    """{"say": text} or {"call": name, "args": {...}}; a tool outside `available` is never called."""
-    d = _decide(user_text or "", results)
+    """{"say": text} or {"call": name, "args": {...}}; a tool outside `available` is never called. A crew's planner
+    (the crewai-a2a starter: its one tool is ask_worker) sends a refund to the refunds clerk and anything else to the
+    orders clerk, then passes the worker's answer on; a worker whose call waits for a person or hits its limit says so."""
+    reply = CREW_REPLY.search(user_text or "")
+    if reply:                                  # a crew worker's last word after a person answered: it reports the results
+        try:
+            facts = [(short(f.get("tool", "")), f["result"] if isinstance(f.get("result"), dict) else {"value": f.get("result")})
+                     for f in json.loads(reply.group(2)) if isinstance(f, dict)]
+        except (ValueError, TypeError, KeyError):
+            facts = []
+        d = _decide(reply.group(1).strip(), facts)
+        return d if "say" in d else {"say": "The person's answer has been recorded."}
+    text = person_text(user_text)
+    if available is not None and "ask_worker" in available:
+        if results:
+            r = results[-1][1]
+            return {"say": str(r.get("answer") or r.get("error") or "The worker gave no answer.")}
+        refund = REFUND.search(text) and (ORDER.search(text) or not KNOWLEDGE.search(text))
+        return {"call": "ask_worker", "args": {"worker": "refunds" if refund else "orders", "request": text}}
+    if results and results[-1][1].get("pending"):
+        return {"say": f"This needs approval from a person before it can go ahead: {results[-1][0]}. It is waiting; nothing has been changed."}
+    if results and results[-1][1].get("refused") == "limit":
+        return {"say": f"I have not done it: {results[-1][1].get('error')}."}
+    d = _decide(text, results)
     return {"say": NOT_ALLOWED} if "call" in d and available is not None and d["call"] not in available else d
 
 

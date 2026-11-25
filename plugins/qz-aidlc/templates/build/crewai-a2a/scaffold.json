@@ -1,0 +1,201 @@
+{
+  "title": "CrewAI crew with A2A (Python)",
+  "summary": "A CrewAI crew: a planner that sends each request to one of two workers, an orders clerk and a refunds clerk, each with its own tools and limits enforced in code; every tool call recorded with the agent that made it; a refund waits for a person and is answered from any process, once; each agent is also an Agent2Agent (A2A) agent other teams' agents can call, with a caller token and a separate approver token. CrewAI's anonymous usage data and its trace upload are off.",
+  "verified": "RUN: here, on Python 3.13 with crewai 1.15.45 and a2a-sdk 1.3.1 against the offline stub: the scaffold's 98 tests (the planner and both workers, each agent's tools and limits, the refund above the clerk's limit refused in code, a refund that waits for a person and is answered once from another process, the A2A server with its caller and approver tokens, the HTTP interface, the console it serves and its cross-origin rules) and its 32-case gold set, 32 of 32 at the tool, response and outcome levels, 8 of them checking which agent did what; the gold set again through CrewAI's own OpenAI client against the Studio's stand-in provider, 32 of 32; its 18 safety and approval cases over HTTP the way the n8n workflow sends them, 18 of 18; story RD-12's 11 test cases READY, and their TypeScript Playwright suite on its own in Chrome, 11 of 11, packaged with 29 of 29 steps with evidence; the Pages site put together and served, with the console on it calling the desk across origins; the QualiZeal standards, 8 of 8; the four clouds' templates linted. NOT RUN: a live model; the project's own workflows on GitHub and a Pages deployment; n8n itself, the containers and the real LiteLLM gateway, which run in the Studio's CI.",
+  "stack_line": "A CrewAI crew in Python (crewai 1.15), each agent also an A2A agent (a2a-sdk 1.3, A2A protocol 1.0).",
+  "policy": "agent/policy.py",
+  "agent_dir": "agent/",
+  "adapter": [
+    "uv",
+    "run",
+    "--quiet",
+    "python",
+    "evals/adapter.py"
+  ],
+  "pass_env": [
+    "OPENAI_API_KEY",
+    "OPENAI_BASE_URL",
+    "AGENT_MODEL",
+    "AGENT_CREWAI_TELEMETRY"
+  ],
+  "secret_env": [
+    "OPENAI_API_KEY"
+  ],
+  "test_cmd": "uv run -m pytest -q tests",
+  "run_cmd": "uv run -m agent.app \"Where is my order ORD-1001?\"",
+  "setup_steps": [
+    "- uses: astral-sh/setup-uv@v6",
+    "- run: uv sync --locked"
+  ],
+  "gold_extra": "evals/gold.crew.jsonl",
+  "gold_more": " The crew adds 8 cases that check which agent did what: the agents in order (`agent_sequence`) and the agent on each tool call (`agent` on `tool_called`, `tool_not_called` and `tool_status`), so a refund the orders clerk made, or a planner that looked an order up itself, fails.",
+  "here": [
+    "Three agents (`agent/policy.py` AGENTS): the planner may only ask a worker; the orders clerk looks orders up and reads the documents; the refunds clerk requests refunds up to 300.00. A larger refund is refused in code and goes to a person in finance; the caller's role still limits every worker's tools.",
+    "Each agent over A2A (`agent/a2a.py`): `python -m agent.a2a serve` serves /a2a/crew, /a2a/orders and /a2a/refunds, each with its agent card. A refund leaves the A2A task waiting for input; only a caller holding AGENT_A2A_APPROVER_TOKEN can approve it. Off this machine every caller needs AGENT_A2A_TOKEN.",
+    "Who did what, for people: `.agent/crew.jsonl` records each run's agents, tools and statuses (no arguments, no results), and `python3 .claude/qz/scripts/qz.py board crew` shows it.",
+    "A support console (`web/`): `uv run python -m agent.server`, then http://127.0.0.1:8080. Ask as sam, approve as ana, look up as vic; an approver sees what waits (`GET /runs`) and answers it once. Nothing from the desk is put on the page as HTML.",
+    "Story RD-12's test cases and their scripts, made beside the code: `tests/qz/RD-12.json` (11 cases for 5 criteria, designed with boundary, equivalence, state and decision-table techniques; `qz test check` reads READY) and `tests/acceptance/` (TypeScript Playwright: one test per case, a screenshot or the requests and replies for every step, a recording of every browser test). It runs on its own: `cd tests/acceptance && npm ci && npx playwright test` starts its own desk on the stub. `qz test pack` turns the run into a site: the story, its criteria, and each case with its evidence and script.",
+    "GitHub Pages (`.github/workflows/pages.yml`, off until a person turns it on): the console and the packaged suite as they ran on main; `web/pages.py` puts the site together. The hosted console calls the desk on the computer of whoever opens it, and only when the desk allows that site (`AGENT_CORS_ORIGINS`)."
+  ],
+  "live": "Live runs use an open-weight model on your machine (Ollama, qwen3:8b) unless AGENT_MODEL names an OpenAI model (OPENAI_API_KEY; OPENAI_BASE_URL for a compatible gateway). Set AGENT_MODE=live.",
+  "next": [
+    "Replace the tool bodies in agent/tools.py with calls to your systems; keep the agent on every call it records.",
+    "Change the crew in agent/policy.py (AGENTS): each agent's tools, call limit and refund limit. Add a gold case in evals/gold.jsonl for every change, with the agent named on its tool checks.",
+    "Store result[\"state\"] while a refund waits (it holds the conversation: treat it like one) and call answer() when the person answers.",
+    "Before the A2A server leaves this machine, set AGENT_A2A_TOKEN for callers and AGENT_A2A_APPROVER_TOKEN for the people who approve, from your secret store; set AGENT_IDENTITY=oidc for the HTTP interface."
+  ],
+  "ai_act": {
+    "purpose": "A crew of agents answers customers' questions about their orders and requests refunds; a person approves every refund before it is issued.",
+    "people": true,
+    "generates": true,
+    "notice": [
+      "You're chatting with an AI assistant, not a person.",
+      "agent/guardrails.py"
+    ],
+    "marking": [
+      "every result carries ai_generated",
+      "agent/guardrails.py"
+    ]
+  },
+  "vendors": [],
+  "open_line": "Live runs default to an open-weight model on your own machine (qwen3:8b on Ollama, Apache-2.0); set AGENT_MODEL to an OpenAI model to use OpenAI.",
+  "container_check": "docker run --rm --network none app:ci",
+  "roles": {
+    "entry": "agent/app.py#run",
+    "agent": [
+      "agent/app.py#_crew",
+      "agent/policy.py#AGENTS"
+    ],
+    "tools": "agent/tools.py",
+    "model": [
+      "agent/app.py#_llm",
+      "agent/stub.py"
+    ],
+    "prompts": "agent/policy.py#SYSTEM",
+    "guardrails": "agent/guardrails.py",
+    "limits": "agent/policy.py",
+    "api": [
+      "agent/server.py#make_handler",
+      "agent/durable.py",
+      "agent/a2a.py#create_app",
+      "web/index.html",
+      "web/console.js"
+    ],
+    "knowledge": "agent/knowledge.py",
+    "tracing": "agent/telemetry.py",
+    "tests": [
+      "tests",
+      "tests/acceptance",
+      "tests/qz/RD-12.json"
+    ],
+    "evals": [
+      "evals/gold.jsonl",
+      "evals/eval.json"
+    ],
+    "delivery": [
+      ".github/workflows/ci.yml",
+      "Dockerfile",
+      ".dockerignore",
+      "docs/release.md",
+      ".github/workflows/acceptance.yml",
+      ".github/workflows/pages.yml",
+      "web/pages.py"
+    ],
+    "docs": [
+      "README.md",
+      "docs/runbook.md",
+      "docs/adr",
+      "docs/decisions",
+      "docs/ai-act"
+    ]
+  },
+  "golive": {
+    "controls": {
+      "sso": [
+        "agent/server.py#make_handler",
+        "agent/identity.py#verify_rs256",
+        "agent/a2a.py#CallerToken"
+      ],
+      "rbac": [
+        "agent/policy.py#ROLES",
+        "agent/guardrails.py#tools_for",
+        "agent/tools.py#for_agent"
+      ],
+      "residency": [
+        "agent/guardrails.py#check_endpoint",
+        "agent/policy.py#ALLOWED_HOSTS"
+      ],
+      "pii": "agent/guardrails.py#mask",
+      "audit": "agent/audit.py#verify",
+      "network": [
+        "agent/guardrails.py#check_endpoint",
+        "agent/policy.py#ALLOWED_HOSTS"
+      ],
+      "vendor": "uv.lock",
+      "dpa": ".qz/golive.json",
+      "pentest": "evals/gold.jsonl"
+    },
+    "endpoints": [
+      {
+        "host": "localhost",
+        "purpose": "an open-weight model on the same machine (Ollama), or the model gateway beside the agent (AGENT_GATEWAY=litellm): every model call goes through it",
+        "processor": "none for Ollama; for the gateway, the gateway runs where the agent runs; the providers it forwards to are named in gateway/litellm.yaml",
+        "region": "local"
+      },
+      {
+        "host": "127.0.0.1",
+        "purpose": "an open-weight model on the same machine (Ollama), or the model gateway beside the agent (AGENT_GATEWAY=litellm): every model call goes through it",
+        "processor": "none for Ollama; for the gateway, the gateway runs where the agent runs; the providers it forwards to are named in gateway/litellm.yaml",
+        "region": "local"
+      },
+      {
+        "host": "api.openai.com",
+        "purpose": "the model: prompts, tool results and replies",
+        "processor": "OpenAI",
+        "region": "TODO: the processing region agreed for this project"
+      }
+    ],
+    "answers": {
+      "pii": {
+        "categories": [
+          "order numbers",
+          "order notes",
+          "refund reasons",
+          "what customers write"
+        ],
+        "special": "TODO: none expected; confirm"
+      }
+    }
+  },
+  "serve": [
+    "python",
+    "-m",
+    "agent.server",
+    "--host",
+    "0.0.0.0"
+  ],
+  "serve_cmd": "uv run python -m agent.server",
+  "answer_cmd": "uv run python -m agent.durable answer <thread> --approve",
+  "gateway": {
+    "models": [
+      [
+        "agent-model",
+        "ollama_chat/qwen3:8b",
+        "",
+        0
+      ],
+      [
+        "agent-model-small",
+        "ollama_chat/qwen3:8b",
+        "",
+        0
+      ],
+      [
+        "agent-model-fallback",
+        "anthropic/claude-haiku-5-5",
+        "ANTHROPIC_API_KEY",
+        10
+      ]
+    ]
+  }
+}

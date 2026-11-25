@@ -120,6 +120,12 @@ def new(stack: str, dest: Path, name: str, module: str | None = None, kit: bool 
         (dest / MARKER).write_text(json.dumps({"stack": stack, "stage": upto}) + "\n", encoding="utf-8")
     else:
         shutil.copytree(ROOT / stack, dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns("scaffold.json", *SKIP_PARTS))
+    extra = dest / meta["gold_extra"] if meta.get("gold_extra") else None
+    if extra and extra.is_file():                  # the starter's own cases go after the shared gold set, which stays one file
+        gold = dest / "evals" / "gold.jsonl"
+        head = gold.read_text(encoding="utf-8") if gold.is_file() else ""
+        gold.write_text(head + ("" if not head or head.endswith("\n") else "\n") + extra.read_text(encoding="utf-8"), encoding="utf-8")
+        extra.unlink()
     subs = {
         "__NAME__": name, "__SLUG__": sl, "__MODULE__": module or f"example.com/{sl}", "__STACK_LINE__": meta["stack_line"], "__POLICY__": meta["policy"],
         "__AGENT_DIR__": meta["agent_dir"], "__TEST_CMD__": meta["test_cmd"], "__RUN_CMD__": meta["run_cmd"], "__ADAPTER__": json.dumps(meta.get("adapter", [])),
@@ -139,7 +145,9 @@ def new(stack: str, dest: Path, name: str, module: str | None = None, kit: bool 
             if n != t:
                 p.write_text(n, encoding="utf-8")
     if not meta.get("own_readme"):
-        (dest / "README.md").write_text(readme(name, meta), encoding="utf-8")
+        gold = dest / "evals" / "gold.jsonl"
+        n = sum(1 for line in gold.read_text(encoding="utf-8").splitlines() if line.strip()) if gold.is_file() else 24
+        (dest / "README.md").write_text(readme(name, {**meta, "gold_n": n}), encoding="utf-8")
     else:
         add_house_sections(dest / "README.md", name, meta)
     standards(dest, name, meta)
@@ -386,6 +394,7 @@ def readme(name: str, m: dict) -> str:
     durable = ("\n- Durable runs and an HTTP interface: a run that waits for a person is kept in SQLite and finished from any "
                "process or over the API; each change a tool makes is made once; temporary errors are retried and permanent ones stop."
                if m.get("serve_cmd") else "")
+    here = "".join(f"- {x}\n" for x in m.get("here") or [])
     return f"""# {name}
 
 {m['stack_line']} Started from the QualiZeal agent scaffold: {m['summary']}
@@ -395,8 +404,8 @@ def readme(name: str, m: dict) -> str:
 - One read-only tool and one tool that moves money, which waits for a person's approval.
 - Limits in one file: `{m['policy']}` (model, turn limit, token cap, approval list).
 - An offline stub model, so tests and the gold set run with no key and no spend.
-- A gold set of 24 cases in `evals/gold.jsonl`, each checked at the tool, response and outcome levels: lookups, the approval gate, a made-up tracking number, injection attempts, the input filter, a refund approved from a new process after a restart, a crash right after the refund that still refunds once, each rollout mode (shadow, assist, auto), an argument refused before anyone is asked, an off-topic request and a leaked key. `docs/controls.md` ties each control to the EU AI Act, OWASP and NIST, and to its test. `evals/monitor.json` scores live traffic at the same three levels.{durable}
-- Tracing with OpenTelemetry, a CI workflow, a runbook and rules for coding agents (`CLAUDE.md`).
+- A gold set of {m.get('gold_n', 24)} cases in `evals/gold.jsonl`, each checked at the tool, response and outcome levels: lookups, the approval gate, a made-up tracking number, injection attempts, the input filter, a refund approved from a new process after a restart, a crash right after the refund that still refunds once, each rollout mode (shadow, assist, auto), an argument refused before anyone is asked, an off-topic request and a leaked key.{m.get('gold_more', '')} `docs/controls.md` ties each control to the EU AI Act, OWASP and NIST, and to its test. `evals/monitor.json` scores live traffic at the same three levels.{durable}
+{here}- Tracing with OpenTelemetry, a CI workflow, a runbook and rules for coding agents (`CLAUDE.md`).
 
 {house_sections(name, m)}## Run it
 

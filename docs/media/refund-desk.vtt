@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00:00.836 --> 00:00:02.980
+The Studio, cloned on a laptop
+
+00:00:02.980 --> 00:00:12.492
+Backend and frontend from the CrewAI starter: three agents behind an HTTP interface, and a support console
+
+00:00:12.492 --> 00:00:19.491
+The console in web/, the test cases in tests/qz, their scripts in tests/acceptance
+
+00:00:19.491 --> 00:00:57.909
+The unit tests: the agents, their limits, the approval gate, the console's server
+
+00:00:57.909 --> 00:01:04.223
+Story RD-12's test cases, designed beside the code: 11 cases for 5 criteria, READY
+
+00:01:04.223 --> 00:01:07.207
+The acceptance suite runs on its own: TypeScript Playwright
+
+00:01:07.207 --> 00:01:30.873
+11 cases: the console in a browser, and the API; each step leaves its evidence
+
+00:01:30.873 --> 00:01:39.222
+One package: the story, its criteria, every case with its steps, screenshots, recording and script
+
+00:01:39.222 --> 00:01:43.108
+The GitHub Pages site the pipeline publishes, put together here
+
+00:01:43.108 --> 00:01:46.429
+The site served on this laptop, as Pages would serve it
+
+00:01:46.429 --> 00:01:54.767
+The desk on this laptop, allowing the site's console to call it
+
+00:01:54.767 --> 00:01:58.308
+The site: the console, and the suite as it ran on this commit
+
+00:01:58.308 --> 00:02:03.915
+The acceptance suite: each criterion with the cases that cover it, and each case's result
+
+00:02:03.915 --> 00:02:17.217
+One case: the steps, what was expected, a screenshot after each step, and the recording
+
+00:02:17.217 --> 00:02:20.722
+And the script that ran it, its step names taken from the case file
+
+00:02:20.722 --> 00:02:23.835
+The console, from the site, calling the desk on this laptop
+
+00:02:23.835 --> 00:02:28.211
+sam (support) asks where an order is: planner, then the orders clerk
+
+00:02:28.211 --> 00:02:33.380
+sam asks for a refund: it waits for a person, and nothing changes
+
+00:02:33.380 --> 00:02:37.446
+ana approves refunds: she sees what waits, and approves it once
+
+00:02:37.446 --> 00:02:42.447
+Approved once: the refund is issued, and nothing waits any more
