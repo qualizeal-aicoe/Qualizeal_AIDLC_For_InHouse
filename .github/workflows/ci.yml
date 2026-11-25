@@ -408,6 +408,76 @@ jobs:
           name: refund-desk-site
           path: ${{ runner.temp }}/desk/_site
 
+  mobile:
+    # The mobile clients (1.10.0), each created from the Studio and tested the way its own pipeline tests it: story RD-14's
+    # ten cases automated per platform, the mobile checks, and the package, which must read PASS for all ten. React
+    # Native with Jest; Android with the core module's JUnit tests and the app's Robolectric screen tests (GitHub's
+    # Ubuntu runners have the Android SDK).
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Create the React Native and Android apps
+        run: |
+          python3 -I -X utf8 plugins/qz-aidlc/scripts/qz.py build mobile react-native "$RUNNER_TEMP/rn" --name "Refund Desk"
+          python3 -I -X utf8 plugins/qz-aidlc/scripts/qz.py build mobile android "$RUNNER_TEMP/and" --name "Refund Desk"
+      - name: React Native, its tests, its checks and its package
+        working-directory: ${{ runner.temp }}/rn
+        run: |
+          npm ci && npx tsc --noEmit && npm run test:ci
+          python3 .claude/qz/scripts/qz.py mobile check .
+          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --junit reports/junit.xml --out reports/suite | tee pack.txt
+          grep -q "Test suite PASS: 10/10" pack.txt
+      - name: Android, its tests, a debug build, its checks and its package
+        working-directory: ${{ runner.temp }}/and
+        run: |
+          ./gradlew --no-daemon :core:test :app:testDebugUnitTest :app:assembleDebug
+          python3 .claude/qz/scripts/qz.py mobile check .
+          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --junit core/build/test-results/test --junit app/build/test-results/testDebugUnitTest --out reports/suite | tee pack.txt
+          grep -q "Test suite PASS: 10/10" pack.txt
+
+  mobile-deskkit:
+    # The iOS app's Swift package (the client and the screen's state) on Linux: all ten cases of RD-14.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python for the Studio
+        run: apt-get update -qq && apt-get install -y -qq python3 > /dev/null
+      - name: Create the iOS app, then its package's tests, its checks and its package
+        run: |
+          python3 -I -X utf8 plugins/qz-aidlc/scripts/qz.py build mobile ios /tmp/ios --name "Refund Desk"
+          cd /tmp/ios/DeskKit && swift test --parallel --xunit-output ../reports/deskkit.xml && cd ..
+          python3 .claude/qz/scripts/qz.py mobile check .
+          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --junit reports/deskkit.xml --out reports/suite | tee pack.txt
+          grep -q "Test suite PASS: 10/10" pack.txt
+
+  mobile-ios:
+    # The iOS app itself on a Mac: generated from project.yml, built, its Objective-C test and its UI tests on a
+    # simulator. On a release branch, or by hand with the macOS box ticked (macOS minutes cost ten times as much).
+    if: startsWith(github.ref, 'refs/heads/release/') || (github.event_name == 'workflow_dispatch' && inputs.macos)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: brew install xcodegen xcbeautify
+      - name: Create the iOS app, generate the project, build and test it on a simulator
+        run: |
+          set -o pipefail
+          python3 -I -X utf8 plugins/qz-aidlc/scripts/qz.py build mobile ios "$RUNNER_TEMP/ios" --name "Refund Desk"
+          cd "$RUNNER_TEMP/ios" && xcodegen generate
+          sim=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild test -project RefundDesk.xcodeproj -scheme RefundDesk -destination "id=$sim" | xcbeautify --report junit --report-path reports --junit-report-filename ios.xml
+
   solution:
     # `qz build solution` on each agent starter: the composed repository's three pipelines checked against GitHub's,
     # Azure Pipelines' and GitLab's own schemas, then its GitHub workflow run here step by step: the check job on every

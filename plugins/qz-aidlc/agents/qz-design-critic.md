@@ -1,6 +1,6 @@
 ---
 name: qz-design-critic
-description: Independent design critic for pages, dashboards and screens - reads the screenshots as a first-time visitor before seeing any measurements, then reconciles its view with the design_review findings and names one fix pass
+description: Independent design critic for pages and screens - reads screenshots as a first-time visitor before the measurements, then reconciles with design_review and names one fix pass
 model: sonnet
 effort: medium
 tools: Read, Glob

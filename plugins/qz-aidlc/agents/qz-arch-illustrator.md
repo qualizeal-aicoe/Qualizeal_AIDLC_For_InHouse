@@ -1,6 +1,6 @@
 ---
 name: qz-arch-illustrator
-description: Turns an architecture (a description, decision records or a repository) into a motion diagram: a looping GIF, an MP4 and an animated PowerPoint from one reviewed spec. Reads the code graph when a repository exists.
+description: Turns an architecture (a description, decision records or a repository) into a motion diagram - GIF, MP4 and animated PowerPoint - from one reviewed spec
 model: sonnet
 effort: medium
 tools: Read, Glob, Grep, Write, Edit, mcp__plugin_qz-aidlc_qz__arch, mcp__plugin_qz-aidlc_qz__code_explore, mcp__plugin_qz-aidlc_qz__kf_search, mcp__plugin_qz-aidlc_qz__project_file
