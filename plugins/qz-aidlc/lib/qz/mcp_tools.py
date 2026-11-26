@@ -170,9 +170,16 @@ def t_doctor(a):
 
 
 def t_run_start(a):
-    led = ledger.start_run(_proj(a), a["lane"], a.get("key", ""), a.get("title", ""))
-    audit.append(_proj(a), "RUN_START", run=led["run_id"], lane=a["lane"], key=a.get("key"), who=led["owner"]["email"])
-    return f"Recorded: run {led['run_id']} · lane {a['lane']} · owner {led['owner']['name']}"
+    from . import workflows
+    proj = _proj(a)
+    led = ledger.start_run(proj, a["lane"], a.get("key", ""), a.get("title", ""))
+    audit.append(proj, "RUN_START", run=led["run_id"], lane=a["lane"], key=a.get("key"), who=led["owner"]["email"])
+    try:                                   # the workflow profile, from the person's words; shown before the first stage
+        wf = workflows.at_start(proj, led, a.get("title", ""))
+        ledger.save(proj, led)
+    except Exception as e:
+        wf = f"Workflow: not picked ({type(e).__name__})."
+    return f"Recorded: run {led['run_id']} · lane {a['lane']} · owner {led['owner']['name']}" + (f"\n{wf} Show the person this plan before the first stage." if wf else "")
 
 
 def t_stage(a):
@@ -187,6 +194,10 @@ def t_stage(a):
         return f"Recorded: {navigate.describe(mv)}. Stage now {led['stage']}."
     if not a.get("name"):
         return {"error": "Give the stage as name, or a move (back, redo, skip, jump) with the person's words as why."}
+    from . import workflows
+    held = workflows.blocking(proj, led, a["name"])
+    if held:
+        return {"error": held}
     navigate.forward(proj, led, a["name"])
     if ledger.set_stage(led, a["name"]):
         ledger.save(proj, led)

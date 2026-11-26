@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "version": "2.11.5",
+  "date": "2026-11-25",
+  "sourceRef": "refs/tags/v2.11.5",
+  "sourceDigest": "30d674ed196c7051222130ce344bf513c82eff2b",
+  "distributions": [
+    {
+      "name": "claude",
+      "productName": "Claude Code"
+    },
+    {
+      "name": "codex",
+      "productName": "Codex CLI"
+    },
+    {
+      "name": "copilot",
+      "productName": "GitHub Copilot"
+    },
+    {
+      "name": "cursor",
+      "productName": "Cursor"
+    },
+    {
+      "name": "kiro",
+      "productName": "Kiro CLI"
+    },
+    {
+      "name": "kiro-ide",
+      "productName": "Kiro"
+    },
+    {
+      "name": "opencode",
+      "productName": "opencode"
+    }
+  ],
+  "assets": [
+    {
+      "name": "aidlc-darwin-arm64",
+      "sha256": "ad7b27e1cb6a23badf646bb38120bcd970b0b1b3bef8130b3ce687b17041d3c5",
+      "bytes": 95632610,
+      "kind": "binary",
+      "target": "darwin-arm64",
+      "verification": {
+        "status": "VERIFIED",
+        "mode": "full-runtime",
+        "hostTarget": "darwin-arm64"
+      }
+    },
+    {
+      "name": "aidlc-darwin-x64",
+      "sha256": "eefd8e5b7ffa16843649d16fd5dc27c7bfd7d773dc4e2f8d0b7a67274238e423",
+      "bytes": 104590816,
+      "kind": "binary",
+      "target": "darwin-x64",
+      "verification": {
+        "status": "VERIFIED",
+        "mode": "full-runtime",
+        "hostTarget": "darwin-x64"
+      }
+    },
+    {
+      "name": "aidlc-linux-arm64",
+      "sha256": "b8d3e5d0b0b2900bdac3a62309a35ba16771e456c87aeabb984206414bcc5c3a",
+      "bytes": 115657720,
+      "kind": "binary",
+      "target": "linux-arm64",
+      "verification": {
+        "status": "VERIFIED",
+        "mode": "full-runtime",
+        "hostTarget": "linux-arm64"
+      }
+    },
+    {
+      "name": "aidlc-linux-arm64-musl",
+      "sha256": "4e0cf876c56e728e012afa89d768e44a86a2b7779974e339f77d017528be3012",
+      "bytes": 108076136,
+      "kind": "binary",
+      "target": "linux-arm64-musl",
+      "verification": {
+        "status": "UNVERIFIED",
+        "mode": "inspection-only",
+        "hostTarget": "linux-arm64"
+      }
+    },
+    {
+      "name": "aidlc-linux-x64",
+      "sha256": "d81e4511290a5b0d94143da73633abe17abe4e1d9654f82d81a8c516c087a439",
+      "bytes": 115546288,
+      "kind": "binary",
+      "target": "linux-x64",
+      "verification": {
+        "status": "VERIFIED",
+        "mode": "full-runtime",
+        "hostTarget": "linux-x64"
+      }
+    },
+    {
+      "name": "aidlc-linux-x64-musl",
+      "sha256": "293823d3fa440a5f2a7378f01335469a1a4d0eeb10015efe89da922d633bac33",
+      "bytes": 109135272,
+      "kind": "binary",
+      "target": "linux-x64-musl",
+      "verification": {
+        "status": "UNVERIFIED",
+        "mode": "inspection-only",
+        "hostTarget": "linux-x64"
+      }
+    },
+    {
+      "name": "aidlc-runtime-2.11.5.tar.gz",
+      "sha256": "5812f60f263b6b41d555bc57040c33c803100476a8378075bcd1568b48f69bed",
+      "bytes": 28156073,
+      "kind": "runtime"
+    },
+    {
+      "name": "aidlc-windows-x64.exe",
+      "sha256": "eab3722af50280ddd62c82231ea5676eb8e8d0f098e6c3173283e6e39ee890f9",
+      "bytes": 121728000,
+      "kind": "binary",
+      "target": "windows-x64",
+      "verification": {
+        "status": "VERIFIED",
+        "mode": "full-runtime",
+        "hostTarget": "windows-x64"
+      }
+    },
+    {
+      "name": "install.ps1",
+      "sha256": "0952a15dd821349af3a0311b375d4a9af4d0b31b81f470b762f3bd1ca4212fd2",
+      "bytes": 31654,
+      "kind": "installer"
+    },
+    {
+      "name": "install.sh",
+      "sha256": "83beb949f23156fa5f60baadf8239e93dc186e7ba74f4a043620ebe966434ecf",
+      "bytes": 20122,
+      "kind": "installer"
+    }
+  ],
+  "capabilities": [
+    "root-lifecycle"
+  ]
+}

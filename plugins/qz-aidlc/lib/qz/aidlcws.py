@@ -15,6 +15,7 @@ specifications live in the records, so they are in version control by constructi
 
     qz aidlc setup [FOLDER] [--key QZ] [--space default]   lay the workspace out (never overwrites a file)
     qz aidlc check [FOLDER] [--json]                         where each output goes, and whether git agrees
+    qz aidlc engine status|check|install|upgrade|guardrails  AWS's engine, pinned and kept current (aidlc_engine.py)
 """
 from __future__ import annotations
 
@@ -245,6 +246,10 @@ def markdown(r: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["engine"]:                            # AWS's engine: the pin, the upstream check, AWS's installer
+        from . import aidlc_engine
+        return aidlc_engine.main(argv[1:])
     ap = argparse.ArgumentParser(prog="qz aidlc", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("action", choices=["setup", "check"])
     ap.add_argument("folder", nargs="?", default=".")
@@ -265,6 +270,12 @@ def main(argv: list[str] | None = None) -> int:
         if r["git_init"]:
             print("Started a git repository on master. Create the shared repository, push this folder to it, and protect master.")
         print(f"Jira key: {r['key'] or 'none yet (qz practices set jira_key <KEY> --yes)'}. Next: qz aidlc check")
+        from . import aidlc_engine
+        s = aidlc_engine.status(Path(a.folder))
+        if not s["ok"]:
+            has = f"has {s['workspace']}, {s['state']}" if s["workspace"] else "has no AWS AI-DLC engine yet"
+            print(f"AWS AI-DLC: this workspace {has}; the Studio pins {s['pin']}. "
+                  "qz aidlc engine install installs it with AWS's own installer, checked against the pinned checksums.")
         return 0
     r = check(Path(a.folder))
     print(json.dumps(r, indent=2) if a.json else markdown(r), end="" if not a.json else "\n")

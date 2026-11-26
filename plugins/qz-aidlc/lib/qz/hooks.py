@@ -161,7 +161,8 @@ def user_prompt(p: dict) -> dict | None:
         what = "a payment card number" if "CARD" in pii[0].rule else "a national ID number"
         return {"decision": "block", "reason": f"{tag('qz-guard')} your message contains what looks like {what} ({pii[0].rule}), so it was not sent: "
                                                "the Studio never sends it to a model. Ask again without it, or with the number masked."}
-    from . import midrun
+    from . import midrun, workflows
+    _quiet(workflows.remember_prompt, proj, text)        # the run this starts takes its workflow from these words
     mid = _quiet(midrun.on_prompt, proj, led, text, p.get("transcript_path"))
     ledger.on_prompt(led)
     _quiet(writes.on_prompt, led, text)
@@ -176,8 +177,9 @@ def user_prompt(p: dict) -> dict | None:
     note = None
     if led.get("last_status") != key:
         led["last_status"] = key
+        wf = (led.get("workflow") or {}).get("name")
         note = (f"{tag('qz-ledger')} Run {led['run_id']} · lane {led['lane']} · stage {led['stage']} · stage tokens {used:,}/{lim:,}"
-                + (f" · tests {tests}" if tests else "") + "." + (f" Records: {recs}." if recs else ""))
+                + (f" · workflow {wf}" if wf else "") + (f" · tests {tests}" if tests else "") + "." + (f" Records: {recs}." if recs else ""))
     rules = None
     if led.get("last_rules_stage") != led["stage"]:
         from . import learn

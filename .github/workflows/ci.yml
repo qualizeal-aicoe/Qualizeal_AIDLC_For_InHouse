@@ -5,7 +5,8 @@
 # the guard red-team; the doctor; Claude Code's own plugin check; the bootstrap attendees run (check only);
 # the RAG demo rehearsed stage by stage;
 # and each starter built and tested with the offline stub (no keys, no model spend); the layer for Cursor, Codex, Copilot,
-# opencode and Kiro installed in one project, its doctor, and a starter made through it; each agent starter's gold set through
+# opencode and Kiro installed in one project, its doctor, and a starter made through it; the comparison with AWS AI-DLC
+# checked row by row against a fresh read-only clone of AWS's repository at the pinned release; each agent starter's gold set through
 # the real model gateway against stand-in providers; and every cloud template for every starter linted, policy-scanned,
 # validated and planned with no cloud account (nothing is ever applied); a solution composed on each agent starter, its
 # own GitHub workflow run step by step and its three pipelines checked against their platforms' schemas. On a release
@@ -309,6 +310,25 @@ jobs:
           cd "$RUNNER_TEMP/h"
           uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 .claude/qz/scripts/qz.py build new langgraph "$RUNNER_TEMP/proj" --name "Order Support"
           cd "$RUNNER_TEMP/proj" && uv sync --locked --python 3.12 && uv run -m pytest -q tests
+
+  comparison:
+    # docs/COMPARISON.md against both sides: each Studio claim names a test in the suite this workflow runs, and each
+    # AWS claim is in AWS's own words in its repository at the release the Studio pins, cloned here fresh. The clone is
+    # read as data: nothing in it is installed or run, and git runs none of its hooks.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: AWS AI-DLC at the pinned release, read only
+        shell: bash
+        run: |
+          set -eu
+          tag=$(python -I -c "import json; print(json.load(open('plugins/qz-aidlc/policy/qz-aidlc-pin.json'))['tag'])")
+          git -c core.hooksPath=/dev/null clone -q --depth 1 --branch "$tag" https://github.com/awslabs/aidlc-workflows "$RUNNER_TEMP/aws-aidlc"
+      - name: Every row of the comparison proved on both sides
+        run: python -I -B -X utf8 plugins/qz-aidlc/scripts/qz.py comparison . --aws "$RUNNER_TEMP/aws-aidlc" --gate
 
   gateway:
     # Each agent starter's gold set through the real LiteLLM proxy against stand-in providers, with traces to a stand-in
