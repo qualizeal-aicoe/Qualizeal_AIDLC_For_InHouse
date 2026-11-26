@@ -1,7 +1,9 @@
 # Publishes each release by itself. When the checks pass on main for a commit whose plugin version has no release yet,
-# this builds the plugin zips from that commit, tags it v<version>, publishes the release with that version's section
-# of CHANGELOG.md as its notes, and starts the tag's full check (macOS and every container). A version that already
-# has a release is left alone, so a merge that does not change the version publishes nothing.
+# this builds the plugin zips from that commit, writes their SHA-256 list, has GitHub sign build provenance for each
+# zip (so anyone can check a zip came from this workflow and this commit), tags it v<version>, publishes the release
+# with that version's section of CHANGELOG.md as its notes, and starts the tag's full check (macOS and every
+# container). A version that already has a release is left alone, so a merge that does not change the version
+# publishes nothing.
 name: release
 on:
   workflow_run:
@@ -9,15 +11,18 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
-permissions:
-  contents: write
-  actions: write
+permissions: {}
 concurrency: release
 jobs:
   publish:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write        # the tag and the release
+      actions: write         # the tag's full check
+      id-token: write        # build provenance: the workflow's identity, for the signature
+      attestations: write    # build provenance: kept with the repository
     env:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -45,11 +50,24 @@ jobs:
         run: |
           python3 -I -X utf8 .github/scripts/build_release.py notes "$VERSION" "$RUNNER_TEMP/notes.md"
           python3 -I -X utf8 .github/scripts/build_release.py build "$RUNNER_TEMP/dist"
+          python3 -I -X utf8 .github/scripts/build_release.py sums "$RUNNER_TEMP/dist"
+      - name: Build provenance for each zip
+        if: steps.v.outputs.new == 'true'
+        id: provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-checksums: ${{ runner.temp }}/dist/SHA256SUMS
+      - name: The provenance bundle beside the zips
+        if: steps.v.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: cp "$BUNDLE" "$RUNNER_TEMP/dist/qz-studio-$VERSION.intoto.jsonl"
       - name: Publish the release
         if: steps.v.outputs.new == 'true'
         env:
           VERSION: ${{ steps.v.outputs.version }}
-        run: gh release create "v$VERSION" --target "$SHA" --title "QualiZeal AI-DLC Studio $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/dist/*.zip
+        run: gh release create "v$VERSION" --target "$SHA" --title "QualiZeal AI-DLC Studio $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/dist/*.zip "$RUNNER_TEMP/dist/SHA256SUMS" "$RUNNER_TEMP/dist/qz-studio-$VERSION.intoto.jsonl"
       - name: The tag's full check (macOS and every container)
         if: steps.v.outputs.new == 'true'
         env:

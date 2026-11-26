@@ -3,12 +3,15 @@
   build_release.py version              the plugin's version, from plugins/qz-aidlc/.claude-plugin/plugin.json
   build_release.py notes VERSION FILE   that version's section of CHANGELOG.md, written to FILE (fails if missing)
   build_release.py build DIR            qz-aidlc-<version>.zip and qz-console-<version>.zip, written to DIR
+  build_release.py sums DIR             SHA256SUMS in DIR: one line per zip, as `sha256sum -c` reads it, which is also
+                                        the list the release's build provenance is made for
 
 The plugin zip is what Customize > Plugins > Upload plugin takes: one plugin.json at the zip root, the third-party
 credits and licences inside, and a release manifest (MANIFEST.sha256) that the plugin's own integrity module writes
 and then verifies. Nothing from run state, caches, local notes or secrets files goes into either zip."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -89,6 +92,16 @@ def build(dest: Path) -> list[Path]:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def sums(dest: Path) -> Path:
+    """The release's checksum list: each zip's SHA-256 and name, sorted by name."""
+    zips = sorted(Path(dest).glob("*.zip"))
+    if not zips:
+        raise SystemExit(f"no zips in {dest}")
+    out = Path(dest) / "SHA256SUMS"
+    out.write_text("".join(f"{hashlib.sha256(z.read_bytes()).hexdigest()}  {z.name}\n" for z in zips), encoding="utf-8", newline="\n")
+    return out
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["version"]:
         print(version())
@@ -96,6 +109,8 @@ def main(argv: list[str]) -> int:
         Path(argv[2]).write_text(notes(argv[1]), encoding="utf-8")
     elif argv[:1] == ["build"] and len(argv) == 2:
         build(Path(argv[1]))
+    elif argv[:1] == ["sums"] and len(argv) == 2:
+        print(sums(Path(argv[1])).read_text(encoding="utf-8"), end="")
     else:
         print(__doc__)
         return 2

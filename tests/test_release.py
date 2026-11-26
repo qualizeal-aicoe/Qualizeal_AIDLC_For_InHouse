@@ -190,3 +190,30 @@ def test_releases_and_tidying_run_by_themselves_and_only_after_the_checks():
     ci = (wf / "ci.yml").read_text(encoding="utf-8")
     assert 'HEAD_REF: ${{ github.head_ref }}' in ci and 'case "$HEAD_REF" in release/*) mac=yes' in ci
     assert "${{ github.head_ref }}" not in ci.replace("HEAD_REF: ${{ github.head_ref }}", ""), "branch names reach the shell as data"
+
+
+def test_each_release_zip_has_its_sha256_and_build_provenance_github_signs(tmp_path):
+    """1.14.0: a release publishes its zips' SHA-256 list and GitHub's signed build provenance for each zip, so anyone
+    can check a zip came from this repository's release workflow and that commit (gh attestation verify)."""
+    import yaml
+    rel = yaml.safe_load((REPO / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8"))
+    job = rel["jobs"]["publish"]
+    assert rel["permissions"] == {} and job["permissions"] == {"contents": "write", "actions": "write", "id-token": "write", "attestations": "write"}
+    steps = [s.get("name", "") for s in job["steps"]]
+    build, sign, bundle, publish = (steps.index(n) for n in ("The notes and the plugin zips", "Build provenance for each zip",
+                                                             "The provenance bundle beside the zips", "Publish the release"))
+    assert build < sign < bundle < publish, "the list is made from the built zips, signed, then published with them"
+    assert "build_release.py sums" in job["steps"][build]["run"]
+    att = job["steps"][sign]
+    assert att["uses"] == "actions/attest-build-provenance@v4" and att["with"] == {"subject-checksums": "${{ runner.temp }}/dist/SHA256SUMS"}
+    assert att["if"] == "steps.v.outputs.new == 'true'" and att["id"] == "provenance"
+    up = job["steps"][publish]["run"]
+    assert up.startswith('gh release create "v$VERSION"') and '"$RUNNER_TEMP"/dist/*.zip "$RUNNER_TEMP/dist/SHA256SUMS" "$RUNNER_TEMP/dist/qz-studio-$VERSION.intoto.jsonl"' in up
+    script = REPO / ".github" / "scripts" / "build_release.py"
+    for name, body in (("qz-aidlc-9.9.9.zip", b"plugin"), ("qz-console-9.9.9.zip", b"console")):
+        (tmp_path / name).write_bytes(body)
+    r = subprocess.run([sys.executable, "-I", str(script), "sums", str(tmp_path)], capture_output=True, text=True, encoding="utf-8")
+    want = "".join(f"{hashlib.sha256(b).hexdigest()}  {n}\n" for n, b in (("qz-aidlc-9.9.9.zip", b"plugin"), ("qz-console-9.9.9.zip", b"console")))
+    assert r.returncode == 0 and r.stdout == want and (tmp_path / "SHA256SUMS").read_bytes() == want.encode()
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    assert "gh attestation verify" in readme and "sha256sum -c SHA256SUMS" in readme

@@ -300,8 +300,8 @@
     {
       "id": "QZ-RECORDS-WRITE",
       "tool": "shell",
-      "match": "(>{1,2}|\\btee\\b|\\b(rm|mv|cp|truncate|sed\\s+-i)\\b)[^\\n;&|]*\\.qz[\\\\/](audit|runs|outputs|board|golive)[\\\\/]",
-      "message": "The audit chain, run ledgers, approved outputs, the board and the go-live sign-offs under .qz/ are written only by the QualiZeal tools."
+      "match": "(>{1,2}|\\btee\\b|\\b(rm|mv|cp|truncate|sed\\s+-i)\\b)[^\\n;&|]*(\\.qz[\\\\/](audit|runs|outputs|board|golive)[\\\\/]|docs[\\\\/]reviews[\\\\/]receipts\\.jsonl)",
+      "message": "The audit chain, run ledgers, approved outputs, the board and the go-live sign-offs under .qz/, and the review receipts in docs/reviews/, are written only by the QualiZeal tools."
     },
     {
       "id": "QZ-BOARD-WRITE",
@@ -821,7 +821,7 @@
       "(^|/)\\.qz/(secrets/|secrets\\.json$|repos\\.json$)",
       "(^|/)\\.qz/(audit|runs|outputs)/",
       "(?i)Pricing[_ ]?Work[_ ]?Sheet.*\\.xls[xm]?$",
-      "(^|/)\\.qz/golive/signoffs\\.jsonl$",
+      "(^|/)\\.qz/golive/signoffs\\.jsonl$", "(^|/)docs/reviews/receipts\\.jsonl$",
       "(^|/)tests/qz/tracker\\.json$"
     ],
     "secretPatterns": [
