@@ -9,6 +9,7 @@ The evidence cell names what proves the control, in backticks, and the check fin
   `gold:<id>`        a case in evals/gold.jsonl (it runs in CI and fails the build when the control breaks)
   `file:<path>`      a file in the project; `file:a|b|c` when it lives in a different place per language
   `check:<name>`     a Studio check that runs in CI: guardrails, aiact, stack, cost, shape, golive or evals
+  `test:<file>::<name>`  a test in the project's own suite: the file must define it (it runs in CI with the rest)
   `when:<path>`      the row applies only when that path exists (the knowledge service, for example)
   `na:<why>`         the risk was considered and does not apply here, and why (it counts towards the coverage)
 A row whose evidence cannot be found fails, so the table never claims more than the project proves. The table must
@@ -34,7 +35,7 @@ CHECKS = {"guardrails", "aiact", "stack", "cost", "shape", "golive", "evals"}
 OWASP = [f"LLM{n:02d}" for n in range(1, 11)]
 ARTICLES = ["9", "10", "11", "12", "13", "14", "15", "50"]
 NIST = ["GOVERN", "MAP", "MEASURE", "MANAGE"]
-TOKEN = re.compile(r"`(gold|file|check|when|na):([^`]+)`")
+TOKEN = re.compile(r"`(gold|file|check|test|when|na):([^`]+)`")
 
 
 def _gold(root: Path) -> set[str]:
@@ -47,6 +48,31 @@ def _gold(root: Path) -> set[str]:
             except json.JSONDecodeError:
                 continue
     return ids
+
+
+def found(root: Path, kind: str, val: str, gold: set[str]) -> tuple[bool, str]:
+    """One item of evidence: whether the project holds it, and what proves it or what is missing."""
+    val = val.strip()
+    if kind == "gold":
+        return val in gold, f"gold case {val}" + ("" if val in gold else " is not in evals/gold.jsonl")
+    if kind == "file":
+        hit = next((p.strip() for p in val.split("|") if (root / p.strip()).exists()), None)
+        return bool(hit), hit or f"none of {val} exists"
+    if kind == "check":
+        return val in CHECKS, f"qz {val}" if val in CHECKS else f"unknown check {val!r}"
+    if kind == "test":
+        path, _, name = (x.strip() for x in val.partition("::"))
+        name = name.split("::")[-1].strip()
+        f = root / path
+        if not name or not f.is_file():
+            return False, f"{val} names no test" if not name else f"no test file {path}"
+        src = f.read_text(encoding="utf-8", errors="replace")
+        n = re.escape(name)
+        pat = (rf"^\s*(?:async\s+)?def\s+{n}\s*\(" if f.suffix == ".py"
+               else rf"""["'`]{n}["'`]|\b(?:func|fn|void|def|public|async)\b[^\n]*\b{n}\s*\(""")
+        ok = bool(re.search(pat, src, re.M))
+        return ok, f"test {path}::{name}" if ok else f"{path} defines no test {name}"
+    return False, f"unknown evidence {kind!r}"
 
 
 def parse(text: str) -> list[dict]:
@@ -91,16 +117,12 @@ def audit(root: Path) -> dict:
             continue
         problems, proof = [], []
         for kind, val in TOKEN.findall(ev):
-            val = val.strip()
-            if kind == "gold":
-                (proof if val in gold else problems).append(f"gold case {val}" + ("" if val in gold else " is not in evals/gold.jsonl"))
-            elif kind == "file":
-                hit = next((p for p in val.split("|") if (root / p.strip()).exists()), None)
-                (proof if hit else problems).append(f"{hit}" if hit else f"none of {val} exists")
-            elif kind == "check":
-                (proof if val in CHECKS else problems).append(f"qz {val}" if val in CHECKS else f"unknown check {val!r}")
+            if kind in ("when", "na"):
+                continue
+            ok, what = found(root, kind, val, gold)
+            (proof if ok else problems).append(what)
         if not proof and not problems:
-            problems.append("names no evidence: add `gold:`, `file:` or `check:` items")
+            problems.append("names no evidence: add `gold:`, `file:`, `check:` or `test:` items")
         rows.append({**r, "status": "fail" if problems else "pass", "problems": problems, "proof": proof})
     live = [r for r in rows if r["status"] in ("pass", "fail")]
     counted = [r for r in rows if r["status"] != "n/a"]                     # a considered risk counts towards the coverage

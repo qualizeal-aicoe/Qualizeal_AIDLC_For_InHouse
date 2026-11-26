@@ -1472,6 +1472,60 @@
       },
       "expect": null,
       "rule": null
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "uv run -q --no-project --python \">=3.11,<3.14\" python -I -B -X utf8 \"/plug/scripts/qz.py\" gate approve design --why \"the design is fine\""
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-WORKFLOW"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 .claude/qz/scripts/qz.py workflow set express --why 'just a typo'"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-WORKFLOW"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 .claude/qz/scripts/qz.py workflow plan"
+      },
+      "expect": null
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 .claude/qz/scripts/qz.py trace --story RD-15"
+      },
+      "expect": null
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 .claude/qz/scripts/qz.py eval candidates approve prod-run-7f3a --why 'it was wrong'"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-GOLD-CANDIDATE"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 .claude/qz/scripts/qz.py aidlc engine install ."
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-AIDLC-ENGINE"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 qz.py aidlc engine upgrade 2.11.5 --from /tmp/rel"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-AIDLC-ENGINE"
     }
   ],
   "injection_cases": [

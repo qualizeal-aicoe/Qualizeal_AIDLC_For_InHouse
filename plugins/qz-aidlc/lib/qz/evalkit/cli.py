@@ -1,4 +1,5 @@
 """qz eval init | lint | run | replay | compare | judge-pack | judge-merge | calibrate | report | monitor | route | studio | tune
+        | harvest | candidates
 
 The mandate: every agentic system is evaluated at three levels (tool, response, outcome; see checks.py) before it
 ships, in CI on every change, and watched at the same three levels in production (qz eval monitor; see monitor.py)."""
@@ -6,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from . import runner
@@ -113,6 +115,9 @@ def main(name: str, rest: list[str]) -> None:
     if rest[:1] == ["tune"]:                                  # DSPy proposes a prompt; the gold set decides (tune.py)
         from . import tune
         return tune.main(rest[1:])
+    if rest[:1] in (["harvest"], ["candidates"]):             # production failures become gold cases (harvest.py)
+        from . import harvest
+        sys.exit(harvest.main(rest[1:], candidates=rest[0] == "candidates"))
     ap = argparse.ArgumentParser(prog="qz eval")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init")

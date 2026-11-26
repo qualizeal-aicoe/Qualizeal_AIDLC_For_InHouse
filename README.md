@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.12.0
+# QualiZeal AI-DLC Studio · 1.13.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -318,6 +318,19 @@ Code. The full table, with each gap a tool's own tracker reports, is in [docs/HA
 The kit in `.claude/qz/` leaves the starters out, to stay small, and takes them from the Studio that installed it, so
 a starter made from any of these tools is the one Claude Code makes.
 
+## The Studio and AWS AI-DLC
+
+The Deliver lane runs AWS AI-DLC's own engine, pinned to AWS's latest stable release and checked every week for a
+newer one, so what AWS's engine does for a delivery the Studio does too. [docs/COMPARISON.md](docs/COMPARISON.md)
+compares the two capability by capability. Of 22 capabilities, the Studio is ahead on 9, AWS on 4, and they are even
+on 9. The Studio leads on evals of the AI system it builds, production failures that become regression tests, the
+guard, keys, controls for regulators, agent starters, work beyond delivery, trackers and mobile apps. AWS leads on its
+stage protocol in every tool it runs in, proof of what was reviewed, signed releases and building in parallel.
+
+Every Studio claim on that page names the test that proves it, and every AWS claim is in AWS's own words at the pinned
+release or is a term its documents never use. `qz comparison --aws <checkout> --gate` checks each row in CI against a
+fresh checkout of AWS's repository, which is read and never run.
+
 ## With and without the Studio
 
 Four tasks (a fix, a feature, a review and a RAG change) run in plain Claude Code and in Claude Code with the Studio,
@@ -325,7 +338,7 @@ on the same model, prompt, tools and spending cap, scored by tests the session n
 its review names. Run it from the Actions tab (**benchmark**, **Run workflow**, with an `ANTHROPIC_API_KEY` secret);
 the results come back as a pull request.
 
-It has not yet run against a model: there is no key where 1.12.0 was built. A scripted stand-in, which does the same
+It has not yet run against a model: there is no key where 1.12.0 or 1.13.0 was built. A scripted stand-in, which does the same
 work in both conditions, measured what the Studio adds before any model answers: 3,362 tokens on the first request
 (25% more, most of it the descriptions of its 19 agents and 15 of its skills) and 1.4 to 2.6 seconds of hooks per
 session. Those are the places it did worse. The tasks, the method and every number are in
@@ -403,22 +416,24 @@ a playbook, with this video and the others.
 
 ## What was run, and what was not
 
-Run on 26 November 2026 for 1.12.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
+Run on 26 November 2026 for 1.13.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
 request; when the pull request opens, CI runs all of it again on Windows, Linux and macOS:
-- **The Studio's tests**: 673 passed and 3 skipped (the two that need the internal pricing workbook, and the tuning run
-  that needs DSPy), 43 of them new in 1.12.0.
-- **The layer for the other tools**, all five installed in one project: a second install changing nothing; the doctor
-  running each tool's hook command as its config file holds it, refusing `git push --force origin main` and allowing
-  `git status` in all five, and Node checking the opencode plugin; the `langgraph` starter made through the project's
-  kit, the same files the Studio makes, and its 86 tests passing. Not run: the tools themselves, since none is
-  installed here and each needs a sign-in.
-- **The benchmark with and without the Studio**, against the stand-in only (there is no key here): Claude Code
-  2.1.332, three runs of each task in each condition. The Studio added 3,362 tokens to the first request (25%) and 1.4
-  to 2.6 seconds per session; every score was 100% in both, as the stand-in does the same work. Not run: a model.
-- **The guard's red-team**, 198 of 198. The Studio's own evals: tool 253 of 253, response 9 of 9, outcome 13 of 13.
-  The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,989
-  tokens. The guide's 39 pages built with `--check`.
-- 1.11.0 ran here the same way earlier that day: 630 Studio tests; the CopilotKit page's suite in Chrome, 10 of 10;
+- **The Studio's tests**: 741 passed and 3 skipped (the two that need the internal pricing workbook, and the tuning run
+  that needs DSPy), 68 of them new in 1.13.0.
+- **The comparison with AWS AI-DLC**: 22 of 22 rows proved on both sides, against a read-only clone of AWS's
+  repository at v2.11.5. Nothing in the clone was run.
+- **AWS AI-DLC's releases**: the upstream check read AWS's tags and found 2.11.5 (25 November 2026), with 60 changes in
+  its notes, 35 of them touching what the Studio builds on. The pin moved to it from AWS's own `checksums.txt`,
+  `version.json` and installers, each matching. Not run: AWS's installer, since the build never runs downloaded
+  code; the install ran against a stand-in.
+- **The workflow picker**: 49 of 49 requests given their profile or asked about.
+- **The guard's red-team**, 205 of 205. The Studio's own evals: tool 309 of 309 (the 49 requests among them), response
+  9 of 9, outcome 13 of 13. The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the
+  always-loaded context, 7,989 tokens. The guide's 41 pages built with `--check`.
+- 1.12.0 ran here the same way earlier that day: 673 Studio tests; the layer for the other five tools installed in one
+  project, its doctor running each tool's hook command, and the `langgraph` starter made through the project's kit
+  with its 86 tests; the benchmark against the stand-in only (3,362 more tokens on the first request, 1.4 to 2.6
+  seconds of hooks per session). 1.11.0 before it: 630 Studio tests; the CopilotKit page's suite in Chrome, 10 of 10;
   LlamaIndex 41 of 43 on the hybrid kit's golden questions; the Agno starter's 88 tests and 24 of 24 gold cases.
   1.10.0 before it: 615 Studio tests and the three mobile apps' own. 1.9.0 the day before: 606 Studio tests; the Refund
   Desk's acceptance suite in Chrome, 11 of 11, recorded as it ran. Each goes through CI with its own pull request.
@@ -507,10 +522,14 @@ Not run:
   depends on where a team deploys.
 - **A person's confirmation of the EU AI Act class**, for the Studio and for each new project. Until someone confirms
   it, the record is a draft and the scorecard says so.
+- **AWS's installer and AWS AI-DLC 2.11.5's engine.** The build never runs downloaded code: the install ran against a
+  stand-in installer, the pin was checked against AWS's release files, and AWS's side of the comparison was read from
+  its repository. A workspace's first `qz aidlc engine install` is the first time AWS's installer runs for it.
 - **A person working in a live Claude Code session with the hooks.** The hooks were started exactly as Claude Code
   starts them, with the input it sends, but no interactive session was recorded.
 - The GitHub agent on GitHub; the status line on a Pro, Max or Ultra sign-in; organisation sync from this repository.
-- Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.9.0 is for Claude Code; they are on the roadmap (1.12.0).
+- Cursor, the Codex CLI, GitHub Copilot, opencode and Kiro themselves. Their hook commands ran with each tool's
+  published payloads, but each tool needs a sign-in and none is installed here.
 - A client's own identity provider. The starters' OIDC checks ran against a test key and the proxy mode against
   headers from a test client; the first sign-in through a client's provider is the real test. One SQLite state
   database serves one machine: several instances need Postgres, which is not built.

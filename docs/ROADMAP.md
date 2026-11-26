@@ -48,7 +48,7 @@ than trusting a leaderboard. A last item comes from ponytail (DietrichGebert, MI
 Claude Code on the same tasks, and publish the result whichever way it goes.
 
 AWS AI-DLC (awslabs/aidlc-workflows, MIT-0) is the method the Deliver lane runs on, and the Studio's shared workspace
-carries its engine. At 2.11.4 (13 November 2026) it runs on seven harnesses (Claude Code, Kiro IDE and CLI, Codex,
+carries its engine. At 2.11.5 (25 November 2026) it runs on seven harnesses (Claude Code, Kiro IDE and CLI, Codex,
 Cursor, opencode and GitHub Copilot) with 33 stages, 11 workflow profiles chosen per request, stage jumps, skips and
 redos, a learning loop that turns a correction into a team rule, and deterministic sensors on each stage's output. The
 Studio is ahead where QualiZeal's work is (production agent runtimes in five languages with evals at three levels as a
@@ -67,7 +67,7 @@ parsed next to the data so Claude works from a small artifact, and every model p
 come with it: releases before 0.13.0 send usage telemetry unless it is switched off, so our templates switch it off
 explicitly, and each model it serves has its own licence, which `qz stack` records before the model is used.
 
-## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0 and 1.12.0
+## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0, 1.12.0 and 1.13.0
 
 | Item | What shipped | How it is checked |
 |---|---|---|
@@ -104,21 +104,23 @@ explicitly, and each model it serves has its own licence, which `qz stack` recor
 | More retrieval and optimisation: LlamaIndex, Agno, DSPy (1.11.0) | LlamaIndex as an option on the hybrid kit's path (`strategy = "llamaindex"`), with access control in the query; the `agno-py` starter; `qz eval tune`, where DSPy proposes a prompt and the gold set decides | LlamaIndex 41 of 43 on the same golden questions and models, the same as hybrid, so an option; Agno's 88 tests and 24 of 24 gold cases; the tuning's decision rule tested with DSPy's DummyLM (not yet run on a model) |
 | Every harness AWS AI-DLC runs on (1.12.0) | `qz harness install`, `uninstall`, `doctor` and `table` for Cursor, the Codex CLI, GitHub Copilot (CLI and VS Code), opencode and Kiro (IDE and CLI): one source projected into each tool's rules, commands, agents, hooks and MCP files, with the kit in `.claude/qz/`; the guard answering in each tool's hook format and refusing changes to its own files; the starters taken from the Studio that installed the kit; a table of what each tool enforces and what is advice | Each tool's documented hook payloads through the guard, answered in that tool's format; the doctor running each tool's hook command for real, a force-push refused and `git status` allowed; the `langgraph` starter made through a project's kit with all five installed, the same files as the Studio makes, its 86 tests passing (also a CI job); the red-team 198 of 198. The tools themselves not run: each needs a sign-in |
 | With and without the Studio (1.12.0) | Four tasks (a fix, a feature, a review, a RAG change) with hidden tests or planted problems; `benchmarks/with-without/run.py` and the `benchmark` workflow, whose results come back as a pull request; a scripted stand-in for a run with no key | Each task fails as given and passes with its reference solution; a review that names nothing, or pastes the diff, scores nothing; a stand-in run end to end in the tests and on each pull request that changes the benchmark. Not yet run against a model (no key here); the stand-in measured what the Studio adds before a model answers |
+| Workflow profiles for the lanes (1.13.0) | Ten profiles (express, bug fix, refactor, feature, infrastructure, security patch, proof of concept, MVP, enterprise, workshop) naming each lane's stages, their depth and the gates that hold, with the merge and the gold set in every one; picked from the request with a confidence floor below which the Studio asks; the plan shown when the run starts; `qz workflow` and `qz gate`, each asking the person first; an approval counted only when the ledger and the audit chain both hold it | A test per profile for its stages and gates; 49 recorded requests each given its profile or asked about; a held gate stops the stage tool, `qz stage` and a jump or skip; a change of profile mid-run keeps the finished stages and the approvals |
+| Sensors that trace the work (1.13.0) | `qz trace` and `qz sensors`: each acceptance criterion to its design, code, test case, gold case and, where it touches money, personal data, access, approval or deletion, a control; required sections; sourced claims; the project's own lint. Advisory unless `.qz/sensors.json` makes one block at a gate | A seeded project where each kind of gap is found and named; a clean one passes; a blocking sensor stops its gate and says what to fix |
+| Production failures become gold cases (1.13.0) | `qz eval harvest` and `qz eval candidates`: each failed, ungrounded or badly labelled production run a candidate gold case with its masked input and the checks it broke, joining the gold set only with a person's yes | A labelled failure that becomes a case failing the build before the fix and passing after it; a candidate that would still hold a number is refused; the guard asks before an approval |
+| AWS AI-DLC kept current (1.13.0) | The pin moved to AWS's latest stable release, 2.11.5 (25 November 2026), the day after it shipped, as one reviewed change: its notes read, and the one change that touched us (`aidlc config` now exits 5 in a project set up with a newer release) handled. `qz aidlc engine` status, check, install (AWS's installer, run only when it matches the pinned SHA-256, for any of its seven harnesses), upgrade and guardrails; `qz doctor` and the weekly `aidlc-upstream` workflow say when AWS ships a newer one | The pin checked against AWS's recorded release files; the check against recorded tags and notes; an upgrade refused from a file that does not match AWS's checksums; an install through a stand-in installer that puts the guardrails back, and runs nothing when the installer differs. AWS's real installer is not run here |
+| The comparison with AWS AI-DLC (1.13.0) | `docs/COMPARISON.md` and a README section: 22 capabilities, the Studio ahead on 9, AWS on 4, even on 9; `qz comparison` checks each row the way `qz controls` checks a controls table | Each Studio claim names a test that exists; each AWS claim is in AWS's words at the pinned release, or a term its documents never use, checked in CI against a fresh read-only clone; a row where AWS is ahead must quote AWS; the counts must match the rows; a new pin reopens the page |
 
-## Next: 1.13 onward
+## Next: 1.14 onward
 
-1.13.0: ahead of AWS AI-DLC on its own ground: workflow profiles, sensors that trace the work end to end, production
-failures turned into gold cases, their engine kept current, and the comparison with its evidence. The with-and-without
-benchmark runs against a model once the repository holds an API key (the `benchmark` workflow); its numbers are added
-to `benchmarks/with-without/results/` with the date, the Studio's worse ones included.
+1.14.0 closes the two places where [docs/COMPARISON.md](COMPARISON.md) shows AWS ahead in the Studio's own layer. The
+other two are the delivery engine's own work, and stay there (see Not planned). The with-and-without benchmark runs
+against a model once the repository holds an API key (the `benchmark` workflow); its numbers are added to
+`benchmarks/with-without/results/` with the date, the Studio's worse ones included.
 
 | Item | What we build | Done means |
 |---|---|---|
-| Workflow profiles for the lanes (1.13.0) | A profile per kind of work (express, feature, bug fix, refactor, infrastructure, security patch, proof of concept, MVP, enterprise, workshop) naming the stages each lane runs, how deep, and which gates hold; picked from the request by a rule and the person's words, shown before the first stage, changed at any time | A test per profile for its stages and gates; a gold set of requests each given the right profile or asked about; a change of profile mid-run keeps the finished stages |
-| Sensors that trace the work (1.13.0) | Deterministic checks on each stage's output, advisory unless a team makes one block at a gate: every requirement reaches a design, code, a test case, a gold case and a control; required sections present; claims with their sources; lint and type checks the project already has. `qz trace` shows the matrix and the gaps | A seeded project where each kind of gap is found and named; a clean one passes; a blocking sensor stops its gate and says what to fix |
-| Production failures become gold cases (1.13.0) | From the live monitor's sample and labels, each failed or ungrounded production run becomes a candidate gold case with its masked input and the checks it broke, kept only after a person approves it, so every incident becomes a regression test | A test where a labelled failure becomes a case that fails the build before the fix and passes after it; no unmasked number or key in any candidate |
-| AWS AI-DLC kept current (1.13.0) | The workspace pins AWS's engine at its latest stable release (2.11.4), installed by AWS's own installer with its checksums; `qz doctor` and a weekly CI check say when AWS ships a newer one and what its notes change for us | The pin and the check tested against recorded release data; an upgrade is one reviewed change with the guardrails re-applied |
-| The comparison with AWS AI-DLC (1.13.0) | A page in the README and the docs: each capability, where the Studio and AWS AI-DLC stand, and the test that proves each of our claims; where AWS is ahead it says so | Every row's evidence is checked by the same mechanism as the controls table, so the page can never claim what the tests do not show |
+| Signed releases (1.14.0) | Each release publishes a SHA-256 list of its zips and GitHub build provenance for each zip, so anyone can check a zip came from this repository's release workflow and that commit | The release workflow's test finds the attestation step with only the permissions it needs, for every zip it publishes, and the list beside them; the README says how to verify a zip |
+| Proof of what was reviewed (1.14.0) | A person's approval at a gate records a receipt in the audit chain: the commit and the fingerprint of the files the approval covers. `qz attest <commit>` says, for each file the commit changed, whether its bytes are ones a receipt approved, and what that rests on: the chain intact, who approved, when | A reviewed change that lands as approved is attested; a file edited after approval is named; a receipt in a broken chain is not trusted, and the report says so |
 
 ## Brought forward into 1.0.0
 
@@ -132,6 +134,11 @@ These three were planned for 1.1 and shipped in 1.0.0 instead.
 
 ## Not planned
 
+- Building Units in parallel in the Studio's own lanes. The Deliver lane runs AWS's engine, which builds Units in
+  parallel by default; the Studio's other lanes make documents a person reviews one stage at a time.
+- An engine of our own to hold stage gates in the other six tools. Their hooks cannot all ask a person or see a stage
+  ([docs/HARNESSES.md](HARNESSES.md)); for delivery work there, `qz aidlc engine install --harness <tool>` sets up
+  AWS's engine, whose stage protocol holds in each.
 - Our own vector database or embedding service: the hybrid kit's CPU models and SQLite stay the default until a
   client's volume says otherwise.
 - AutoGPT-style open-ended agents: no item here runs without limits and an approval gate.

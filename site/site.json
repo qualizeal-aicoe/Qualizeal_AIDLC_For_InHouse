@@ -123,6 +123,10 @@
           "nav": "The harness"
         },
         {
+          "file": "reference/workflows.md",
+          "nav": "Workflow profiles, gates and sensors"
+        },
+        {
           "file": "reference/other-tools.md",
           "nav": "Cursor, Codex, Copilot, opencode, Kiro"
         },
@@ -174,6 +178,10 @@
         {
           "file": "governance/with-without.md",
           "nav": "With and without the Studio"
+        },
+        {
+          "file": "governance/comparison.md",
+          "nav": "The Studio and AWS AI-DLC"
         }
       ]
     },
@@ -204,6 +212,8 @@
     "docs/GITHUB-AGENT.md": "reference/github-agent.md",
     "docs/ROADMAP.md": "releases.md",
     "CHANGELOG.md": "releases.md",
-    "plugins/qz-aidlc/skills/qz-help/commands.md": "reference/commands.md"
+    "plugins/qz-aidlc/skills/qz-help/commands.md": "reference/commands.md",
+    "docs/COMPARISON.md": "governance/comparison.md",
+    "docs/WORKFLOWS.md": "reference/workflows.md"
   }
 }

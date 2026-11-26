@@ -1,0 +1,47 @@
+{
+  "$comment": "Sections each record needs, by kind: a record is matched by its file name (a regular expression), and each need is a regular expression one of its headings must match. A team adds kinds and needs in .qz/sensors.json under \"sections\", and makes sensors block at gates under \"block\" ({\"trace\": [\"design\"]}).",
+  "sections": {
+    "requirements": {
+      "files": [
+        "requirements",
+        "^story\\.md$",
+        "user-stor"
+      ],
+      "need": [
+        "acceptance criteria|acceptance"
+      ]
+    },
+    "test-design": {
+      "files": [
+        "test-design",
+        "test-plan",
+        "test-strategy"
+      ],
+      "need": [
+        "approach|strategy|scope",
+        "case"
+      ]
+    },
+    "design": {
+      "files": [
+        "design",
+        "architecture",
+        "adr-"
+      ],
+      "need": [
+        "decision",
+        "risk|trade-?off|consequence"
+      ]
+    },
+    "pull-request": {
+      "files": [
+        "^pull-request\\.md$",
+        "^merge-request\\.md$"
+      ],
+      "need": [
+        "what changed|changes|summary",
+        "how it was tested|testing|tested|evidence"
+      ]
+    }
+  }
+}

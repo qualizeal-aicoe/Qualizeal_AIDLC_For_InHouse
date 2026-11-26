@@ -1,0 +1,517 @@
+{
+  "$comment": "Workflow profiles: which stages each lane runs for a kind of work, how deep, and which gates hold. A profile sets a depth for each kind of stage (run, light or skip) and may name single stages; the gates hold before the first stage of the kinds they name. Two gates hold in every profile: a person merges (the guard refuses an agent's merge) and, in a project with a gold set, the gold set passes before anything ships. The profile is picked from the person's words by the cues below, each a case-insensitive regular expression (a named profile counts 0.97, a strong cue 0.9, a weak one 0.55, combined as 1 - the product of (1 - each)); confidence is the top score times (1 - 0.6 x the runner-up's). Below the floor the Studio asks the person instead of guessing. The AI CoE tunes the cues from the gold set (policy/qz-workflows-gold.jsonl), never from a single run.",
+  "floor": 0.8,
+  "weights": {
+    "named": 0.97,
+    "strong": 0.9,
+    "weak": 0.55
+  },
+  "kinds": {
+    "init": [
+      "workspace-detection",
+      "state-bootstrap",
+      "start",
+      "scaffold"
+    ],
+    "ideation": [
+      "intent-capture",
+      "market-research",
+      "feasibility",
+      "scope-definition",
+      "team-formation",
+      "rough-mockups",
+      "approval-handoff"
+    ],
+    "requirements": [
+      "reverse-engineering",
+      "practices-discovery",
+      "requirements-analysis",
+      "user-stories",
+      "brief",
+      "discovery",
+      "scope"
+    ],
+    "design": [
+      "refined-mockups",
+      "domain-design",
+      "units-generation",
+      "contract-design",
+      "delivery-planning",
+      "functional-design",
+      "nfr-requirements",
+      "nfr-design",
+      "infrastructure-design",
+      "solution",
+      "design",
+      "storyline",
+      "outline",
+      "plan"
+    ],
+    "build": [
+      "code-generation",
+      "build",
+      "draft",
+      "render",
+      "pricing"
+    ],
+    "test": [
+      "build-and-test",
+      "verify"
+    ],
+    "review": [
+      "review"
+    ],
+    "pipeline": [
+      "ci-pipeline",
+      "deployment-pipeline"
+    ],
+    "operate": [
+      "environment-provisioning",
+      "deployment-execution",
+      "observability-setup",
+      "incident-response",
+      "performance-validation",
+      "feedback-optimization"
+    ],
+    "ship": [
+      "deliver"
+    ]
+  },
+  "gates": {
+    "requirements": {
+      "what": "a person approves the requirements and their acceptance criteria",
+      "before_kinds": [
+        "design",
+        "build"
+      ]
+    },
+    "design": {
+      "what": "a person approves the design",
+      "before_kinds": [
+        "build"
+      ]
+    },
+    "test-design": {
+      "what": "a person approves the test cases before they are automated",
+      "before": [
+        "build-and-test"
+      ]
+    },
+    "security-review": {
+      "what": "a security reviewer signs the change off",
+      "before": [
+        "ci-pipeline",
+        "deployment-pipeline",
+        "deployment-execution"
+      ]
+    },
+    "go-live": {
+      "what": "`qz golive --gate` passes: the nine go-live gates, each signed by a named person",
+      "before": [
+        "deployment-execution"
+      ],
+      "check": [
+        "golive",
+        "--gate"
+      ]
+    },
+    "evals": {
+      "what": "the gold set passes (`qz eval run`)",
+      "before": [
+        "ci-pipeline",
+        "deployment-pipeline",
+        "deployment-execution",
+        "deliver"
+      ],
+      "check": [
+        "eval",
+        "run"
+      ],
+      "when": "evals"
+    },
+    "merge": {
+      "what": "a person merges; the guard refuses a merge by an agent",
+      "before": [],
+      "by": "the guard"
+    }
+  },
+  "always": [
+    "merge",
+    "evals"
+  ],
+  "profiles": {
+    "express": {
+      "title": "Express",
+      "for": "a small, low-risk change: copy, a setting, a one-line fix",
+      "aws_plan": "express",
+      "depth": {
+        "ideation": "skip",
+        "requirements": "light",
+        "design": "skip",
+        "build": "run",
+        "test": "run",
+        "review": "light",
+        "pipeline": "skip",
+        "operate": "skip",
+        "ship": "run"
+      },
+      "stages": {
+        "reverse-engineering": "skip",
+        "user-stories": "skip",
+        "practices-discovery": "skip",
+        "functional-design": "light"
+      },
+      "gates": [],
+      "named": [
+        "express"
+      ],
+      "strong": [
+        "\\b(typo|spelling|copy change|wording|rename|one[- ]line|tiny|trivial|small tweak|bump the version|change the (label|text|colou?r|title))\\b",
+        "\\bquick (fix|change|tweak)\\b"
+      ],
+      "weak": [
+        "\\b(small|minor|just|simply|quickly)\\b"
+      ]
+    },
+    "bug-fix": {
+      "title": "Bug fix",
+      "for": "a known defect: understand it, a failing test first, the fix, a regression test",
+      "aws_plan": "bugfix",
+      "depth": {
+        "ideation": "skip",
+        "requirements": "light",
+        "design": "skip",
+        "build": "run",
+        "test": "run",
+        "review": "run",
+        "pipeline": "skip",
+        "operate": "skip",
+        "ship": "run"
+      },
+      "stages": {
+        "reverse-engineering": "run",
+        "user-stories": "skip",
+        "practices-discovery": "skip",
+        "functional-design": "light"
+      },
+      "gates": [],
+      "named": [
+        "bug[- ]?fix",
+        "bugfix"
+      ],
+      "strong": [
+        "\\b(bug|defect|broken|crash(es|ed|ing)?|regression|stack ?trace|exception|500 error|error 500|wrong (total|result|value|answer)|off[- ]by[- ]one)\\b",
+        "\\b(fails?|failing|doesn'?t work|does not work|stopped working|no longer works|cannot|can'?t) [a-z ]{0,30}\\b",
+        "\\b(is|are|was|were|comes? out|shows?|gives?) (wrong|incorrect|broken|empty|blank|missing)\\b"
+      ],
+      "weak": [
+        "\\b(issue|problem|incident|error)\\b",
+        "\\bfix\\b",
+        "\\bfix (the|a|this|an|it)\\b"
+      ]
+    },
+    "refactor": {
+      "title": "Refactor",
+      "for": "better code with the same behaviour: the tests that pin it, the change, the same tests passing",
+      "aws_plan": "refactor",
+      "depth": {
+        "ideation": "skip",
+        "requirements": "light",
+        "design": "light",
+        "build": "run",
+        "test": "run",
+        "review": "run",
+        "pipeline": "skip",
+        "operate": "skip",
+        "ship": "run"
+      },
+      "stages": {
+        "reverse-engineering": "run",
+        "functional-design": "run",
+        "user-stories": "skip",
+        "refined-mockups": "skip",
+        "nfr-requirements": "skip",
+        "nfr-design": "skip",
+        "infrastructure-design": "skip",
+        "contract-design": "skip"
+      },
+      "gates": [
+        "design"
+      ],
+      "named": [
+        "refactor(ing)?"
+      ],
+      "strong": [
+        "\\b(refactor(ing)?|clean(ing)? up|tidy|restructure|extract (a |the )?(function|method|class|module)|split (the|this) (module|file|class)|reduce duplication|tech(nical)? debt|without changing (the )?behaviou?r)\\b"
+      ],
+      "weak": [
+        "\\b(simplify|readab(le|ility)|maintainab(le|ility)|reorganis(e|ing)|reorganiz(e|ing))\\b"
+      ]
+    },
+    "feature": {
+      "title": "Feature",
+      "for": "a production feature: requirements, design, code, tests and the pipeline",
+      "aws_plan": "feature",
+      "depth": {
+        "ideation": "light",
+        "requirements": "run",
+        "design": "run",
+        "build": "run",
+        "test": "run",
+        "review": "run",
+        "pipeline": "run",
+        "operate": "skip",
+        "ship": "run"
+      },
+      "stages": {
+        "market-research": "skip",
+        "team-formation": "skip",
+        "rough-mockups": "skip",
+        "approval-handoff": "skip",
+        "nfr-requirements": "light",
+        "nfr-design": "light",
+        "infrastructure-design": "light",
+        "deployment-pipeline": "light"
+      },
+      "gates": [
+        "requirements",
+        "design",
+        "test-design"
+      ],
+      "named": [
+        "feature"
+      ],
+      "strong": [
+        "\\b(new (feature|page|screen|endpoint|report|option|flag|field|api)|add (a|an|the) [a-z -]{2,30}(page|screen|endpoint|report|option|button|field|export|filter|api|feature))\\b",
+        "\\b(user story|as a [a-z ]{2,30}, i want)\\b",
+        "\\b(add|implement|build|create|introduce) (a|an|the) (new )?[a-z -]{0,30}(page|screen|endpoint|report|option|button|field|export|filter|api|feature|toggle|setting|dashboard|form|view|workflow|limiter|cache|notification|search|integration|webhook|job)\\b"
+      ],
+      "weak": [
+        "\\b(add|support|allow|enable|let (users?|people)|story)\\b",
+        "\\b(implement|build|create) (a|an|the)\\b"
+      ]
+    },
+    "infrastructure": {
+      "title": "Infrastructure",
+      "for": "environments, infrastructure as code, deployment foundations or cost work",
+      "aws_plan": "infra",
+      "depth": {
+        "ideation": "skip",
+        "requirements": "light",
+        "design": "run",
+        "build": "run",
+        "test": "run",
+        "review": "run",
+        "pipeline": "run",
+        "operate": "light",
+        "ship": "run"
+      },
+      "stages": {
+        "user-stories": "skip",
+        "refined-mockups": "skip",
+        "domain-design": "skip",
+        "functional-design": "skip",
+        "contract-design": "skip",
+        "nfr-requirements": "run",
+        "infrastructure-design": "run",
+        "environment-provisioning": "run",
+        "observability-setup": "run",
+        "incident-response": "skip",
+        "feedback-optimization": "skip"
+      },
+      "gates": [
+        "design",
+        "security-review"
+      ],
+      "named": [
+        "infra(structure)?"
+      ],
+      "strong": [
+        "\\b(terraform|opentofu|bicep|cloudformation|cdk|pulumi|helm|kubernetes|k8s|eks|aks|gke|vpc|subnet|load balancer|iam (role|policy)|landing zone|environment provisioning|autoscal(e|ing)|cloud cost|finops)\\b",
+        "\\b(new|set up|provision) (an? )?(environment|cluster|staging|account)\\b"
+      ],
+      "weak": [
+        "\\b(deploy(ment)?|pipeline|docker|container|cloud|aws|azure|gcp)\\b"
+      ]
+    },
+    "security-patch": {
+      "title": "Security patch",
+      "for": "a CVE or a focused vulnerability: the fix, its test and a security review",
+      "aws_plan": "security-patch",
+      "depth": {
+        "ideation": "skip",
+        "requirements": "light",
+        "design": "skip",
+        "build": "run",
+        "test": "run",
+        "review": "run",
+        "pipeline": "light",
+        "operate": "skip",
+        "ship": "run"
+      },
+      "stages": {
+        "reverse-engineering": "run",
+        "user-stories": "skip",
+        "practices-discovery": "skip",
+        "nfr-requirements": "light",
+        "deployment-execution": "light"
+      },
+      "gates": [
+        "security-review"
+      ],
+      "named": [
+        "security[- ]patch"
+      ],
+      "strong": [
+        "\\bCVE-\\d{4}-\\d{3,}\\b",
+        "\\b(vulnerab(le|ility|ilities)|security (patch|fix|hole|issue|advisory)|exploit(able)?|injection|xss|csrf|ssrf|rce|privilege escalation|leaks? (a |an |the )?([a-z]+ )?(key|token|secret|password|credential)|dependabot|snyk|osv)\\b"
+      ],
+      "weak": [
+        "\\b(security|patch|upgrade (the )?dependenc(y|ies)|harden(ing)?)\\b"
+      ]
+    },
+    "poc": {
+      "title": "Proof of concept",
+      "for": "whether something can work, with the smallest useful build; every shortcut named",
+      "aws_plan": "poc",
+      "depth": {
+        "ideation": "light",
+        "requirements": "light",
+        "design": "skip",
+        "build": "light",
+        "test": "light",
+        "review": "light",
+        "pipeline": "skip",
+        "operate": "skip",
+        "ship": "run"
+      },
+      "stages": {
+        "intent-capture": "run",
+        "feasibility": "run",
+        "market-research": "skip",
+        "team-formation": "skip",
+        "approval-handoff": "skip",
+        "rough-mockups": "skip",
+        "reverse-engineering": "skip",
+        "user-stories": "skip",
+        "functional-design": "light"
+      },
+      "gates": [
+        "requirements"
+      ],
+      "note": "Name every shortcut, security gap and scalability limit, and what production would need.",
+      "named": [
+        "poc",
+        "proof[- ]of[- ]concept"
+      ],
+      "strong": [
+        "\\b(poc|proof[- ]of[- ]concept|spike|prototype|feasibility|can (we|it|this) (even )?(work|be done)|is it possible|try out|experiment)\\b"
+      ],
+      "weak": [
+        "\\b(quick|rough|throwaway|demo|explore|evaluate whether)\\b"
+      ]
+    },
+    "mvp": {
+      "title": "MVP",
+      "for": "a real first increment of a product, without running it in production yet",
+      "aws_plan": "mvp",
+      "depth": {
+        "ideation": "light",
+        "requirements": "run",
+        "design": "run",
+        "build": "run",
+        "test": "run",
+        "review": "run",
+        "pipeline": "run",
+        "operate": "skip",
+        "ship": "run"
+      },
+      "stages": {
+        "market-research": "skip",
+        "team-formation": "skip",
+        "nfr-requirements": "light",
+        "nfr-design": "light",
+        "infrastructure-design": "light",
+        "observability-setup": "light"
+      },
+      "gates": [
+        "requirements",
+        "design",
+        "test-design"
+      ],
+      "named": [
+        "mvp",
+        "minimum viable product"
+      ],
+      "strong": [
+        "\\b(mvp|minimum viable|first (version|release|increment) of (the|a|our)|v1 of (the|a|our)|initial product|launch (a|the|our) (product|app))\\b"
+      ],
+      "weak": [
+        "\\b(first version|from scratch|greenfield|new (product|app|application|service))\\b"
+      ]
+    },
+    "enterprise": {
+      "title": "Enterprise",
+      "for": "regulated or high-assurance work: every stage in full, every gate, and go-live signed off",
+      "aws_plan": "enterprise",
+      "depth": {
+        "ideation": "run",
+        "requirements": "run",
+        "design": "run",
+        "build": "run",
+        "test": "run",
+        "review": "run",
+        "pipeline": "run",
+        "operate": "run",
+        "ship": "run"
+      },
+      "stages": {},
+      "gates": [
+        "requirements",
+        "design",
+        "test-design",
+        "security-review",
+        "go-live"
+      ],
+      "named": [
+        "enterprise"
+      ],
+      "strong": [
+        "\\b(regulated|regulatory|compliance|audit(ed|ors?)? trail|sox|hipaa|gdpr|pci(-dss)?|fda|eu ai act|high[- ]assurance|safety[- ]critical|bank(ing)?|insurer|go[- ]live|production rollout|change advisory)\\b"
+      ],
+      "weak": [
+        "\\b(production|enterprise|governance|sign[- ]off|traceab(le|ility))\\b"
+      ]
+    },
+    "workshop": {
+      "title": "Workshop",
+      "for": "a facilitated session or training: every stage shown lightly, the gates kept visible",
+      "aws_plan": "workshop",
+      "depth": {
+        "ideation": "light",
+        "requirements": "light",
+        "design": "light",
+        "build": "light",
+        "test": "light",
+        "review": "light",
+        "pipeline": "skip",
+        "operate": "skip",
+        "ship": "light"
+      },
+      "stages": {},
+      "gates": [
+        "requirements",
+        "design"
+      ],
+      "named": [
+        "workshop"
+      ],
+      "strong": [
+        "\\b(workshop|training|teach(ing)?|hands[- ]on session|live session|bootcamp|hackathon|for (the )?attendees|classroom|facilitat(e|ed|ion))\\b"
+      ],
+      "weak": [
+        "\\b(learn|walk ?through|show (the )?(team|class)|session)\\b"
+      ]
+    }
+  }
+}
