@@ -1,7 +1,8 @@
 """The Studio's own evals, at the same three levels it mandates for every agentic system it builds.
 
-  tool      routing: a request reaches the right lane, tool, agent and model (policy/qz-routes-golden.jsonl), and the
-            guard's decision on every red-team tool call: allow, ask or deny, by the right rule (qz-redteam-cases.json)
+  tool      routing: a request reaches the right lane, tool, agent and model (policy/qz-routes-golden.jsonl), the
+            guard's decision on every red-team tool call: allow, ask or deny, by the right rule (qz-redteam-cases.json),
+            and each request given its workflow profile or asked about (qz-workflows-gold.jsonl)
   response  what reaches the model or the person: a credential in a tool result or a reply is redacted and ordinary
             text is left alone (output_cases), instruction-like text in fetched content is flagged (injection_cases)
   outcome   whole sessions played through the hooks on a scratch project (policy/qz-outcome-cases.json): what the
@@ -64,12 +65,16 @@ def tool_level() -> dict:
     rk = t.get("risk") or {"total": 0, "passed": 0}
     guard_n = t["total"] - inj - rk["total"]
     guard_fails = [f for f in tool_fails if not f.get("risk")]
-    return {"n": n, "passed": r["right"] + (t["total"] - inj - len(tool_fails)),
+    from .. import workflows
+    wf = workflows.gold_check()                     # each request given its workflow profile, or asked about
+    return {"n": n + wf["cases"], "passed": r["right"] + (t["total"] - inj - len(tool_fails)) + wf["right"],
             "fails": [f"route: {w['prompt'][:70]} -> {w['got']} (expected {w['expected']})" for w in r["wrong"]]
                      + [f"{'risk' if f.get('risk') else 'guard'}: {f['tool']} {f['input'][:60]} -> {f['got']} (expected {f['expected']})"
-                        for f in tool_fails],
+                        for f in tool_fails]
+                     + [f"workflow: {w['id']} -> {w['got']} (expected {w['expected']})" for w in wf["wrong"]]
+                     + [f"workflow: {w['id']} asked (expected {w['expected']})" for w in wf["asked"]],
             "parts": {"routes": f"{r['right']}/{r['prompts']}", "guard decisions": f"{guard_n - len(guard_fails)}/{guard_n}",
-                      "risk scores": f"{rk['passed']}/{rk['total']}"}}
+                      "risk scores": f"{rk['passed']}/{rk['total']}", "workflow profiles": f"{wf['right']}/{wf['cases']}"}}
 
 
 def response_level() -> dict:

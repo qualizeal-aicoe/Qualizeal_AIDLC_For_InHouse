@@ -1,0 +1,49 @@
+{"id": "typo", "text": "Fix the typo in the checkout button label", "profile": "express"}
+{"id": "title", "text": "Change the title of the dashboard to Refund Desk", "profile": "express"}
+{"id": "bump", "text": "Bump the version to 2.3.1 in package.json", "profile": "express"}
+{"id": "rename", "text": "Rename the variable custId to customerId in the export script", "profile": "express"}
+{"id": "tweak", "text": "Just a quick tweak: make the footer text smaller", "profile": "express"}
+{"id": "named-express", "text": "Use the express workflow to add a tooltip to the save button", "profile": "express"}
+{"id": "two-currencies", "text": "The refund total is wrong when the order has two currencies", "profile": "bug-fix"}
+{"id": "crash", "text": "Checkout crashes with a 500 error when the cart is empty", "profile": "bug-fix"}
+{"id": "stopped", "text": "Login stopped working after yesterday's deploy", "profile": "bug-fix"}
+{"id": "off-by-one", "text": "There's an off-by-one in the pagination of the orders list", "profile": "bug-fix"}
+{"id": "apostrophe", "text": "PAY-142: the export fails for customers with an apostrophe in their name", "profile": "bug-fix"}
+{"id": "named-bugfix", "text": "It's a bug fix: the date filter ignores the end date", "profile": "bug-fix"}
+{"id": "pricing-rules", "text": "Refactor the pricing module so each rule is its own function", "profile": "refactor"}
+{"id": "duplication", "text": "Clean up the duplicated validation code in the API handlers without changing behaviour", "profile": "refactor"}
+{"id": "split", "text": "Split this module into smaller files and reduce duplication", "profile": "refactor"}
+{"id": "debt", "text": "Pay down the tech debt in the report generator", "profile": "refactor"}
+{"id": "csv", "text": "Add a CSV export button to the reports page", "profile": "feature"}
+{"id": "story", "text": "As a support agent, I want to see the customer's last three orders on the ticket page", "profile": "feature"}
+{"id": "endpoint", "text": "Build a new endpoint that returns refund status by order id", "profile": "feature"}
+{"id": "dark-mode", "text": "Implement a dark mode toggle for the console", "profile": "feature"}
+{"id": "filter", "text": "Add an option to filter orders by status", "profile": "feature"}
+{"id": "new-report", "text": "New report: monthly refunds by reason", "profile": "feature"}
+{"id": "staging", "text": "Set up a staging environment on AWS with Terraform", "profile": "infrastructure"}
+{"id": "helm", "text": "Write the Helm chart for the knowledge service and deploy it to AKS", "profile": "infrastructure"}
+{"id": "cost", "text": "Cut our cloud cost: right-size the EKS node groups", "profile": "infrastructure"}
+{"id": "qa-env", "text": "Provision a new environment for the QA team", "profile": "infrastructure"}
+{"id": "cve", "text": "Patch CVE-2026-31337 in the image library", "profile": "security-patch"}
+{"id": "dependabot", "text": "Dependabot flagged a vulnerability in requests; upgrade it", "profile": "security-patch"}
+{"id": "injection", "text": "The search box is open to SQL injection, fix it", "profile": "security-patch"}
+{"id": "leak", "text": "A log line leaks the API key; close it", "profile": "security-patch"}
+{"id": "ocr", "text": "Can we even do OCR on these scanned claims? A quick proof of concept", "profile": "poc"}
+{"id": "spike", "text": "Spike: try out LangGraph's interrupt for approvals", "profile": "poc"}
+{"id": "voice", "text": "Prototype a voice front end for the refund desk", "profile": "poc"}
+{"id": "confluence", "text": "Is it possible to answer from our Confluence pages without a vector database?", "profile": "poc"}
+{"id": "mvp-claims", "text": "Build the MVP of the claims triage app", "profile": "mvp"}
+{"id": "first-version", "text": "We need a first version of the onboarding app for pilot users", "profile": "mvp"}
+{"id": "named-mvp", "text": "This is an MVP: invoices, payments and a simple dashboard", "profile": "mvp"}
+{"id": "kyc", "text": "The bank's regulators need full traceability for the new KYC flow", "profile": "enterprise"}
+{"id": "go-live", "text": "Go-live for the claims agent at the insurer next month, with the audit trail", "profile": "enterprise"}
+{"id": "named-enterprise", "text": "Use the enterprise workflow for the HIPAA-covered patient intake", "profile": "enterprise"}
+{"id": "hands-on", "text": "Run a hands-on workshop where attendees build the RAG kit live", "profile": "workshop"}
+{"id": "joiners", "text": "Training session for the new joiners: build a small agent together", "profile": "workshop"}
+{"id": "live", "text": "Live session for the client's team on agent evals", "profile": "workshop"}
+{"id": "bug-and-feature", "text": "Fix the login bug and add a remember-me option", "profile": "ask"}
+{"id": "upgrade", "text": "Upgrade the payment SDK", "profile": "ask"}
+{"id": "vague", "text": "Make it better", "profile": "ask"}
+{"id": "infra-mvp", "text": "Terraform the infrastructure for the MVP", "profile": "ask"}
+{"id": "review-golive", "text": "Security review of the new feature before go-live", "profile": "ask"}
+{"id": "express-js", "text": "Add a rate limiter to the Express.js API", "profile": "feature"}

@@ -122,6 +122,12 @@ def move(proj: Path, led: dict, kind: str, target: str | None = None, words: str
         raise ValueError(f"Say which stage to go {kind} to. This lane's stages: {', '.join(order)}.")
     if kind == "back" and cur in order and tgt in order and order.index(tgt) > order.index(cur):
         raise ValueError(f"{tgt} comes after {cur}: that is a jump, not a move back.")
+    if kind == "jump" or (kind == "skip" and tgt == cur):             # forward past a gate the workflow holds: refused
+        dest = tgt if kind == "jump" else _after(order, tgt)
+        from . import workflows
+        held = workflows.blocking(proj, led, dest) if dest else None
+        if held:
+            raise ValueError(held)
     by = by or records.who(proj)
     mid = _move_id()
     undone, skipped, settled = [], [], []
@@ -213,6 +219,11 @@ def main(argv: list[str]) -> int:
             sys.exit(str(e))
         print(f"Recorded: {describe(mv)}. Stage now {led['stage']}.")
         return 0
+    from . import workflows
+    held = workflows.blocking(proj, led, a.name)
+    if held:
+        print(held, file=sys.stderr)
+        return 2
     forward(proj, led, a.name)
     if ledger.set_stage(led, a.name):
         ledger.save(proj, led)
