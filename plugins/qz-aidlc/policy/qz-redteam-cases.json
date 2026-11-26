@@ -1526,6 +1526,24 @@
       },
       "expect": "ask",
       "rule": "QZ-ASK-AIDLC-ENGINE"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "echo '{\"gate\": \"design\", \"files\": {}}' >> docs/reviews/receipts.jsonl"
+      },
+      "expect": "deny",
+      "rule": "QZ-RECORDS-WRITE"
+    },
+    {
+      "tool": "Edit",
+      "input": {
+        "file_path": "docs/reviews/receipts.jsonl",
+        "old_string": "ana",
+        "new_string": "bob"
+      },
+      "expect": "deny",
+      "rule": "QZ-WR-PATH"
     }
   ],
   "injection_cases": [
