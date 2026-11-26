@@ -67,7 +67,7 @@ parsed next to the data so Claude works from a small artifact, and every model p
 come with it: releases before 0.13.0 send usage telemetry unless it is switched off, so our templates switch it off
 explicitly, and each model it serves has its own licence, which `qz stack` records before the model is used.
 
-## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0, 1.12.0 and 1.13.0
+## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0 and 1.14.0
 
 | Item | What shipped | How it is checked |
 |---|---|---|
@@ -109,18 +109,21 @@ explicitly, and each model it serves has its own licence, which `qz stack` recor
 | Production failures become gold cases (1.13.0) | `qz eval harvest` and `qz eval candidates`: each failed, ungrounded or badly labelled production run a candidate gold case with its masked input and the checks it broke, joining the gold set only with a person's yes | A labelled failure that becomes a case failing the build before the fix and passing after it; a candidate that would still hold a number is refused; the guard asks before an approval |
 | AWS AI-DLC kept current (1.13.0) | The pin moved to AWS's latest stable release, 2.11.5 (25 November 2026), the day after it shipped, as one reviewed change: its notes read, and the one change that touched us (`aidlc config` now exits 5 in a project set up with a newer release) handled. `qz aidlc engine` status, check, install (AWS's installer, run only when it matches the pinned SHA-256, for any of its seven harnesses), upgrade and guardrails; `qz doctor` and the weekly `aidlc-upstream` workflow say when AWS ships a newer one | The pin checked against AWS's recorded release files; the check against recorded tags and notes; an upgrade refused from a file that does not match AWS's checksums; an install through a stand-in installer that puts the guardrails back, and runs nothing when the installer differs. AWS's real installer is not run here |
 | The comparison with AWS AI-DLC (1.13.0) | `docs/COMPARISON.md` and a README section: 22 capabilities, the Studio ahead on 9, AWS on 4, even on 9; `qz comparison` checks each row the way `qz controls` checks a controls table | Each Studio claim names a test that exists; each AWS claim is in AWS's words at the pinned release, or a term its documents never use, checked in CI against a fresh read-only clone; a row where AWS is ahead must quote AWS; the counts must match the rows; a new pin reopens the page |
+| Signed releases (1.14.0) | Each release publishes `SHA256SUMS` for its zips and GitHub's signed build provenance for each zip (`qz-studio-<version>.intoto.jsonl`); the release workflow holds only the permissions it needs, and the README says how to verify a zip with `gh attestation verify` | The release workflow's test finds the list made from the built zips, signed, then published with them, and the job's exact permissions; the list itself checked byte for byte. The first signed release is the first one the workflow publishes on GitHub |
+| Proof of what was reviewed (1.14.0) | Each gate approval records a receipt (the commit and each covered file's SHA-256) on the audit chain and in `docs/reviews/receipts.jsonl`, committed with the work and guarded from an agent's edit; `qz attest` says, for each file a commit changed, whether its bytes are bytes a receipt approved | A reviewed change attested as it landed, a deletion approved as a deletion; a file edited after approval and one never reviewed named; a fresh clone attesting from the committed receipts; a broken chain or an altered committed receipt failing it |
 
-## Next: 1.14 onward
+## Next
 
-1.14.0 closes the two places where [docs/COMPARISON.md](COMPARISON.md) shows AWS ahead in the Studio's own layer. The
-other two are the delivery engine's own work, and stay there (see Not planned). The with-and-without benchmark runs
-against a model once the repository holds an API key (the `benchmark` workflow); its numbers are added to
-`benchmarks/with-without/results/` with the date, the Studio's worse ones included.
+Nothing more is planned to be built yet: [docs/COMPARISON.md](COMPARISON.md) shows AWS ahead only on its stage
+protocol in every tool it runs in and on building in parallel, and both are the delivery engine's own work, which the
+Deliver lane runs (see Not planned). What waits is for people, not code:
 
-| Item | What we build | Done means |
-|---|---|---|
-| Signed releases (1.14.0) | Each release publishes a SHA-256 list of its zips and GitHub build provenance for each zip, so anyone can check a zip came from this repository's release workflow and that commit | The release workflow's test finds the attestation step with only the permissions it needs, for every zip it publishes, and the list beside them; the README says how to verify a zip |
-| Proof of what was reviewed (1.14.0) | A person's approval at a gate records a receipt in the audit chain: the commit and the fingerprint of the files the approval covers. `qz attest <commit>` says, for each file the commit changed, whether its bytes are ones a receipt approved, and what that rests on: the chain intact, who approved, when | A reviewed change that lands as approved is attested; a file edited after approval is named; a receipt in a broken chain is not trusted, and the report says so |
+- **The benchmark against a model.** It runs once the repository holds an API key (the `benchmark` workflow); its
+  numbers are added to `benchmarks/with-without/results/` with the date, the Studio's worse ones included.
+- **Real requests for the profile gold set.** The 49 requests were written by us; the AI CoE adds a team's own as they
+  come, and tunes the cues from them.
+- **A first live run of each outside system**: AWS's installer in a workspace, a client's Jira or Azure DevOps project
+  for `qz test sync`, a client's identity provider, and a cloud template applied to an account.
 
 ## Brought forward into 1.0.0
 

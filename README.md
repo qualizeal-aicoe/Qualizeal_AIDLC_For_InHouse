@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.13.0
+# QualiZeal AI-DLC Studio · 1.14.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -322,10 +322,10 @@ a starter made from any of these tools is the one Claude Code makes.
 
 The Deliver lane runs AWS AI-DLC's own engine, pinned to AWS's latest stable release and checked every week for a
 newer one, so what AWS's engine does for a delivery the Studio does too. [docs/COMPARISON.md](docs/COMPARISON.md)
-compares the two capability by capability. Of 22 capabilities, the Studio is ahead on 9, AWS on 4, and they are even
-on 9. The Studio leads on evals of the AI system it builds, production failures that become regression tests, the
+compares the two capability by capability. Of 22 capabilities, the Studio is ahead on 9, AWS on 2, and they are even
+on 11. The Studio leads on evals of the AI system it builds, production failures that become regression tests, the
 guard, keys, controls for regulators, agent starters, work beyond delivery, trackers and mobile apps. AWS leads on its
-stage protocol in every tool it runs in, proof of what was reviewed, signed releases and building in parallel.
+stage protocol in every tool it runs in, and on building in parallel.
 
 Every Studio claim on that page names the test that proves it, and every AWS claim is in AWS's own words at the pinned
 release or is a term its documents never use. `qz comparison --aws <checkout> --gate` checks each row in CI against a
@@ -338,7 +338,7 @@ on the same model, prompt, tools and spending cap, scored by tests the session n
 its review names. Run it from the Actions tab (**benchmark**, **Run workflow**, with an `ANTHROPIC_API_KEY` secret);
 the results come back as a pull request.
 
-It has not yet run against a model: there is no key where 1.12.0 or 1.13.0 was built. A scripted stand-in, which does the same
+It has not yet run against a model: there is no key where 1.12.0, 1.13.0 or 1.14.0 was built. A scripted stand-in, which does the same
 work in both conditions, measured what the Studio adds before any model answers: 3,362 tokens on the first request
 (25% more, most of it the descriptions of its 19 agents and 15 of its skills) and 1.4 to 2.6 seconds of hooks per
 session. Those are the places it did worse. The tasks, the method and every number are in
@@ -416,20 +416,20 @@ a playbook, with this video and the others.
 
 ## What was run, and what was not
 
-Run on 26 November 2026 for 1.13.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
+Run on 26 November 2026 for 1.14.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
 request; when the pull request opens, CI runs all of it again on Windows, Linux and macOS:
-- **The Studio's tests**: 741 passed and 3 skipped (the two that need the internal pricing workbook, and the tuning run
-  that needs DSPy), 68 of them new in 1.13.0.
+- **The Studio's tests**: 748 passed and 3 skipped (the two that need the internal pricing workbook, and the tuning run
+  that needs DSPy), 7 of them new in 1.14.0: review receipts attested as they landed, edited after approval, never
+  reviewed, from a fresh clone, and in a broken chain; and the release's checksum list and signing step.
 - **The comparison with AWS AI-DLC**: 22 of 22 rows proved on both sides, against a read-only clone of AWS's
   repository at v2.11.5. Nothing in the clone was run.
-- **AWS AI-DLC's releases**: the upstream check read AWS's tags and found 2.11.5 (25 November 2026), with 60 changes in
-  its notes, 35 of them touching what the Studio builds on. The pin moved to it from AWS's own `checksums.txt`,
-  `version.json` and installers, each matching. Not run: AWS's installer, since the build never runs downloaded
-  code; the install ran against a stand-in.
-- **The workflow picker**: 49 of 49 requests given their profile or asked about.
-- **The guard's red-team**, 205 of 205. The Studio's own evals: tool 309 of 309 (the 49 requests among them), response
-  9 of 9, outcome 13 of 13. The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the
-  always-loaded context, 7,989 tokens. The guide's 41 pages built with `--check`.
+- **The guard's red-team**, 207 of 207. The Studio's own evals: tool 311 of 311 (the 49 profile requests among them),
+  response 9 of 9, outcome 13 of 13. The harness bench, 17 sessions with no change and the same 2,635 harness tokens;
+  the always-loaded context, 7,989 tokens. The guide's 41 pages built with `--check`.
+- Not run: a signed release. GitHub signs the first one when the release workflow next publishes.
+- 1.13.0 ran here the same way earlier that day: 741 Studio tests; the upstream check, which read AWS's tags and found
+  2.11.5 (25 November 2026) with 60 changes in its notes, 35 of them touching what the Studio builds on; the pin moved
+  to it from AWS's own release files, each matching; the workflow picker, 49 of 49. AWS's installer was not run.
 - 1.12.0 ran here the same way earlier that day: 673 Studio tests; the layer for the other five tools installed in one
   project, its doctor running each tool's hook command, and the `langgraph` starter made through the project's kit
   with its 86 tests; the benchmark against the stand-in only (3,362 more tokens on the first request, 1.4 to 2.6
@@ -543,6 +543,15 @@ containers included. Once it is merged and the checks pass again on main, the re
 from that commit, tags it `v<version>` and publishes the release, with that version's section of the changelog as its
 notes. A merge that does not change the version publishes nothing. Merged branches go the same way: the tidy workflow
 deletes a branch once its head is the head of a merged pull request, and keeps any branch with later work.
+
+Each release also carries `SHA256SUMS`, the SHA-256 of each zip, and GitHub's signed build provenance for each zip
+(`qz-studio-<version>.intoto.jsonl`). To check that a zip you downloaded came from this repository's release workflow,
+and from which commit:
+
+```sh
+gh attestation verify qz-aidlc-1.14.0.zip --repo qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse
+sha256sum -c SHA256SUMS          # the hashes alone, with no network
+```
 
 ## Where things are
 

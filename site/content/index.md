@@ -50,7 +50,15 @@ No GPU, no Docker and no administrator rights. About fifteen minutes, most of it
 - **Claim more than was run.** Every starter says what was checked before you got it, and every release lists what
   was run and what was not. [What was run, and what was not](governance/evidence.md) is in this guide.
 
-## New in 1.13.0
+## New in 1.14.0
+
+- **Proof of what was approved.** Each gate approval records a receipt with the SHA-256 of every file it covers,
+  committed with the work; `qz attest` says, for each file a commit changed, whether the bytes that landed are bytes a
+  person approved. [Workflow profiles, gates and sensors](reference/workflows.md).
+- **Signed releases.** Each release carries its zips' SHA-256 list and GitHub's signed build provenance for each zip.
+  [The comparison](governance/comparison.md).
+
+## In 1.13.0
 
 - **Stages and gates that fit the work.** Ten workflow profiles, from express to enterprise, picked from the request
   and shown before the first stage; a held gate stops the next stage until a person approves it, and `qz trace`
