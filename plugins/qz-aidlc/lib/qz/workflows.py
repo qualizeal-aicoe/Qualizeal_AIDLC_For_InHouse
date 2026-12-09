@@ -265,6 +265,8 @@ def approve(proj: Path, led: dict, gate: str, why: str) -> dict:
     rec = {"gate": gate, "ts": now(), "stage": led.get("stage"), "by": who.get("email") or who.get("name") or "", "why": why[:300]}
     led.setdefault("gate_approvals", []).append(rec)
     audit.append(proj, "GATE_APPROVED", run=led.get("run_id"), gate=gate, workflow=name, by=rec["by"])
+    from . import attest                                  # what the approval covers, byte for byte (qz attest)
+    rec["receipt"] = attest.receipt(proj, led, gate, rec["by"])
     return {"ok": True, **rec}
 
 
@@ -376,5 +378,6 @@ def main(argv: list[str], gate: bool = False) -> int:
         print(f"Not approved: {r['why']}", file=sys.stderr)
         return 2
     ledger.save(proj, led)
-    print(f"Approved: the {a.gate} gate, by {r['by'] or 'the person'}, at {r['stage']}.")
+    print(f"Approved: the {a.gate} gate, by {r['by'] or 'the person'}, at {r['stage']}. Receipt {r['receipt']['seq']}: "
+          f"{r['receipt']['files']} file(s) as they stand now (qz attest checks what lands against it).")
     return 0

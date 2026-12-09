@@ -76,6 +76,24 @@ gate. The go-live and evals gates also run their check when they are approved, a
 In the Deliver lane, AWS AI-DLC runs its own gates. The Studio starts it with the matching plan (`/aidlc feature`, for
 example) and leaves the gating to AWS's engine.
 
+## Proof of what was approved
+
+Each approval also records a receipt: the commit the work stood on, and the SHA-256 of each file the approval covers,
+which is every file changed since the run began, committed or not (a deleted file is recorded as deleted). Each file
+is hashed as git stores it, so an approval made where git writes CRLF to disk (Git for Windows) matches the commit
+on any machine. The receipt goes to the audit chain on this machine and to `docs/reviews/receipts.jsonl`, which is committed with the
+work. The guard refuses an agent's edit to that file.
+
+    qz attest                         the last commit: each file it changed, approved as it landed or not
+    qz attest <commit> --base main    a range, such as a pull request's commits
+    qz attest --gate                  exit 1 unless every file is approved as it landed
+
+Each file is approved (a receipt holds exactly the bytes that landed), changed after approval, not reviewed, or
+untrusted (only a receipt that was altered names it). A teammate or CI can run it from the committed receipts alone.
+What it rests on: the audit chain shows an edit, a deletion or a reorder of a line; a committed receipt carries its
+own digest, so an edit that does not recompute it is refused. Neither shows who wrote a line. Who approved is the git
+identity recorded at the approval, and who committed a receipt is in git's history.
+
 ## Sensors and the trace
 
 Sensors are deterministic checks on what each stage made. No model is called; each says what it found and where.

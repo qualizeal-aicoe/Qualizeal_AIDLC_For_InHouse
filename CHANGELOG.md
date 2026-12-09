@@ -3,6 +3,57 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.14.0 · 26 November 2026
+
+Proof of what was approved, and of what was released. Each gate approval now records a receipt with the SHA-256 of
+every file it covers, kept on the audit chain and committed with the work; `qz attest` says, for each file a commit
+changed, whether the bytes that landed are bytes a person approved. Each release publishes its zips' SHA-256 list and
+GitHub's signed build provenance for each. These were two of the four places where the comparison showed AWS AI-DLC
+ahead; it now shows AWS ahead on two of 22.
+
+### Added
+
+- **Review receipts.** `qz gate approve` records, beside the approval, the commit the work stood on and the SHA-256
+  of each file changed since the run began, committed or not (a deletion as a deletion), on the audit chain and in
+  `docs/reviews/receipts.jsonl`, one line per receipt with its own digest. Each file is hashed as git stores it, so an
+  approval made where git writes CRLF to disk (Git for Windows) matches the commit on any machine. The guard refuses
+  an agent's write, edit or shell redirection into that file (QZ-WR-PATH, QZ-RECORDS-WRITE); `git add` of it passes.
+- **`qz attest [COMMIT] [--base REV] [--gate]`**: each file the commit changed is approved as it landed, changed after
+  approval, not reviewed, or untrusted (named only by an altered receipt), with the gate, who approved, when, and
+  whether the receipt came from this machine's chain or the repository. A fresh clone, or CI, attests from the
+  committed receipts alone. A broken chain or an altered committed receipt fails it, and the report says what it
+  rests on.
+- **Signed releases.** The release workflow writes `SHA256SUMS` for the zips it builds (`build_release.py sums`), has
+  GitHub sign build provenance for each zip from that list (`actions/attest-build-provenance`), and publishes the
+  list and the provenance bundle (`qz-studio-<version>.intoto.jsonl`) with the zips. The job holds only the
+  permissions it needs, and the workflow none by default. The README says how to verify a zip.
+- Two red-team cases, 207 in all.
+
+### Changed
+
+- The comparison: proof of what was reviewed and signed releases are now even with AWS AI-DLC (22 capabilities: the
+  Studio ahead on 9, AWS on 2, even on 11).
+- The roadmap's next section says what waits for people rather than code: the benchmark against a model, real
+  requests for the profile gold set, and the first live run of each outside system.
+- The guide's learning path takes in what came after 1.9.0: the mobile clients in its complex-work phase, the workflow
+  profiles and `qz attest` in the story-to-pull-request phase, the two comparisons in the governance phase, and the
+  Studio in other tools beside the phases.
+
+### Fixed
+
+- The iOS app's UI tests build with Swift 6 in Xcode 16: every method that touches the app is `@MainActor`, as in
+  Xcode's own UI test template. The `mobile-ios` job runs only on a release and by hand: it got no Mac for 1.10.0,
+  and on 1.11.0 and 1.12.0 it could not compile the UI tests.
+
+### Limits
+
+- No release has been signed yet: the first is the next one the release workflow publishes on GitHub. The workflow
+  was checked here by its test, not run.
+- A receipt shows which bytes were approved, not who wrote it: the audit chain shows an edit, a deletion or a reorder
+  of a line, and a committed receipt's digest refuses an edit that does not recompute it. Who approved is the git
+  identity at the approval; who committed a receipt is in git's history. Signed commits make that history stronger.
+- In the Deliver lane, AWS AI-DLC's own review receipts and `aidlc attest` apply.
+
 ## 1.13.0 · 26 November 2026
 
 Stages and gates that fit the work, checks that follow each requirement to its proof, production failures that
