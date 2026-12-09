@@ -85,6 +85,9 @@ def test_the_same_change_in_one_thread_is_made_once(db):
     finally:
         durable.THREAD.reset(tok)
     assert a == b == {"ok": True, "n": 1} and c["n"] == 2 and len(calls) == 2
+    # One connection stays open, so a step closing its own is never the last and the log outlives it: the last one to
+    # close tidies the log while holding the file, and a step opening then was told the database is locked
+    assert Path(f"{db}-wal").exists()
 
 
 def test_temporary_errors_are_retried_and_permanent_ones_stop(db, monkeypatch, tmp_path):

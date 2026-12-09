@@ -16,6 +16,10 @@
           "nav": "Home"
         },
         {
+          "file": "getting-started/learning-path.md",
+          "nav": "Learn at your own pace"
+        },
+        {
           "file": "getting-started/quickstart.md",
           "nav": "Quickstart: 15 minutes"
         },
