@@ -112,7 +112,8 @@ when a kit file differs from what was vendored.
   `CLAUDE_PROJECT_DIR` cannot find the script there and refuse every call (copilot-cli issue 4001). The doctor warns
   when this project has both.
 - **Codex.** It reads `.codex/` only in a trusted project and runs new or changed hooks only after you review them in
-  `/hooks`. Its hooks find the project with git, so the project must be a git repository.
+  `/hooks`. Its hooks find the project with git, so the project must be a git repository. On Windows Codex runs each
+  hook's `commandWindows`, which finds it from Python, because cmd does not expand the shell's `$(...)`.
 - **opencode.** opencode 2 (October 2026) changed the plugin API: the file exports both forms, and opencode 1 also
   records each call after it runs. Calls from subagents are reported to skip plugins (note 3).
 - **Kiro.** Kiro CLI 2.x reads hooks from agent files only; the standalone `.kiro/hooks/` file needs Kiro IDE or Kiro
