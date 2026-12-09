@@ -57,7 +57,14 @@ check that says you are done: [Learn at your own pace](getting-started/learning-
 - **Claim more than was run.** Every starter says what was checked before you got it, and every release lists what
   was run and what was not. [What was run, and what was not](governance/evidence.md) is in this guide.
 
-## New in 1.9.0
+## New in 1.10.0
+
+- **Mobile apps, and the agents that build and test them.** `qz build mobile` makes the Refund Desk on a phone in
+  React Native, in Kotlin with Java, or in Swift with Objective-C, each with the same story's ten cases and a test for
+  every one. `qz-mobile-developer` builds; `qz-mobile-tester` automates the cases; `qz mobile check` keeps keys and
+  model SDKs out of the app. [Walk through it](playbooks/mobile.md).
+
+## In 1.9.0
 
 - **A crew of agents other teams' agents can call.** The `crewai-a2a` starter: a CrewAI planner and two workers, each
   with its own tools and limits in code, each served over A2A with a caller token and a separate approver token.

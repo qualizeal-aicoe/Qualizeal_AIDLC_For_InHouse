@@ -1,0 +1,58 @@
+# The Maestro flows on an Android emulator against a running desk, by hand (Actions > e2e-android > Run workflow).
+# Needs the repository variable DESK_URL: a test desk the emulator can reach. Each flow leaves its screenshots.
+name: e2e-android
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  maestro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      EXPO_PUBLIC_DESK_URL: ${{ vars.DESK_URL }}
+      MAESTRO_VERSION: "2.11.0"
+    steps:
+      - name: A test desk is named
+        run: |
+          if [ -z "$EXPO_PUBLIC_DESK_URL" ]; then
+            echo "::error::Set the repository variable DESK_URL to a test desk (Settings > Secrets and variables > Actions > Variables)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Debug APK
+        run: npx expo prebuild --platform android --no-install && cd android && ./gradlew --no-daemon assembleDebug
+      - name: Maestro, from its release, checked against its published checksum
+        run: |
+          base="https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}"
+          curl -fsSLO "$base/maestro.zip"
+          curl -fsSL "$base/checksums_sha256.txt" | grep " maestro.zip$" | sha256sum -c -
+          unzip -q maestro.zip -d "$HOME" && echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
+      - name: Emulator access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            maestro test maestro/ --format junit --output reports/maestro.xml --test-output-dir reports/maestro
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: maestro-android
+          path: reports/

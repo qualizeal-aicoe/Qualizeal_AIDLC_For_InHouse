@@ -50,6 +50,10 @@
           "nav": "A full-stack demo, with its tests"
         },
         {
+          "file": "playbooks/mobile.md",
+          "nav": "A mobile app, with its tests"
+        },
+        {
           "file": "playbooks/story-to-pr.md",
           "nav": "A Jira story to a pull request"
         },

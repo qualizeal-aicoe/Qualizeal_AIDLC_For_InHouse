@@ -4,14 +4,13 @@ Read `qz-agentic-engineering` (`references/patterns.md` and the stack pack for t
 passed gate, build what it decided; if not, say that the stack is unconfirmed and offer the Architect lane first.
 
 1. **Pick the stack** (`stage scaffold`). `agent_scaffold [list]` shows the stacks and what was checked for each.
-   Use the stack the decision record names. With no decision, ask one question. A knowledge assistant over documents
-   is the `vectorless-rag` or `advanced-rag` stack, and a tool server is `mcp-server-py`: follow the RAG lane
-   (`lanes/rag.md`) for the first two instead of the steps below. Long-term memory for an agent is `agent-memory-py`;
+   Use the stack the decision record names; with none, ask one question. A knowledge assistant over documents is
+   `vectorless-rag` or `advanced-rag` (follow `lanes/rag.md` instead of the steps below); a tool server is `mcp-server-py`. Long-term memory for an agent is `agent-memory-py`;
    questions over a database are `text-to-sql`; a command line agents drive a team's tool through (a mock server,
    Jenkins, an internal admin API) is `cli-harness-py`, built by `references/cli-harness.md`. All three carry their
    own README, gold set and CI: scaffold them, then follow their CLAUDE.md (step 2's sample tools and 10-case gold
-   set do not apply to them). Team decisions in `docs/decisions/` come with the files they name; record one only when the person
-   asks (`references/decisions.md`).
+   set do not apply to them). Record a team decision in `docs/decisions/` only when the person asks
+   (`references/decisions.md`).
 2. **Scaffold.** `agent_scaffold [new, <stack>, <dest>, --name NAME]`. It creates: one read tool, one side-effecting
    tool behind a human approval gate, limits in one policy file, tracing, an offline stub model, a 10-case gold set,
    CI, a runbook, rules for coding agents, and the vendored kit under `.claude/qz/` so CI needs nothing installed.
@@ -32,6 +31,8 @@ passed gate, build what it decided; if not, say that the stack is unconfirmed an
 6. **Before it leaves the team.** `project_audit [scan]` and the Audit lane for the manual items. `qz structure pack`
    writes `docs/solution.md`: the same eight sections for every solution, each with its evidence or what is missing.
    Pull requests and pushes wait for the person's yes.
+
+**A mobile app** for an agent: `qz build mobile <react-native|android|ios> <dest>`; `qz-mobile-developer` builds on it.
 
 **A whole solution** (an agent that answers from the client's documents, with a pipeline to their platform):
 `qz build solution <agent stack> <dest> --name NAME` composes the agent at the root and the hybrid kit in `knowledge/`

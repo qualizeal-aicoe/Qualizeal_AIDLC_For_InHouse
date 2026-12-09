@@ -3,6 +3,67 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.10.0 · 26 November 2026
+
+Mobile development and testing. Two agents join the lanes: one builds Android, iOS and React Native apps test-first,
+the other automates a story's approved cases on each platform and packages the evidence. Three apps show the way:
+the Refund Desk on a phone in React Native, in Kotlin with Java, and in Swift with Objective-C, each a client of an
+agent's interface that holds no key, with the same story's ten cases and a test named for every one.
+
+### Added
+
+- **`qz-mobile-developer`** builds and fixes mobile apps in Kotlin, Java, Swift, Objective-C or React Native
+  (TypeScript, JavaScript), test-first, from `qz-fullstack/references/mobile.md`: the rules every app keeps, the
+  three-layer shape that keeps the client and the screen's state testable without a device, platform notes, release
+  and the definition of done for mobile. The Deliver lane hands mobile apps to it.
+- **`qz-mobile-tester`** automates approved cases at the lowest level that proves them, from
+  `qz-ui-testing/references/mobile.md`: the levels per platform, test names by case (`TC-RD14-03` in Jest and
+  Kotlin, `test_TC_RD14_03_...` in Swift), the device matrix by pairwise selection, the heuristics only a phone has,
+  evidence, and flaky means broken. The Test lane hands mobile scripts to it.
+- **`qz build mobile <react-native|android|ios> <folder>`**: the Refund Desk on a phone, with story RD-14 (6 criteria,
+  10 cases, READY), a fake desk with the real desk's replies, CI that runs the tests, the mobile checks and the
+  package, and the Studio's kit.
+  - React Native: Expo 58, React Native 0.88, TypeScript; Jest with Testing Library (11 tests, all ten cases);
+    Maestro flows and `e2e-android.yml`, which runs them on an emulator by hand with Maestro pinned and checked
+    against its published checksum.
+  - Android: Kotlin with Jetpack Compose and Material 3, the client in a JVM module on `HttpURLConnection` with a
+    Java class for money; Gradle 9.9.2 with its distribution checksum pinned; JUnit for the client and Robolectric for
+    the screen; the Android plugin declared by the app module alone, so the client builds and tests without the SDK.
+  - iOS: SwiftUI over a Swift package (`DeskKit`) that holds the client and the screen's state (`@Observable`), so
+    `swift test` runs on Linux too; an Objective-C class for money called through the bridging header, with its own
+    XCTest; XCUITest with screenshots; the project generated from `project.yml` by XcodeGen.
+- **`qz mobile check`**: seven checks a mobile client must pass, each naming the file and line: no key, no signing
+  material, no model SDK or provider call, the AI notice on screen, replies as text, no message, reply or token logged,
+  and https outside a laptop.
+- **`qz test pack` reads JUnit from every mobile runner**: Jest (`jest-junit`), Gradle (a folder of reports), XCTest
+  (`swift test --xunit-output`, `xcbeautify`) and Maestro, taking the case id from the test's name, and `--junit` once
+  per report. A case run by two suites fails if either fails. The package shows the test that ran each case in
+  Kotlin, Swift and Jest as it already did in Python and Playwright.
+- The guide's playbook **A mobile app, with its tests**.
+
+### Changed
+
+- Five agent descriptions are shorter, so the two new agents fit inside the always-loaded budget (7,986 tokens).
+- The Build, Deliver and Test lanes name the mobile command and agents.
+
+### Fixed
+
+- The text-to-sql starter's audit-log test searched the whole log for data it must not hold, the time included, so
+  a time such as 1796817099.262, which holds 1709 (the South region's freight), failed it now and then. It now
+  searches what each record says without its time, thread and hashes: with the clock held at that time it failed
+  before and passes now.
+
+### Limits
+
+- The Android app module and its Robolectric screen tests did not run here: the Android SDK needs Google's licence
+  accepted on the machine. GitHub's runners have it; the Studio's `mobile` job runs them.
+- The SwiftUI app, its Objective-C test and its UI tests did not run here: they need Xcode. The Studio's `mobile-ios`
+  job runs them on a Mac on a release branch or by hand.
+- No app has run on a phone, an emulator or a simulator yet, nor the Maestro flows; the packages show 0 steps with
+  evidence until a device run attaches its screenshots.
+- Sign-in with the client's identity provider is a function to fill (`accessToken`), not built: it depends on the
+  provider.
+
 ## 1.9.0 · 26 November 2026
 
 Several agents with their own jobs, callable from the workflow builders teams already use, and a full-stack demo that

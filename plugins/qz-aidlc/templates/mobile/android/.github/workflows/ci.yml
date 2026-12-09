@@ -1,0 +1,40 @@
+# The app's checks on every pull request: the core module's tests (Kotlin and Java, on the JVM), the app's screen tests
+# on the JVM with Robolectric (one per case in tests/qz/RD-14.json), a debug build, the mobile checks, and the test
+# package with each case's result and the test that ran it. GitHub's Ubuntu runners have the Android SDK.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit and screen tests, and a debug build
+        run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest :app:assembleDebug
+      - name: Mobile checks (no key or model SDK in the app, the AI notice, replies as text)
+        run: python3 .claude/qz/scripts/qz.py mobile check .
+      - name: Test design, then the package
+        run: |
+          python3 .claude/qz/scripts/qz.py test check --file tests/qz/RD-14.json
+          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --junit core/build/test-results/test --junit app/build/test-results/testDebugUnitTest --out reports/suite --name "RD-14 on Android"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-suite
+          path: |
+            reports/
+            app/build/outputs/apk/debug/

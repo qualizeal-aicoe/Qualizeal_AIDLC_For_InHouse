@@ -8,6 +8,9 @@ user-invocable: false
 A UI test is worth keeping when a person who was not there can open one page and see what was done, what was
 expected and what happened. Everything here serves that.
 
+A mobile app (Android, iOS or React Native): `${CLAUDE_SKILL_DIR}/references/mobile.md` holds the levels, the device
+matrix, the heuristics only a phone has and how its evidence is packaged.
+
 ## The loop
 1. **Look.** `ui_probe` on the folder, file or local URL. It returns the headings, landmarks, controls and fields
    with the locator to use for each. Never guess a selector from source code: the page that was rendered is the

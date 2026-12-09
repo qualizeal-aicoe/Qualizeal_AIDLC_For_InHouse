@@ -441,10 +441,15 @@ def main(name: str, rest: list[str]) -> None:
     x.add_argument("--stage", type=int)
     st = sub.add_parser("stage"); st.add_argument("dest"); st.add_argument("stage", type=int); st.add_argument("--yes", action="store_true")
     sub.add_parser("solution", add_help=False)
+    sub.add_parser("mobile", add_help=False)
     pl = sub.add_parser("pipeline"); pl.add_argument("dest", nargs="?", default="."); pl.add_argument("--platform", action="append", choices=["github", "azure", "gitlab"])
     if rest[:1] == ["solution"]:
         from .solution import main as solution_main
         solution_main(rest[1:])
+        return
+    if rest[:1] == ["mobile"]:
+        from .mobile import main as mobile_main
+        mobile_main(rest[1:])
         return
     a = ap.parse_args(rest)
     if a.cmd == "pipeline":

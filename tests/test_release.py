@@ -72,7 +72,7 @@ def test_skills_and_agents():
     for a in (PLUG / "agents").glob("*.md"):
         fm = frontmatter(a)
         assert fm["model"].strip() in ("haiku", "sonnet", "opus") and fm.get("description"), a
-    assert len(list((PLUG / "agents").glob("*.md"))) == 17
+    assert len(list((PLUG / "agents").glob("*.md"))) == 19                     # +2 in 1.10.0: the mobile developer and tester
     for lane in ("deliver", "bid", "bid-formats", "demo", "kf", "report", "mentor", "architect", "build", "eval", "test", "audit", "design", "deck", "project", "publish", "spec"):
         assert (PLUG / "skills" / "qz" / "lanes" / f"{lane}.md").exists()
 

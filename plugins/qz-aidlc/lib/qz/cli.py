@@ -251,7 +251,7 @@ PASS_THROUGH = {"ship": ("qz.ship", {}), "publish": ("qz.ws.publish", {}), "undo
                 "debt": ("qz.debt", {}), "credproxy": ("qz.credproxy", {}), "bench": ("qz.bench", {}), "risk": ("qz.risk", {}),
                 "gateway": ("qz.gateway", {}), "cloud": ("qz.cloud", {}), "stage": ("qz.navigate", {}), "records": ("qz.records", {}),
                 "midrun": ("qz.midrun", {}), "rules": ("qz.learn", {}), "team": ("qz.team", {}), "models": ("qz.models", {}),
-                "extract": ("qz.extract", {})}
+                "extract": ("qz.extract", {}), "mobile": ("qz.mobile", {})}
 # Lane tools by command name -> package under qz/. Each parses its own options.
 LANES = {"kf": "kf", "price": "bid", "sow": "bid", "deck": "bid", "voice": "bid", "demo": "demo", "arch": "arch",
          "build": "buildkit", "eval": "evalkit", "test": "stlc", "audit-project": "auditkit", "craft": "craft",

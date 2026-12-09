@@ -1,0 +1,267 @@
+{
+ "story": {
+  "key": "RD-14",
+  "title": "Refund Desk on a phone: ask the desk, and answer the refunds that wait",
+  "url": "",
+  "acceptance": [
+   {
+    "id": "AC-1",
+    "text": "Asked about an order on the phone, the desk's reply is shown with its outcome and the agents that handled it. Who is asking travels as the identity provider's bearer token, or as a demo user in a debug build only."
+   },
+   {
+    "id": "AC-2",
+    "text": "A refund request shows as awaiting approval, and the reply says nothing has been changed."
+   },
+   {
+    "id": "AC-3",
+    "text": "An approver sees each waiting refund with its order, amount and who asked, and answers it once; a second answer changes nothing and the app says why."
+   },
+   {
+    "id": "AC-4",
+    "text": "Someone who is not an approver sees no waiting list, and the app does not ask the desk for one on their behalf."
+   },
+   {
+    "id": "AC-5",
+    "text": "When the desk does not answer, the app says so plainly and keeps what was typed."
+   },
+   {
+    "id": "AC-6",
+    "text": "The notice that replies are written by AI is always on screen, and replies are shown as plain text, never as markup."
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "TC-RD14-01",
+   "title": "A support agent asks where an order is",
+   "ac": [
+    "AC-1",
+    "AC-6"
+   ],
+   "type": "positive",
+   "priority": "P1",
+   "technique": "equivalence: a look-up (one of three request classes: look-up, refund, policy question)",
+   "preconditions": "The app is open against the desk (a fake desk in the unit and UI tests, the desk itself in the device flows).",
+   "steps": [
+    {
+     "action": "Open the app as sam (support)",
+     "data": "",
+     "expected": "The title \"Refund Desk\" and the notice \"You're chatting with an AI assistant, not a person.\" are shown"
+    },
+    {
+     "action": "Ask where an order is",
+     "data": "Where is my order ORD-1001?",
+     "expected": "The reply is \"Order ORD-1001 is shipped with DHL.\", its outcome is answered, and the agents shown are planner → orders"
+    }
+   ],
+   "automation": "automated",
+   "script": "__UI_SCRIPT__",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD14-02",
+   "title": "A refund waits for a person and changes nothing",
+   "ac": [
+    "AC-2"
+   ],
+   "type": "positive",
+   "priority": "P1",
+   "technique": "state: requested → awaiting approval",
+   "preconditions": "The app is open against the desk (a fake desk in the unit and UI tests, the desk itself in the device flows).",
+   "steps": [
+    {
+     "action": "Ask for a refund as sam",
+     "data": "Refund ORD-1002, it arrived damaged",
+     "expected": "The outcome reads \"awaiting approval\" and the reply contains \"nothing has been changed\""
+    }
+   ],
+   "automation": "automated",
+   "script": "__UI_SCRIPT__",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD14-03",
+   "title": "An approver sees what waits and approves it once",
+   "ac": [
+    "AC-3",
+    "AC-4"
+   ],
+   "type": "positive",
+   "priority": "P1",
+   "technique": "state: awaiting approval → acted (approved); decision table: an approver sees what waits",
+   "preconditions": "The app is open against the desk (a fake desk in the unit and UI tests, the desk itself in the device flows). sam has asked for a refund on ORD-1002.",
+   "steps": [
+    {
+     "action": "Switch to ana (approver)",
+     "data": "",
+     "expected": "The waiting list shows \"Refund 42.50 on ORD-1002 · asked by sam\""
+    },
+    {
+     "action": "Approve it",
+     "data": "",
+     "expected": "A result shows the refund issued for ORD-1002 with outcome acted and \"approved by ana\", and the waiting list no longer shows it"
+    }
+   ],
+   "automation": "automated",
+   "script": "__UI_SCRIPT__",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD14-04",
+   "title": "A second answer to the same refund changes nothing",
+   "ac": [
+    "AC-3"
+   ],
+   "type": "negative",
+   "priority": "P1",
+   "technique": "state: acted → answer again (an invalid transition)",
+   "preconditions": "A refund on ORD-1002 was approved by ana.",
+   "steps": [
+    {
+     "action": "Answer the same run again",
+     "data": "approve",
+     "expected": "The desk answers 409 and the app shows the desk's reason as an error; nothing else changes"
+    }
+   ],
+   "automation": "automated",
+   "script": "__CLIENT_SCRIPT__",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD14-05",
+   "title": "Someone who is not an approver sees no waiting list",
+   "ac": [
+    "AC-4"
+   ],
+   "type": "security",
+   "priority": "P1",
+   "technique": "decision table: role (support, approver, viewer) × sees what waits",
+   "preconditions": "The app is open against the desk (a fake desk in the unit and UI tests, the desk itself in the device flows).",
+   "steps": [
+    {
+     "action": "Open the app as sam (support)",
+     "data": "",
+     "expected": "No waiting list is shown, the note reads \"Only an approver sees what waits. Ask as ana to answer it.\", and the app sent no GET /runs request"
+    }
+   ],
+   "automation": "automated",
+   "script": "__UI_SCRIPT__",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD14-06",
+   "title": "The desk does not answer",
+   "ac": [
+    "AC-5"
+   ],
+   "type": "negative",
+   "priority": "P2",
+   "technique": "error guessing: the network fails before any reply",
+   "preconditions": "The desk is stopped.",
+   "steps": [
+    {
+     "action": "Ask where an order is",
+     "data": "Where is my order ORD-1001?",
+     "expected": "The app says \"The desk is not answering.\" and the message is still in the box"
+    }
+   ],
+   "automation": "automated",
+   "script": "__UI_SCRIPT__",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD14-07",
+   "title": "A reply with markup is shown as text",
+   "ac": [
+    "AC-6"
+   ],
+   "type": "security",
+   "priority": "P2",
+   "technique": "error guessing: markup and script in a reply",
+   "preconditions": "The desk's reply contains <b> and <script> tags.",
+   "steps": [
+    {
+     "action": "Ask anything",
+     "data": "Show me <b>bold</b>",
+     "expected": "The reply shows the tags as characters; nothing is rendered or run, and the AI notice is still shown"
+    }
+   ],
+   "automation": "automated",
+   "script": "__UI_SCRIPT__",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD14-08",
+   "title": "The identity provider's token wins over a demo user",
+   "ac": [
+    "AC-1"
+   ],
+   "type": "security",
+   "priority": "P1",
+   "technique": "decision table: token present or not × debug build or not",
+   "preconditions": "The client has a token provider and a demo user.",
+   "steps": [
+    {
+     "action": "Ask with a token available",
+     "data": "Where is my order ORD-1001?",
+     "expected": "The request carries the header \"Authorization: Bearer id-token-for-sam\" and no \"X-Demo-User\" header"
+    },
+    {
+     "action": "Ask in a release build with no token",
+     "data": "Where is my order ORD-1001?",
+     "expected": "The request carries neither header, and the app shows the desk's 401 reason \"name a demo user in X-Demo-User: sam, ana, vic\""
+    }
+   ],
+   "automation": "automated",
+   "script": "__CLIENT_SCRIPT__",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD14-09",
+   "title": "A refund above the clerk's limit is refused and never waits",
+   "ac": [
+    "AC-2"
+   ],
+   "type": "negative",
+   "priority": "P1",
+   "technique": "boundary: 310.00 is above the refunds clerk's limit of 300.00",
+   "preconditions": "The app is open against the desk.",
+   "steps": [
+    {
+     "action": "Ask for a refund above the limit as sam",
+     "data": "Refund ORD-1003 please, I was charged twice",
+     "expected": "The outcome reads \"refused\" and the reply contains \"above the refunds clerk's limit of 300.00\""
+    },
+    {
+     "action": "Look at what waits as ana",
+     "data": "",
+     "expected": "The waiting list is empty: \"Nothing waits for a person.\""
+    }
+   ],
+   "automation": "automated",
+   "script": "__CLIENT_SCRIPT__",
+   "status": "reviewed"
+  },
+  {
+   "id": "TC-RD14-10",
+   "title": "When the desk is back, the kept message is answered",
+   "ac": [
+    "AC-5"
+   ],
+   "type": "positive",
+   "priority": "P2",
+   "technique": "state: desk down → desk back",
+   "preconditions": "The desk was stopped and the app said so; the message is still in the box.",
+   "steps": [
+    {
+     "action": "Start the desk again and press Ask",
+     "data": "Where is my order ORD-1001?",
+     "expected": "The reply is \"Order ORD-1001 is shipped with DHL.\", the box is empty, and the notice \"The desk is not answering.\" is gone"
+    }
+   ],
+   "automation": "automated",
+   "script": "__UI_SCRIPT__",
+   "status": "reviewed"
+  }
+ ]
+}

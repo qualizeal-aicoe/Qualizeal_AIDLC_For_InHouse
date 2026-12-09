@@ -1,0 +1,57 @@
+# XcodeGen: `xcodegen generate` writes RefundDesk.xcodeproj from this file, so the project is reviewed as text and never
+# merged by hand. CI does it on a Mac; on your Mac, `brew install xcodegen` once.
+name: RefundDesk
+options:
+  bundleIdPrefix: com.qualizeal
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  DeskKit:
+    path: DeskKit
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DESK_URL: "http://127.0.0.1:8080"
+targets:
+  RefundDesk:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: DeskKit
+        product: DeskKit
+      - package: DeskKit
+        product: DeskKitTesting
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: __APP_ID__
+        PRODUCT_NAME: RefundDesk
+        INFOPLIST_FILE: App/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: App/RefundDesk-Bridging-Header.h
+        DEAD_CODE_STRIPPING: YES
+  RefundDeskTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AppTests]
+    dependencies:
+      - target: RefundDesk
+    settings:
+      base:
+        HEADER_SEARCH_PATHS: $(SRCROOT)/App
+        GENERATE_INFOPLIST_FILE: YES
+  RefundDeskUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [AppUITests]
+    dependencies:
+      - target: RefundDesk
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  RefundDesk:
+    build:
+      targets:
+        RefundDesk: all
+    test:
+      targets: [RefundDeskTests, RefundDeskUITests]

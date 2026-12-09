@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+reports/
+*.jks
+*.keystore
+*.p12
+google-services.json
+.env
+.env.*
