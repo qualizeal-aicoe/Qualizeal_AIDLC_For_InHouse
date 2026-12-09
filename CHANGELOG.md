@@ -60,6 +60,11 @@ latest evidence. The guide is now a site of its own, with videos recorded from r
   main once Pages is set to publish from Actions; until then the run says what to turn on.
 - **Recorded, not drawn.** The handbook demo was recorded again with 1.9.0, and the Refund Desk for the first time:
   a real terminal and a real browser, captions from the steps, nothing mocked.
+- **A learning path, and AI-DLC in two minutes.** "Learn at your own pace" takes a newcomer through six phases, from
+  the idea to complex delivery work (an agent held to its evals, a story to a pull request with its tests, an
+  architecture, a knowledge assistant, a full stack, a whole solution, go-live), each with something to watch,
+  something to do and a check that says they are done. The guide's home page opens with the two-minute AI-DLC
+  overview made for QE Conclave 2026: an animation, said to be one, kept apart from the recordings.
 
 ### Changed
 
