@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.5.0
+# QualiZeal AI-DLC Studio · 1.6.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -175,6 +175,7 @@ All 13 starters meet all seven the moment they are created; `tests/test_standard
 | Knowledge | `/qz-aidlc:qz-kf` | Trust-scored, cited answers from Confluence, GitHub and files; client-facing work reads only documents cleared for clients; golden questions catch a drop in search quality |
 | Office | `/qz-aidlc:qz-office` | Five decks, planning and status workbooks, estimates within 13 weeks and 6 people, and status mail, minutes and reports shaped for each reader, from a lead to a CEO or a client |
 | Publish | `/qz-aidlc:qz-publish` | The work on GitHub after the local copy is saved: a new private repository, an existing one or the team's, through a branch and a pull request a person merges |
+| Night | `/qz-aidlc:qz-night` · `qz night run --until 07:30` | Work done overnight on the usage that would reset: Claude picks a few tasks from your pins, the project's idea files, TODO comments, Jira and the board (your own chats and notes too, once you turn them on), grills each into a spec, builds it in a folder or on a branch of its own and waits out each usage limit. A morning report lists every decision it made for you. On a laptop, or in GitHub Actions with draft pull requests: [docs/NIGHT.md](docs/NIGHT.md) |
 
 `/qz-aidlc:qz` picks the lane from what you ask.
 
@@ -268,6 +269,13 @@ It was recorded with 1.0.0; since 1.0.1 a refusal also says what it looked for, 
 
 ## What was run, and what was not
 
+1.6.0 adds the night lane and changes nothing else, and was checked the same way as 1.5.0: the full test suite with
+the night's 13 new tests, the red-team, the evals and the bench in CI on Windows, Linux and macOS through its release
+pull request. The night's tests run whole nights against a stand-in for Claude Code (a limit and a resume, a fix
+on a branch, the wake time, three failures, a signed-out run, a run that hangs, the GitHub plan); the real Claude
+Code 2.1.340 accepted every option the night passes, and stopped at its sign-in, as there is no subscription where
+it was built. No night has run against a live model yet, and the night workflow has not run on GitHub.
+
 Run on 24 November 2026 for 1.5.0:
 - **CI**, on Windows (Python 3.12), Linux (Python 3.11 and 3.13) and macOS (Python 3.12): the Studio's 516 tests (514
   passed and 2 skipped on Linux, the two that need the internal pricing workbook; 513 passed and 3 skipped on macOS,
@@ -333,7 +341,8 @@ Not run:
 - **A person working in a live Claude Code session with the hooks.** The hooks were started exactly as Claude Code
   starts them, with the input it sends, but no interactive session was recorded.
 - The GitHub agent on GitHub; the status line on a Pro, Max or Ultra sign-in; organisation sync from this repository.
-- Cursor and Codex. 1.5.0 is for Claude Code; they are on the roadmap.
+- Cursor and Codex. 1.6.0 is for Claude Code; they are on the roadmap.
+- A night against a live model, and the night workflow on GitHub (see the top of this section).
 - A client's own identity provider. The starters' OIDC checks ran against a test key and the proxy mode against
   headers from a test client; the first sign-in through a client's provider is the real test. One SQLite state
   database serves one machine: several instances need Postgres, which is not built.
@@ -358,6 +367,7 @@ deletes a branch once its head is the head of a merged pull request, and keeps a
 | [docs/QUICK-GUIDE.md](docs/QUICK-GUIDE.md) | Every command, the QualiZeal names, and how to spend fewer tokens |
 | [docs/DEMO-VECTORLESS-RAG.md](docs/DEMO-VECTORLESS-RAG.md) | A longer session that builds the vectorless kit live, one story at a time |
 | [docs/GITHUB-AGENT.md](docs/GITHUB-AGENT.md) | The GitHub agent, set up from the website |
+| [docs/NIGHT.md](docs/NIGHT.md) | The night lane: what it reads, a night on a laptop, the same from a phone through GitHub Actions, its safety and its limits |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What comes next and why: all-in-one solutions with CI/CD, small models for narrow decisions, document parsing you can measure, changes mid-run, team decisions across branches, CrewAI with A2A, n8n and Dify, CopilotKit, LlamaIndex, Agno and DSPy, Cursor and Codex, and the Studio measured against plain Claude Code |
 | [docs/HISTORY.md](docs/HISTORY.md) | Releases 0.4.0 to 0.10.0, as described at the time |
 | [LAYERS.md](LAYERS.md) | What is AWS AI-DLC and what is ours |

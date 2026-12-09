@@ -1,4 +1,4 @@
-# Roadmap: what comes after 1.5.0
+# Roadmap: what comes after 1.6.0
 
 1.0.0 covers the stacks our projects use today: LangGraph, the OpenAI Agents SDK, the Claude Agent SDK, MCP (Model
 Context Protocol) servers, two RAG (retrieval-augmented generation) kits with web pages, agent memory, text-to-SQL
@@ -11,7 +11,8 @@ harness itself answerable: each write made once, a risk score, tokens the agent 
 lane two-way with Azure DevOps and Jira, 1.3.0 gave every agent starter durable runs and an HTTP interface where
 an approver answers what waits, and 1.4.0 put every model call behind a gateway that alone holds the keys, traced in
 Langfuse, and every starter on the client's cloud, and 1.5.0 put an agent and the knowledge service in one
-repository with one pipeline for three platforms. This page says what comes next, why, and what "done" means for each. It is a plan, not a promise: each item ships only when its tests and gold
+repository with one pipeline for three platforms, and 1.6.0 spends the usage that would reset on queued work
+overnight. This page says what comes next, why, and what "done" means for each. It is a plan, not a promise: each item ships only when its tests and gold
 set pass in CI on Windows and Linux, like everything before it.
 
 ## Why these
@@ -52,7 +53,7 @@ parsed next to the data so Claude works from a small artifact, and every model p
 come with it: releases before 0.13.0 send usage telemetry unless it is switched off, so our templates switch it off
 explicitly, and each model it serves has its own licence, which `qz stack` records before the model is used.
 
-## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0
+## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.6.0
 
 | Item | What shipped | How it is checked |
 |---|---|---|
@@ -74,10 +75,11 @@ explicitly, and each model it serves has its own licence, which `qz stack` recor
 | Model gateway and observability (1.4.0) | `AGENT_GATEWAY=litellm` in all seven agent starters: every model call through a pinned LiteLLM proxy that alone holds the provider keys (the agent refuses to start beside one), the agent asking for the gateway's model names, fallbacks between providers and a budget per model; each call's model, tokens, cost and latency in Langfuse inside the run's trace, with no prompt or answer text unless a team turns it on; `gateway/compose.yaml` for a laptop; `qz gateway` with a stand-in provider and a stand-in Langfuse | The Studio's CI runs each agent starter's gold set through the real proxy against stand-ins: every call reached the provider with the key only the gateway holds, never the key the agent sends; no key in an answer, a log or a trace; the trace shows the run, its tool calls, tokens and cost; no prompt text exported; a failed provider and a spent budget both move calls to the fallback |
 | Your client's cloud (1.4.0) | `qz cloud show` for Azure, AWS, Google Cloud and Kubernetes, layer by layer (models, gateway, search, document parsing, identity, secrets, tracing, containers) with the open option beside each and every fact sourced and dated; the AI gateway as one pattern on all four. `qz cloud add <cloud>` writes OpenTofu files that put any starter there, with Claude through Bedrock, Microsoft Foundry or Vertex AI (on Kubernetes, the Claude API) and the cloud's open-weight model behind the same gateway, beside the agent. On Kubernetes the open models run on SIE from its Helm chart, with telemetry off and tokens on its gateway and workers; its Terraform modules build a cluster, which a client's own Kubernetes already is, so the template installs the chart on that cluster | For all four clouds and all 13 starters, CI lints, runs the Checkov policy scan, validates and runs the plan tests with mock providers and no cloud account; nothing is ever applied; `qz cloud lint` fails a template that would put a key's value in a plan or state; `qz cloud check` fails a release on a fact older than 90 days; with SIE's telemetry or gateway token back at its default, the lint and the plan tests fail |
 | All-in-one solutions (1.5.0) | `qz build solution`: any agent starter with the hybrid kit as its knowledge service in `knowledge/`, the person's role passed in headers the knowledge service trusts only from the agent; `search_knowledge` in all seven agent starters; the kit as an MCP tool and with read-only connectors for files, Confluence and GitHub; the test lane's cases automated against the running solution; `compose.yaml`; one pipeline definition written out for GitHub Actions, Azure Pipelines and GitLab CI, staging on its own and production only when a person approves; and setting up the Studio from one message to Claude | The Studio's CI composes a solution on each agent starter, checks its three pipelines against each platform's own schema and runs its GitHub workflow step by step: the gold set, the knowledge gate, both together, the acceptance cases over HTTP, the standards; on one stack the images and the staging deploy, which deploys nothing with no cloud account; production is never reached |
+| Overnight work (1.6.0) | `qz night` and `/qz-aidlc:qz-night`: pins, the project's idea files, TODO comments, Jira and the board (the person's own chats and notes once they turn them on), ranked; Claude picks, grills each task into a spec with every guess marked ASSUMED, and builds it on a branch or in a folder of its own, saving at each usage limit and going on after the reset; a morning report; the same in GitHub Actions with draft pull requests opened by the workflow | 13 tests run whole nights against a stand-in for Claude Code; the real Claude Code accepts every option; no night has run against a live model yet |
 
-## Next: 1.6 onward
+## Next: 1.7 onward
 
-In this order: 1.6.0 production behaviour; 1.7.0 changes in the middle of a run and team decisions across branches; 1.8.0 small models and document parsing; 1.9.0 CrewAI with A2A, and n8n and Dify; 1.10.0 CopilotKit, and LlamaIndex, Agno and DSPy; 1.11.0 Cursor and Codex, and the Studio measured with and without itself. Everything runs on an ordinary laptop or a CI runner: no item needs a GPU.
+In this order: 1.7.0 production behaviour; 1.8.0 changes in the middle of a run and team decisions across branches; 1.9.0 small models and document parsing; 1.10.0 CrewAI with A2A, and n8n and Dify; 1.11.0 CopilotKit, and LlamaIndex, Agno and DSPy; 1.12.0 Cursor and Codex, and the Studio measured with and without itself. Everything runs on an ordinary laptop or a CI runner: no item needs a GPU.
 
 | Item | What we build | Done means |
 |---|---|---|

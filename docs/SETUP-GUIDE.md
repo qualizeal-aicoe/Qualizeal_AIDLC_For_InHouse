@@ -238,6 +238,7 @@ When it blocks something, the message names the rule (for example `QZ-SH-GIT-PUS
 
 ## Not proven yet
 
+1.6.0 (9 December 2026) adds the night lane and was checked the same way; no night has run against a live model yet.
 Run on 24 November 2026 for 1.5.0: the test suite, the guard's red-team, the Studio's own evals and the harness
 bench, the doctor and the bootstrap (check only) in continuous integration (CI) on Windows, Linux and macOS; every
 starter's tests and gold set, in its container too, and each agent starter's HTTP interface healthy in its container;
