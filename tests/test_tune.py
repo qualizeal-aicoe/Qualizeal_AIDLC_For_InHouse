@@ -92,6 +92,15 @@ def test_tune_offers_the_proposal_writes_a_report_and_changes_the_prompt_only_wh
     assert (proj / "prompts" / "system.md").read_text(encoding="utf-8") == better
 
 
+def test_the_adapter_may_start_with_the_interpreter_as_windows_names_it():
+    from qz.evalkit import runner
+    assert runner._runner(r"D:\a\repo\.venv-ci\Scripts\python.exe") == "python"
+    assert runner._runner(r"C:\Program Files\nodejs\npx.cmd") == "npx"
+    assert runner._runner("/home/runner/.venv/bin/python3") == "python3"
+    assert runner._runner("uv") == "uv"
+    assert runner._runner(r"C:\tools\curl.exe") not in runner.RUNNERS
+
+
 def test_tuning_against_a_scripted_model_is_refused(proj):
     with pytest.raises(SystemExit, match="scripted model ignores its prompt"):
         tune.main(["--prompt", "prompts/system.md", "--agent-env", "AGENT_MODE=stub"])
