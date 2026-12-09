@@ -7,7 +7,12 @@ plugins {
 
 android {
     namespace = "com.qualizeal.desk.app"
-    compileSdk = 37
+    // Compose 1.13 needs compile SDK 37.1, a minor API level, which only this form of the setting can name.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "__APP_ID__"
