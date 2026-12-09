@@ -70,6 +70,12 @@ capabilities, each claim proved, where AWS is ahead said plainly.
 - The always-loaded context is still 7,989 tokens: the plan reaches the model in the run's start and in a held
   stage's refusal, with no new tool and no new standing text.
 
+### Fixed
+
+- The agent starters' go-live control test and the knowledge kits' feedback test look for the card number itself,
+  not for the four digits 4111, which a hash in the audit log can hold by chance. v1.10.0's run after its release
+  failed on such a hash.
+
 ### Limits
 
 - AWS's installer and its 2.11.5 engine were not run here: the Studio's build never runs downloaded code. The install

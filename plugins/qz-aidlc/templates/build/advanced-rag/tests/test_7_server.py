@@ -80,7 +80,7 @@ def test_thumbs_down_becomes_a_gold_candidate_only_with_a_yes_and_without_person
     assert not (cfg.path("eval", "golden").parent / "candidates.jsonl").exists()
     done = server.feedback(cfg, gold=True, yes=True)
     rows = (cfg.path("eval", "golden").parent / "candidates.jsonl").read_text(encoding="utf-8")
-    assert done["written"] == 1 and "4111" not in rows and "555-123-4567" not in rows and "[card number removed]" in rows
+    assert done["written"] == 1 and "4111 1111 1111 1111" not in rows and "4111111111111111" not in rows and "555-123-4567" not in rows and "[card number removed]" in rows
     assert server.feedback(cfg, gold=True, yes=True)["written"] == 0                 # the same question is not proposed twice
 
 

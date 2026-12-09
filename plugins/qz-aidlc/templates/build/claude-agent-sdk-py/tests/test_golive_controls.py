@@ -29,7 +29,8 @@ def test_every_run_and_tool_call_is_chained_and_an_edit_shows():
     log = audit.path().read_text(encoding="utf-8")
     lines = [json.loads(x) for x in log.splitlines()]
     assert [x["event"] for x in lines] == ["tool", "run"] and {x["actor"] for x in lines} == {"asha@example.com"}
-    assert lines[0]["role"] == policy.ROLE and lines[1]["outcome"] == "answered" and "4111" not in log and audit.verify()["ok"]
+    assert lines[0]["role"] == policy.ROLE and lines[1]["outcome"] == "answered" and audit.verify()["ok"]
+    assert "4111 1111 1111 1111" not in log and "4111111111111111" not in log      # the card number: a hash may hold "4111"
     audit.path().write_text(log.replace('"get_order"', '"issue_refund"', 1), encoding="utf-8")
     assert audit.verify() == {"ok": False, "records": 0, "broken_at": 1}
 
