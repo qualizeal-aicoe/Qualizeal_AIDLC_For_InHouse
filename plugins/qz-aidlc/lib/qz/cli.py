@@ -243,7 +243,7 @@ PASS_THROUGH = {"ship": ("qz.ship", {}), "publish": ("qz.ws.publish", {}), "undo
 LANES = {"kf": "kf", "price": "bid", "sow": "bid", "deck": "bid", "voice": "bid", "demo": "demo", "arch": "arch",
          "build": "buildkit", "eval": "evalkit", "test": "stlc", "audit-project": "auditkit", "craft": "craft",
          "project": "ws", "graph": "graph", "vendor": "vendor", "ctx": "ctx", "data": "data", "office": "office",
-         "route": "route"}
+         "route": "route", "night": "night"}
 SETUP = ("workspace", "engine", "deps", "detect", "statusline", "plan", "org", "github-agent", "sandbox")
 
 

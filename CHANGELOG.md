@@ -3,6 +3,57 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.6.0 · 9 December 2026
+
+The night lane: the Claude usage that would reset unused is spent overnight on work the person never got to, and one
+report waits in the morning. On a laptop, or in GitHub Actions on a schedule with each task coming back as a draft
+pull request. The idea is sleepytoken's (erkamyaman/sleepytoken, MIT); the grilling follows mattpocock/skills'
+grill-me (MIT); the code is the Studio's own.
+
+### Added
+
+- **`qz night`** (`status`, `ideas`, `pin`, `pins`, `sources`, `run`, `report`, `replay`, `github`) and
+  **`/qz-aidlc:qz-night`**. A night reads what is queued and what the project keeps putting off: pins, open tasks in
+  the board's `night` channel, unchecked boxes and Idea/TODO/Next lines in the repository's idea files, TODO and FIXME
+  comments in tracked code, Jira stories still to do (enhanced JQL search, read only, when the Atlassian settings are
+  set) and, in GitHub Actions, issues labelled `qz-night`. The person's own Claude Code prompts from the last 21 days
+  and their Markdown notes are read only after that person turns them on in their own `~/.qz/night.json`; a
+  project's settings cannot. Secrets, card and ID numbers and e-mail addresses are replaced first, and a snippet that
+  talks to an AI is set aside and counted, never sent.
+- Ideas are merged and ranked with no model (how often, how recently, where: pins and the board above a stray TODO).
+  Claude picks a few that fit a few hours, and every pick must cite what was read, so nothing is invented or
+  injected. Each task is grilled into `SPEC.md` one decision at a time, with every answer that rests on no evidence
+  from the person marked ASSUMED, then built run by run, one task at a time, in its own folder (its own git
+  repository) or, for a fix, on a `qz-night/<date>-<task>` branch in a git worktree of the person's repository.
+- After every run, and every 15 minutes in a long one, the work is committed with `Request:`, `Stage:` and `Base:`
+  lines; `NOTES.md` says where it stopped. A usage limit is read from what Claude says (an epoch, "resets 3am
+  (Asia/Kolkata)", "try again in 2 hours", a 429) and the night waits for the reset when it comes before the wake
+  time. Each task is a run in the Studio's ledger and each night run a stage of it, so the guard's step cap and the
+  report card count one run at a time.
+- The morning `REPORT.md`, rewritten after every save: what was picked and why, where each result is, every
+  decision marked ASSUMED, and what to do with each result; `events.jsonl` and `qz night replay` play the night back
+  in twenty seconds. `/qz-aidlc:qz-catchup` lists a night's ASSUMED decisions among those waiting on the person. The
+  audit chain gets `NIGHT_START` and `NIGHT_END`, and the board's `night/reports` channel a summary, where they exist.
+- **The night in GitHub Actions** (`templates/github/qz-night.yml`, written by `qz night github --yes`; setup on the
+  website in docs/NIGHT.md): a scheduled run of up to 5 h 40 min on the subscription token in
+  `CLAUDE_CODE_OAUTH_TOKEN`. After the night the workflow, never the agent, pushes each `qz-night/` branch, opens it as
+  a draft pull request with its spec, notes and ASSUMED decisions, and posts the report as an issue.
+- Safety: each run has API keys and the cloud-provider switches removed, so it stays on the person's subscription; it
+  loads the Studio's guard (the installed plugin, or this copy with `--plugin-dir`); edits are accepted, and pushing,
+  committing, merging, rebasing, switching branches, publishing and the GitHub command line are denied; where Claude
+  Code has `--permission-prompts none`, anything that would ask a person is refused. A night starts no new run once
+  less than 20% of the week is left (where the status line reports it), stops at the wake time, after three errors
+  in a row or when Claude Code is signed out, and refuses to start inside a Claude session.
+- `tests/test_night.py`: 13 tests with a stand-in Claude Code (`tests/fixtures/night/fake_claude.py`).
+
+### Changed
+
+- The conductor routes overnight work to the night lane. To keep its page under the team's 1,300-token ceiling
+  (docs/decisions), the architect, rag, test and design rows lost a few words and step 0 its pointer to the project
+  lane; the rag row no longer says "no vector database", which stopped being true when the hybrid kit arrived. Nothing
+  is added before a lane starts: the new skill is a typed shortcut, so the 7,992 tokens listed up front are unchanged.
+- The roadmap: production behaviour moves to 1.7.0, and the items after it move back one release.
+
 ## 1.5.0 · 24 November 2026
 
 All-in-one solutions: an agent and the knowledge service in one repository, with one pipeline definition that becomes

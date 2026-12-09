@@ -138,7 +138,7 @@ def test_context_footprint_stays_inside_its_budget():
     use = footprint.on_use()
     assert use["conductor"] < 1300 and max(use["lanes"].values()) < 1100
     shortcuts = [d for d in (PLUG / "skills").iterdir() if "disable-model-invocation: true" in (d / "SKILL.md").read_text(encoding="utf-8")]
-    assert len(shortcuts) == 25 and full["skills_listed"] == 40 - len(shortcuts)
+    assert len(shortcuts) == 26 and full["skills_listed"] == 41 - len(shortcuts)
 
 
 def test_large_results_are_counted_and_nudged_once(tmp_path):
