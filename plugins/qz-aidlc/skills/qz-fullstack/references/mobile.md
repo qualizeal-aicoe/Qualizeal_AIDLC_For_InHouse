@@ -43,9 +43,9 @@ run them in seconds, on any laptop and in CI.
 **Android (Kotlin, Java).** Gradle with the wrapper pinned to its checksum, a version catalog
 (`gradle/libs.versions.toml`), the Android plugin declared at the root beside the Kotlin plugins and applied by the
 app module alone, so the core module builds and tests without the SDK. Java and Kotlin mix freely in one module;
-keep Java for code the team already has (the Studio's example: `AmountFormat.java`). `minSdk` 26, `targetSdk` and
-`compileSdk` the latest stable (37): the Compose and AndroidX versions in the catalog refuse to build against less;
-release builds minified with R8.
+keep Java for code the team already has (the Studio's example: `AmountFormat.java`). `minSdk` 26, `targetSdk` 37 and
+`compileSdk` 37.1 (`release(37) { minorApiLevel = 1 }`): the Compose and AndroidX versions in the catalog refuse to
+build against less; release builds minified with R8.
 Screen tests: Robolectric with `createComposeRule()` on the JVM (`./gradlew :app:testDebugUnitTest`); instrumented
 Espresso tests only for what needs a real device.
 
