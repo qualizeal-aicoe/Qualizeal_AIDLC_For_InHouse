@@ -15,7 +15,7 @@ studio=$(pwd)
 QZ=(uv run -q --no-project --python ">=3.11,<3.14" --with "pyyaml==6.0.3" python -I -B -X utf8 "$studio/plugins/qz-aidlc/scripts/qz.py")
 checkov_version=3.4.7
 CHECKOV=(uvx -q --python 3.12 --from "checkov==$checkov_version" checkov)
-stacks=(langgraph openai-agents-py claude-agent-sdk-py claude-agent-sdk-ts crewai-a2a go-anthropic maf-dotnet strands-agentcore
+stacks=(langgraph openai-agents-py agno-py claude-agent-sdk-py claude-agent-sdk-ts crewai-a2a go-anthropic maf-dotnet strands-agentcore
         mcp-server-py agent-memory-py text-to-sql cli-harness-py vectorless-rag advanced-rag)
 rm -rf "$work" && mkdir -p "$work/.plugins"
 export TF_PLUGIN_CACHE_DIR="$work/.plugins" TF_IN_AUTOMATION=1 TF_INPUT=0 CHECKPOINT_DISABLE=1

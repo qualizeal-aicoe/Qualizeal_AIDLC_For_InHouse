@@ -62,6 +62,13 @@ tool for Claude Code (`ask_knowledge`), and Dify can use it as external knowledg
 !!! success "What you should see"
     <figure class="shot"><img src="../media/handbook-chat-cache.jpg" alt="The handbook chat page: HR asks for the L4 salary band and gets it with its source; the repeat question is answered from the cache" loading="lazy" width="1920" height="1140"><figcaption>HR asks for a salary band and gets it with its source. The same question again comes from the cache: no search, no model call. An employee asking the same thing is refused.</figcaption></figure>
 
+!!! note "LlamaIndex instead of the kit's own search"
+    Teams that already work with LlamaIndex can switch the hybrid kit to it: `uv sync --extra llamaindex`, set
+    `strategy = "llamaindex"` in `arag.toml`, then `uv run -m arag ingest`. Its index holds the same sections, and who
+    may read each is part of the query, as on the kit's own path. `uv run -m arag compare --with llamaindex` puts it
+    beside the others. On the sample handbook it answered 41 of 43, the same as the kit's own hybrid on every measure,
+    so it is an option, not the default: it adds 44 packages.
+
 !!! warning "If it fails"
     - **The models cannot download** (a company proxy): set `embedder = "hash"` under `[dense]` and
       `reranker = "overlap"` under `[rerank]`, then ingest again. Everything runs offline, less well; ask in the

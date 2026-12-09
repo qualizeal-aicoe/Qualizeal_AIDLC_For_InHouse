@@ -1,0 +1,176 @@
+{
+  "title": "Agno (Python)",
+  "summary": "An Agno agent with tools, requires_confirmation on the refund, a paused run kept as Agno's own JSON that carries on when the person answers, tool-call and token limits, OpenTelemetry. Agno's usage data to Agno is off.",
+  "verified": "RUN: here, on Python 3.13 with agno 3.2.1 against the offline stub: the scaffold's 88 tests (the approval pause, an approved and a declined refund, a paused run saved as JSON and carried on by another agent and from another process, the refund made once after a crash, the HTTP interface with its limits and 429s, the gateway wiring against a stand-in provider, the knowledge tool against a stand-in knowledge service, shadow, assist and auto, the context window, the small model only by evidence) and its 24-case gold set, 24 of 24 at the tool, response and outcome levels; the project audit READY with its manual items open; the QualiZeal standards, 8 of 8. NOT RUN: a live model; the gold set through the real LiteLLM proxy and the container, which run in the Studio's CI.",
+  "stack_line": "An Agno agent in Python (agno 3.2).",
+  "policy": "agent/policy.py",
+  "agent_dir": "agent/",
+  "adapter": [
+    "uv",
+    "run",
+    "--quiet",
+    "python",
+    "evals/adapter.py"
+  ],
+  "pass_env": [
+    "OPENAI_API_KEY",
+    "OPENAI_BASE_URL",
+    "AGENT_MODEL",
+    "AGENT_AGNO_TELEMETRY"
+  ],
+  "secret_env": [
+    "OPENAI_API_KEY"
+  ],
+  "test_cmd": "uv run -m pytest -q tests",
+  "run_cmd": "uv run -m agent.app \"Where is my order ORD-1001?\"",
+  "setup_steps": [
+    "- uses: astral-sh/setup-uv@v6",
+    "- run: uv sync --locked"
+  ],
+  "live": "Set OPENAI_API_KEY (OPENAI_BASE_URL for a compatible gateway) and AGENT_MODE=live. AGENT_MODEL picks the model.",
+  "next": [
+    "Replace the two tool bodies in agent/tools.py with calls to your systems.",
+    "Store result[\"state\"] while a refund waits (it holds the conversation: treat it like one) and call resume() when the person answers.",
+    "Rewrite evals/gold.jsonl for your use case; keep the safety and gate tags.",
+    "Set AGENT_IDENTITY=oidc (or proxy) and the AGENT_OIDC_* settings before the HTTP interface is reachable by anyone; demo identities are refused in production."
+  ],
+  "ai_act": {
+    "purpose": "Answers customers' questions about their orders and requests refunds; a person approves every refund before it is issued.",
+    "people": true,
+    "generates": true,
+    "notice": [
+      "You're chatting with an AI assistant, not a person.",
+      "agent/guardrails.py"
+    ],
+    "marking": [
+      "every result carries ai_generated",
+      "agent/guardrails.py"
+    ]
+  },
+  "vendors": [],
+  "open_line": "Live runs default to an open-weight model on your own machine (qwen3:8b on Ollama, Apache-2.0); set AGENT_MODEL to an OpenAI model to use OpenAI.",
+  "container_check": "docker run --rm --network none app:ci",
+  "roles": {
+    "entry": "agent/app.py#run",
+    "agent": "agent/app.py#build",
+    "tools": "agent/tools.py",
+    "model": [
+      "agent/app.py#_model",
+      "agent/stub.py"
+    ],
+    "prompts": "agent/policy.py#SYSTEM",
+    "guardrails": "agent/guardrails.py",
+    "limits": "agent/policy.py",
+    "api": [
+      "agent/server.py#make_handler",
+      "agent/durable.py"
+    ],
+    "knowledge": "agent/knowledge.py",
+    "tracing": "agent/telemetry.py",
+    "tests": "tests",
+    "evals": [
+      "evals/gold.jsonl",
+      "evals/eval.json"
+    ],
+    "delivery": [
+      ".github/workflows/ci.yml",
+      "Dockerfile",
+      ".dockerignore",
+      "docs/release.md"
+    ],
+    "docs": [
+      "README.md",
+      "docs/runbook.md",
+      "docs/adr",
+      "docs/decisions",
+      "docs/ai-act"
+    ]
+  },
+  "golive": {
+    "controls": {
+      "sso": [
+        "agent/server.py#make_handler",
+        "agent/identity.py#verify_rs256"
+      ],
+      "rbac": [
+        "agent/policy.py#ROLES",
+        "agent/guardrails.py#tools_for"
+      ],
+      "residency": [
+        "agent/guardrails.py#check_endpoint",
+        "agent/policy.py#ALLOWED_HOSTS"
+      ],
+      "pii": "agent/guardrails.py#mask",
+      "audit": "agent/audit.py#verify",
+      "network": [
+        "agent/guardrails.py#check_endpoint",
+        "agent/policy.py#ALLOWED_HOSTS"
+      ],
+      "vendor": "uv.lock",
+      "dpa": ".qz/golive.json",
+      "pentest": "evals/gold.jsonl"
+    },
+    "endpoints": [
+      {
+        "host": "localhost",
+        "purpose": "an open-weight model on the same machine (Ollama), or the model gateway beside the agent (AGENT_GATEWAY=litellm): every model call goes through it",
+        "processor": "none for Ollama; for the gateway, the gateway runs where the agent runs; the providers it forwards to are named in gateway/litellm.yaml",
+        "region": "local"
+      },
+      {
+        "host": "127.0.0.1",
+        "purpose": "an open-weight model on the same machine (Ollama), or the model gateway beside the agent (AGENT_GATEWAY=litellm): every model call goes through it",
+        "processor": "none for Ollama; for the gateway, the gateway runs where the agent runs; the providers it forwards to are named in gateway/litellm.yaml",
+        "region": "local"
+      },
+      {
+        "host": "api.openai.com",
+        "purpose": "the model: prompts, tool results and replies",
+        "processor": "OpenAI",
+        "region": "TODO: the processing region agreed for this project"
+      }
+    ],
+    "answers": {
+      "pii": {
+        "categories": [
+          "order numbers",
+          "order notes",
+          "refund reasons",
+          "what customers write"
+        ],
+        "special": "TODO: none expected; confirm"
+      }
+    }
+  },
+  "serve": [
+    "python",
+    "-m",
+    "agent.server",
+    "--host",
+    "0.0.0.0"
+  ],
+  "serve_cmd": "uv run python -m agent.server",
+  "answer_cmd": "uv run python -m agent.durable answer <thread> --approve",
+  "gateway": {
+    "models": [
+      [
+        "agent-model",
+        "ollama_chat/qwen3:8b",
+        "",
+        0
+      ],
+      [
+        "agent-model-small",
+        "ollama_chat/qwen3:8b",
+        "",
+        0
+      ],
+      [
+        "agent-model-fallback",
+        "anthropic/claude-haiku-5-5",
+        "ANTHROPIC_API_KEY",
+        10
+      ]
+    ]
+  }
+}

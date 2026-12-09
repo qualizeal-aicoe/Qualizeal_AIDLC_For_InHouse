@@ -21,9 +21,9 @@ from . import pipeline
 from .cli import new, shape_files, stacks
 
 TEMPLATE = PLUGIN_ROOT / "templates" / "solution"
-AGENTS = ["langgraph", "openai-agents-py", "claude-agent-sdk-py", "claude-agent-sdk-ts", "strands-agentcore", "go-anthropic", "maf-dotnet", "crewai-a2a"]
+AGENTS = ["langgraph", "openai-agents-py", "agno-py", "claude-agent-sdk-py", "claude-agent-sdk-ts", "strands-agentcore", "go-anthropic", "maf-dotnet", "crewai-a2a"]
 # How each stack serves its HTTP interface on this machine, without its image (scripts/agent.sh adds --host and --port).
-LOCAL_SERVE = {"langgraph": "uv run python -m agent.server", "openai-agents-py": "uv run python -m agent.server",
+LOCAL_SERVE = {"langgraph": "uv run python -m agent.server", "openai-agents-py": "uv run python -m agent.server", "agno-py": "uv run python -m agent.server",
                "claude-agent-sdk-py": "uv run python -m agent.server", "strands-agentcore": "python3 -m agent.server",
                "claude-agent-sdk-ts": "npx tsx src/server.ts", "go-anthropic": "go run ./cmd/server",
                "maf-dotnet": "dotnet run --project src/Agent -- --serve", "crewai-a2a": "uv run python -m agent.server"}

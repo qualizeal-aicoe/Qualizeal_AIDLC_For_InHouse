@@ -28,7 +28,8 @@ synonyms = ""                       # hybrid needs no list; "corpus/synonyms.jso
 include_superseded = false          # answer only from current versions
 
 [answer]
-strategy = "hybrid"                 # hybrid (BM25 + vectors, fused, reranked), bm25, or tree (a model reads the outline)
+strategy = "hybrid"                 # hybrid (BM25 + vectors, fused, reranked), bm25, tree (a model reads the outline),
+                                    # or llamaindex (LlamaIndex's nodes and retrievers; uv sync --extra llamaindex)
 min_coverage = 0.6                  # bm25 and tree: share of the question's words the best sections must contain
 max_sentences = 3
 cache = 256                         # repeat questions answered from memory by the server (a cost lever); 0: off
@@ -126,3 +127,13 @@ timeout_s = 30
 
 [trace]
 path = ".arag/traces"               # one JSON trace per answer: uv run -m arag explain <id>
+
+# LlamaIndex as an alternative path ([answer] strategy = "llamaindex", or --strategy llamaindex): the kit's parsers,
+# masks and access rules stay; LlamaIndex splits the sections into nodes, keeps their vectors and retrieves, with
+# access control in the query, then the same reranker and answer checks. Measured here on the 43 golden questions with
+# the same two models: 41 of 43, the same as hybrid (BM25 alone 38). `uv run -m arag compare --with llamaindex`.
+[llamaindex]
+chunk_size = 512                    # tokens per node (LlamaIndex's SentenceSplitter)
+chunk_overlap = 64
+fuse_bm25 = true                    # fuse its vector retriever with BM25 over the kit's index (reciprocal rank)
+path = ".arag/llamaindex"           # its index, rebuilt when the kit's index changes

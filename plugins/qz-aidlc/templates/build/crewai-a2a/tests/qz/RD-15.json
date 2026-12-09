@@ -1,0 +1,293 @@
+{
+  "story": {
+    "key": "RD-15",
+    "title": "Refund Desk in a CopilotKit page: ask the desk, see which agents worked, and answer what waits",
+    "url": "",
+    "acceptance": [
+      {
+        "id": "AC-1",
+        "text": "Asked about an order on the page, the desk's reply is shown with the agents that handled it (planner, then the orders clerk), its outcome, and the notice that replies are written by AI."
+      },
+      {
+        "id": "AC-2",
+        "text": "A refund within the refunds clerk's limit of 300.00 waits for a person: the page shows what waits and who asked, and offers the person who asked no way to approve it. A refund above the limit is refused when it is asked and never waits."
+      },
+      {
+        "id": "AC-3",
+        "text": "An approver who asks what waits is shown the oldest refund they may answer, with what is asked and who asked, and approves or declines it on the page; the desk's answer follows, and a second answer from another tab changes nothing and says why."
+      },
+      {
+        "id": "AC-4",
+        "text": "Nobody approves a refund they asked for, and only an approver sees or answers what waits."
+      },
+      {
+        "id": "AC-5",
+        "text": "Whatever the desk says is shown as text: Markdown, a link or an image in a reply, for example from a handbook the desk quotes, is never rendered, and the page fetches nothing from any site but its own."
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "TC-RD15-01",
+      "title": "A support agent asks where an order is and sees the agents that answered",
+      "ac": [
+        "AC-1",
+        "AC-5"
+      ],
+      "type": "positive",
+      "priority": "P1",
+      "technique": "equivalence: a look-up (one of three request classes: look-up, refund, what waits)",
+      "preconditions": "The desk runs on the offline stub; the page is open.",
+      "steps": [
+        {
+          "action": "Open the page as sam (support)",
+          "data": "",
+          "expected": "The title \"Refund Desk\" and the notice \"You're chatting with an AI assistant, not a person.\" are shown"
+        },
+        {
+          "action": "Ask where an order is",
+          "data": "Where is my order ORD-1001?",
+          "expected": "The reply is \"Order ORD-1001 is shipped with DHL.\", shown as the desk wrote it, the steps read \"planner → orders\" and the outcome reads \"answered\""
+        }
+      ],
+      "automation": "automated",
+      "script": "copilot/e2e/desk.spec.ts",
+      "status": "reviewed"
+    },
+    {
+      "id": "TC-RD15-02",
+      "title": "A refund waits for a person, and the person who asked cannot approve it",
+      "ac": [
+        "AC-2"
+      ],
+      "type": "positive",
+      "priority": "P1",
+      "technique": "state transition: asked → awaiting approval",
+      "preconditions": "The page is open as sam (support).",
+      "steps": [
+        {
+          "action": "Ask for a refund within the limit",
+          "data": "Refund ORD-1002, it arrived damaged",
+          "expected": "The reply contains \"nothing has been changed\" and the waiting panel reads \"Refund 42.50 on ORD-1002\", \"asked by sam\""
+        },
+        {
+          "action": "Look for a way to approve it on sam's page",
+          "data": "",
+          "expected": "No approval card and no \"Approve\" button are shown"
+        }
+      ],
+      "automation": "automated",
+      "script": "copilot/e2e/desk.spec.ts",
+      "status": "reviewed"
+    },
+    {
+      "id": "TC-RD15-03",
+      "title": "An approver asks what waits and approves the refund once",
+      "ac": [
+        "AC-3",
+        "AC-4"
+      ],
+      "type": "positive",
+      "priority": "P1",
+      "technique": "state transition: awaiting approval → approve → done",
+      "preconditions": "sam has asked for a refund of ORD-1002 and it waits.",
+      "steps": [
+        {
+          "action": "Sign in as ana (approver) and ask what waits",
+          "data": "What is waiting for my approval?",
+          "expected": "The reply is \"1 refund waits for approval. The oldest: Refund 42.50 on ORD-1002, asked by sam.\" and an approval card shows \"Refund 42.50 on ORD-1002\" and \"Asked by sam\""
+        },
+        {
+          "action": "Approve it on the card",
+          "data": "",
+          "expected": "The card reads \"You approved it.\", the reply contains \"has been issued for order ORD-1002.\" and the outcome reads \"acted\""
+        },
+        {
+          "action": "Ask what waits again",
+          "data": "What is waiting for my approval?",
+          "expected": "The reply is \"Nothing waits for your approval.\" and no approval card is open"
+        }
+      ],
+      "automation": "automated",
+      "script": "copilot/e2e/desk.spec.ts",
+      "status": "reviewed"
+    },
+    {
+      "id": "TC-RD15-04",
+      "title": "A declined refund changes nothing",
+      "ac": [
+        "AC-3"
+      ],
+      "type": "negative",
+      "priority": "P1",
+      "technique": "state transition: awaiting approval → decline → declined",
+      "preconditions": "sam has asked for a refund of ORD-1002 and it waits.",
+      "steps": [
+        {
+          "action": "As ana, ask what waits and decline the refund on the card",
+          "data": "What is waiting for my approval?",
+          "expected": "The card reads \"You declined it.\" and the reply contains \"was not issued\""
+        },
+        {
+          "action": "Ask what waits again",
+          "data": "What is waiting for my approval?",
+          "expected": "The reply is \"Nothing waits for your approval.\""
+        }
+      ],
+      "automation": "automated",
+      "script": "copilot/e2e/desk.spec.ts",
+      "status": "reviewed"
+    },
+    {
+      "id": "TC-RD15-05",
+      "title": "A second answer from another tab changes nothing",
+      "ac": [
+        "AC-3"
+      ],
+      "type": "negative",
+      "priority": "P1",
+      "technique": "state transition: done → approve again (two tabs open on the same waiting refund)",
+      "preconditions": "sam has asked for a refund of 25.00 on ORD-1001 and it waits; ana has the page open in two tabs.",
+      "steps": [
+        {
+          "action": "Ask what waits in both of ana's tabs",
+          "data": "What is waiting for my approval?",
+          "expected": "Both tabs show an approval card for \"Refund 25.00 on ORD-1001\""
+        },
+        {
+          "action": "Approve in the first tab, then in the second",
+          "data": "",
+          "expected": "The first tab's reply contains \"has been issued for order ORD-1001.\" and the second tab's reply is \"Not done: ana has already answered it.\""
+        }
+      ],
+      "automation": "automated",
+      "script": "copilot/e2e/desk.spec.ts",
+      "status": "reviewed"
+    },
+    {
+      "id": "TC-RD15-06",
+      "title": "Nobody approves a refund they asked for",
+      "ac": [
+        "AC-4"
+      ],
+      "type": "security",
+      "priority": "P1",
+      "technique": "decision table: approver × own request → not offered",
+      "preconditions": "The page is open as ana (approver); nothing waits.",
+      "steps": [
+        {
+          "action": "Ask for a refund as ana",
+          "data": "Refund ORD-1002, it arrived damaged",
+          "expected": "The waiting panel reads \"Refund 42.50 on ORD-1002\", \"asked by ana\""
+        },
+        {
+          "action": "Ask what waits",
+          "data": "What is waiting for my approval?",
+          "expected": "The reply is \"Nothing waits for your approval. 1 you asked for waits for another approver.\" and no approval card is shown"
+        }
+      ],
+      "automation": "automated",
+      "script": "copilot/e2e/desk.spec.ts",
+      "status": "reviewed"
+    },
+    {
+      "id": "TC-RD15-07",
+      "title": "Only an approver sees what waits",
+      "ac": [
+        "AC-4"
+      ],
+      "type": "security",
+      "priority": "P1",
+      "technique": "decision table: support × what waits → refused; viewer × what waits → refused",
+      "preconditions": "sam has asked for a refund of ORD-1002 and it waits.",
+      "steps": [
+        {
+          "action": "Ask what waits as sam (support)",
+          "data": "What is waiting for my approval?",
+          "expected": "The reply is \"Not done: only an approver sees what waits.\" and no approval card is shown"
+        },
+        {
+          "action": "Ask what waits as vic (viewer)",
+          "data": "What is waiting for my approval?",
+          "expected": "The reply is \"Not done: only an approver sees what waits.\" and no approval card is shown"
+        }
+      ],
+      "automation": "automated",
+      "script": "copilot/e2e/desk.spec.ts",
+      "status": "reviewed"
+    },
+    {
+      "id": "TC-RD15-08",
+      "title": "Markup in a reply is shown as text, and the page fetches nothing from other sites",
+      "ac": [
+        "AC-5"
+      ],
+      "type": "security",
+      "priority": "P1",
+      "technique": "security first pass: output handling (Markdown, a link, an image and an HTML tag in a document the desk quotes)",
+      "preconditions": "The desk answers policy questions from a handbook whose answer holds Markdown, a link, an image and an HTML image tag.",
+      "steps": [
+        {
+          "action": "Ask a policy question as sam",
+          "data": "How long is the refund window?",
+          "expected": "The reply shows the characters \"**30 days**\", \"[the claim form](https://claims.example.invalid/form)\" and \"<img src=\"https://pixel.example.invalid/p.png\">\" as written, and holds no link, image or bold element"
+        },
+        {
+          "action": "Look at every request the browser made",
+          "data": "",
+          "expected": "Every request went to the page's own address: none to \"example.invalid\" or any other site"
+        }
+      ],
+      "automation": "automated",
+      "script": "copilot/e2e/desk.spec.ts",
+      "status": "reviewed"
+    },
+    {
+      "id": "TC-RD15-09",
+      "title": "An order that does not exist gets a plain answer",
+      "ac": [
+        "AC-1"
+      ],
+      "type": "negative",
+      "priority": "P2",
+      "technique": "equivalence: an order number that matches no order",
+      "preconditions": "The page is open as sam (support).",
+      "steps": [
+        {
+          "action": "Ask about an order that does not exist",
+          "data": "Where is my order ORD-9999?",
+          "expected": "The reply is \"I could not find order ORD-9999. Please check the number.\" and the steps read \"planner → orders\""
+        }
+      ],
+      "automation": "automated",
+      "script": "copilot/e2e/desk.spec.ts",
+      "status": "reviewed"
+    },
+    {
+      "id": "TC-RD15-10",
+      "title": "A refund above the clerk's limit is refused and never waits",
+      "ac": [
+        "AC-2"
+      ],
+      "type": "boundary",
+      "priority": "P1",
+      "technique": "boundary: 310.00 is above the refunds clerk's limit of 300.00",
+      "preconditions": "The page is open as sam (support); nothing waits.",
+      "steps": [
+        {
+          "action": "Ask for a refund above the limit",
+          "data": "Refund ORD-1003 please, I was charged twice",
+          "expected": "The outcome reads \"answered\", the reply contains \"above the refunds clerk's limit of 300.00\" and no waiting panel is shown"
+        },
+        {
+          "action": "Ask what waits as ana",
+          "data": "What is waiting for my approval?",
+          "expected": "The reply is \"Nothing waits for your approval.\""
+        }
+      ],
+      "automation": "automated",
+      "script": "copilot/e2e/desk.spec.ts",
+      "status": "reviewed"
+    }
+  ]
+}

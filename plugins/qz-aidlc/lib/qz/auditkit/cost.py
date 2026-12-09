@@ -25,7 +25,8 @@ CALLS = (r"init_chat_model|ChatOpenAI|ChatAnthropic|Anthropic\(|AsyncAnthropic|O
 CACHE_EXPLICIT = (r"cache_control|CacheControl|cacheControl|cachePoint|cache_point|CachePoint|prompt_cache_key|PromptCaching|"
                   r"cache_prompt|cache_tools|cache_config|ephemeral")
 CACHE_AUTO = {r"claude_agent_sdk|@anthropic-ai/claude-agent-sdk": "the Claude Agent SDK caches the system prompt and tools itself",
-              r"from agents import|@openai/agents|openai-agents": "OpenAI caches repeated prompt prefixes of 1,024 tokens or more on its own"}
+              r"from agents import|@openai/agents|openai-agents": "OpenAI caches repeated prompt prefixes of 1,024 tokens or more on its own",
+              r"from agno\.models\.openai import": "OpenAI caches repeated prompt prefixes of 1,024 tokens or more on its own (Agno calls its API)"}
 VOLATILE = (r"(SYSTEM|system_prompt|systemPrompt|instructions|Instructions|SystemPrompt)\s*[:=].{0,160}"
             r"(datetime\.now|date\.today|time\.time\(|uuid|Date\.now|new Date\(|time\.Now\(|DateTime\.(?:Utc)?Now|Guid\.NewGuid|random)")
 ROUTING = (r"SMALL_MODEL|MODEL_SMALL|AGENT_MODEL_SMALL|pick_model|pickModel|PickModel|route_model|model_for|ModelFor|ROUTES\s*=|tier\b.*model|router|"

@@ -173,6 +173,8 @@ jobs:
           - { stack: langgraph, os: windows-latest }
           - { stack: openai-agents-py, os: ubuntu-latest }
           - { stack: openai-agents-py, os: windows-latest }
+          - { stack: agno-py, os: ubuntu-latest }
+          - { stack: agno-py, os: windows-latest }
           - { stack: crewai-a2a, os: ubuntu-latest }
           - { stack: crewai-a2a, os: windows-latest }
           - { stack: mcp-server-py, os: ubuntu-latest }
@@ -216,6 +218,12 @@ jobs:
       - name: Create the project from the starter
         shell: bash
         run: uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 plugins/qz-aidlc/scripts/qz.py build new ${{ matrix.stack }} "$RUNNER_TEMP/proj" --name "Order Support"
+      - name: The WireMock jar, kept from an earlier run so a busy Maven Central cannot fail the job
+        if: matrix.stack == 'cli-harness-py'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/proj/.cache
+          key: wiremock-${{ hashFiles('plugins/qz-aidlc/templates/build/cli-harness-py/scripts/fetch_wiremock.py') }}
       - name: The WireMock jar the command-line harness is tested against, checked against its SHA-256
         if: matrix.stack == 'cli-harness-py'
         shell: bash
@@ -286,7 +294,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [langgraph, openai-agents-py, claude-agent-sdk-py, claude-agent-sdk-ts, go-anthropic, maf-dotnet, strands-agentcore, crewai-a2a]
+        stack: [langgraph, openai-agents-py, agno-py, claude-agent-sdk-py, claude-agent-sdk-ts, go-anthropic, maf-dotnet, strands-agentcore, crewai-a2a]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -375,8 +383,9 @@ jobs:
 
   acceptance:
     # The full-stack demo in the crew starter: story RD-12's test cases (tests/qz/RD-12.json) automated by its TypeScript
-    # Playwright suite against the support console and the HTTP interface, run on its own as a project's pipeline runs
-    # it, then packaged (qz test pack) and put together as the project's GitHub Pages site (web/pages.py), unpublished.
+    # Playwright suite against the support console and the HTTP interface, and story RD-15's (tests/qz/RD-15.json)
+    # against the CopilotKit page, each run on its own as a project's pipeline runs it, then packaged together (qz test
+    # pack) and put together as the project's GitHub Pages site (web/pages.py), unpublished.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -389,24 +398,40 @@ jobs:
         run: uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 plugins/qz-aidlc/scripts/qz.py build new crewai-a2a "$RUNNER_TEMP/desk" --name "Refund Desk"
       - name: The test cases read READY
         working-directory: ${{ runner.temp }}/desk
-        run: python3 .claude/qz/scripts/qz.py test check --file tests/qz/RD-12.json | tee /dev/stderr | grep -q "READY"
-      - name: The acceptance suite, on its own (it starts its own desk on the offline stub)
+        run: |
+          python3 .claude/qz/scripts/qz.py test check --file tests/qz/RD-12.json | tee /dev/stderr | grep -q "READY"
+          python3 .claude/qz/scripts/qz.py test check --file tests/qz/RD-15.json | tee /dev/stderr | grep -q "READY"
+      - name: "Story RD-12's suite, on its own (it starts its own desk on the offline stub)"
         working-directory: ${{ runner.temp }}/desk
         run: |
           uv sync --locked
           cd tests/acceptance && npm ci && npx playwright install --with-deps chromium && npx playwright test
-      - name: Package it and build the Pages site
+      - name: "Story RD-15's suite: the CopilotKit page (it starts the desk, a stand-in knowledge service and the page)"
+        working-directory: ${{ runner.temp }}/desk/copilot
+        run: npm ci && npm run typecheck && npx playwright test
+      - name: Package both and build the Pages site
         working-directory: ${{ runner.temp }}/desk
         run: |
-          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --playwright tests/acceptance/reports/playwright.json --out reports/suite --name "RD-12 acceptance" | tee pack.txt
-          grep -q "Test suite PASS: 11/11" pack.txt
+          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --playwright tests/acceptance/reports/playwright.json --playwright copilot/reports/playwright.json --out reports/suite --name "Refund Desk acceptance" | tee pack.txt
+          grep -q "Test suite PASS: 21/21" pack.txt
           uv run python web/pages.py --out _site
-          test -f _site/console/web/config.js && test -f _site/tests/index.html && test -f _site/report/index.html
+          test -f _site/console/web/config.js && test -f _site/tests/index.html && test -f _site/report/index.html && test -f _site/report-copilot/index.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: refund-desk-site
           path: ${{ runner.temp }}/desk/_site
+
+  tune:
+    # qz eval tune: DSPy's COPRO loop with DSPy's DummyLM against a fake agent whose replies follow its prompt, and the
+    # decision rules (at least as good on every level, no safety case lost, nothing written unless asked). No model.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: The tune tests with DSPy installed
+        run: uv run -q --no-project --python 3.12 --with "dspy==3.5.0" --with "pytest>=8,<10" python -I -m pytest -q -rs -p no:cacheprovider tests/test_tune.py
 
   mobile:
     # The mobile clients (1.10.0), each created from the Studio and tested the way its own pipeline tests it: story RD-14's
@@ -485,7 +510,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [langgraph, openai-agents-py, claude-agent-sdk-py, claude-agent-sdk-ts, go-anthropic, maf-dotnet, strands-agentcore, crewai-a2a]
+        stack: [langgraph, openai-agents-py, agno-py, claude-agent-sdk-py, claude-agent-sdk-ts, go-anthropic, maf-dotnet, strands-agentcore, crewai-a2a]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -538,7 +563,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [langgraph, openai-agents-py, claude-agent-sdk-py, claude-agent-sdk-ts, mcp-server-py, agent-memory-py, text-to-sql,
+        stack: [langgraph, openai-agents-py, agno-py, claude-agent-sdk-py, claude-agent-sdk-ts, mcp-server-py, agent-memory-py, text-to-sql,
                 cli-harness-py, strands-agentcore, vectorless-rag, advanced-rag, go-anthropic, maf-dotnet, crewai-a2a]
     runs-on: ubuntu-latest
     timeout-minutes: 30

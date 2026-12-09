@@ -56,7 +56,7 @@ Studio is ahead where QualiZeal's work is (production agent runtimes in five lan
 CI gate, live monitoring and targets, a hash-chained audit log, go-live gates, the EU AI Act, OWASP and NIST mapping,
 enterprise trackers, and bid and office lanes with rates kept out of client view) and behind on harness breadth and
 the depth of the delivery workflow in its own lanes. 1.7.0 closed the first part (stage moves in every lane and a
-learning loop checked against the team's decisions); 1.11.0 and 1.12.0 close the rest in our own code, with the
+learning loop checked against the team's decisions); 1.12.0 and 1.13.0 close the rest in our own code, with the
 method only: nothing of theirs is copied or run, and their engine stays theirs, pinned and updated.
 
 SIE (the Superlinked Inference Engine, Apache-2.0) shapes the open-model side of these. One self-hosted cluster serves
@@ -67,7 +67,7 @@ parsed next to the data so Claude works from a small artifact, and every model p
 come with it: releases before 0.13.0 send usage telemetry unless it is switched off, so our templates switch it off
 explicitly, and each model it serves has its own licence, which `qz stack` records before the model is used.
 
-## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.6.1, 1.7.0, 1.8.0, 1.9.0 and 1.10.0
+## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.6.1, 1.7.0, 1.8.0, 1.9.0, 1.10.0 and 1.11.0
 
 | Item | What shipped | How it is checked |
 |---|---|---|
@@ -101,18 +101,17 @@ explicitly, and each model it serves has its own licence, which `qz stack` recor
 | A full-stack demo with its tests (1.9.0) | The Refund Desk from one command: a support console, a story's 11 test cases for 5 criteria, their TypeScript Playwright suite that runs on its own, `acceptance.yml`, and a GitHub Pages site with the console and the packaged suite | The suite 11 of 11 in Chrome, packaged with 29 of 29 steps evidenced, the site served and the console calling the desk across origins, recorded as it ran; the Studio's CI creates the project and runs it all on every pull request |
 | The guide as a site (1.9.0) | `site/`: quickstart, playbooks, reference, governance and videos, partly included from the README and docs; built strictly and published to GitHub Pages by `guide.yml` | `--check` fails on a missing page, a broken link or anchor, anything from another server or a name the Studio never ships; CI builds it on every pull request |
 | Mobile development and testing (1.10.0) | `qz-mobile-developer` and `qz-mobile-tester`; `qz build mobile` for React Native, Android (Kotlin with Java) and iOS (Swift with Objective-C), each the Refund Desk on a phone with story RD-14's ten cases; `qz mobile check`; `qz test pack` reading JUnit from Jest, Gradle, XCTest and Maestro | React Native's 11 tests, Android's core module and iOS's package (on Linux) here, all passing; the mobile checks failing where they must; CI runs the Android screen tests and a debug build, and the iOS app on a Mac |
+| A front end for agents: CopilotKit (1.11.0) | The Refund Desk's CopilotKit page (Next.js) on the desk's AG-UI endpoint: each run's agents and outcome, what waits and who asked, and an approval card the desk checks like any answer; replies as text only, the page calling its own site only, telemetry off; story RD-15 with its Playwright suite | RD-15's 10 cases in Chrome, 10 of 10, with the desk on its stub; both stories packaged together, 21 of 21; tests that markup comes back as text and that a self-approval or a second answer is refused |
+| More retrieval and optimisation: LlamaIndex, Agno, DSPy (1.11.0) | LlamaIndex as an option on the hybrid kit's path (`strategy = "llamaindex"`), with access control in the query; the `agno-py` starter; `qz eval tune`, where DSPy proposes a prompt and the gold set decides | LlamaIndex 41 of 43 on the same golden questions and models, the same as hybrid, so an option; Agno's 88 tests and 24 of 24 gold cases; the tuning's decision rule tested with DSPy's DummyLM (not yet run on a model) |
 
-## Next: 1.11 onward
+## Next: 1.12 onward
 
-In this order: 1.11.0 CopilotKit, and LlamaIndex, Agno and DSPy; 1.12.0 every
-harness AWS AI-DLC runs on, and the Studio measured with and without itself; 1.13.0 ahead of AWS AI-DLC on its own
-ground: workflow profiles, sensors that trace the work end to end, production failures turned into gold cases, their
-engine kept current, and the comparison with its evidence.
+In this order: 1.12.0 every harness AWS AI-DLC runs on, and the Studio measured with and without itself; 1.13.0
+ahead of AWS AI-DLC on its own ground: workflow profiles, sensors that trace the work end to end, production failures
+turned into gold cases, their engine kept current, and the comparison with its evidence.
 
 | Item | What we build | Done means |
 |---|---|---|
-| A front end for agents: CopilotKit (1.11.0) | A React page that shows an agent's steps, its approval requests and its answers, for the demo lane and for client prototypes | The approval flow works end to end in a browser test; nothing is rendered as HTML from model or tool output |
-| More retrieval and optimisation: LlamaIndex, Agno, DSPy (1.11.0) | LlamaIndex as an alternative ingest and retrieval path in the hybrid kit; an Agno starter; DSPy to tune a prompt against a gold set | Each is measured against what 1.0.0 already does on the same gold set; it ships only if it is at least as good, or it ships as an option with the numbers beside it |
 | Every harness AWS AI-DLC runs on (1.12.0) | The Studio's layer (lanes, rules, the guard, the ledger, the evals and the standards) on Cursor, the Codex CLI, GitHub Copilot (CLI and VS Code), opencode and Kiro (IDE and CLI), next to Claude Code: one source projected into each tool's own files (rules, commands, agents, hooks and MCP), `qz harness install <tool>` and `qz harness doctor` | The same starters scaffold and pass their tests from each tool; the guard's rules apply wherever the tool runs hooks, and a table says, tool by tool, what is enforced and what is advice |
 | With and without the Studio (1.12.0) | The same tasks (a fix, a feature, a review, a RAG change) run with the Studio and with plain Claude Code, measured on tokens, time, tests passing and review findings | A script anyone can rerun; the numbers published with the tasks and the date, including any where the Studio does worse |
 | Workflow profiles for the lanes (1.13.0) | A profile per kind of work (express, feature, bug fix, refactor, infrastructure, security patch, proof of concept, MVP, enterprise, workshop) naming the stages each lane runs, how deep, and which gates hold; picked from the request by a rule and the person's words, shown before the first stage, changed at any time | A test per profile for its stages and gates; a gold set of requests each given the right profile or asked about; a change of profile mid-run keeps the finished stages |

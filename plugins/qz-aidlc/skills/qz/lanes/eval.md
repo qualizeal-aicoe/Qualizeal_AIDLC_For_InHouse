@@ -22,6 +22,7 @@ Read `qz-agentic-engineering/references/evaluation.md`. Works on any repository,
    `eval [replay]` for free on every push (it re-checks recorded outputs) and the live run on demand.
 6. Report the result in one line with n, rate, interval and what changed. Never quote a stub or replay run as a
    measure of the model.
+   To improve a prompt, `qz eval tune --prompt <file>[#NAME]`: DSPy proposes, the gold set decides, a person adopts.
 7. **Watch it live.** `qz eval monitor` scores the audit log at the same three levels (`evals/monitor.json` names
    the logs and the alerts), a window against the one before; CI proves the log carries all three
    (`--require-signal`). Goal and faithfulness are judged on a sample: `--sample 20`, then `--labels`. The staged

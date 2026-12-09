@@ -33,6 +33,12 @@ jobs:
         run: uv run -m arag stats --gate
       - name: Hybrid must be at least as good as BM25 alone
         run: uv run -m arag compare --gate
+      - name: The LlamaIndex option beside them, on the same golden questions (its tests must pass; its numbers are reported)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          uv sync --locked --python 3.12 --extra llamaindex
+          uv run -m pytest -q tests/test_15_llamaindex.py
+          uv run -m arag compare --with llamaindex
       - uses: actions/upload-artifact@v4
         if: always() && matrix.os == 'ubuntu-latest'
         with:

@@ -1,4 +1,4 @@
-"""qz eval init | lint | run | replay | compare | judge-pack | judge-merge | calibrate | report | monitor | route | studio
+"""qz eval init | lint | run | replay | compare | judge-pack | judge-merge | calibrate | report | monitor | route | studio | tune
 
 The mandate: every agentic system is evaluated at three levels (tool, response, outcome; see checks.py) before it
 ships, in CI on every change, and watched at the same three levels in production (qz eval monitor; see monitor.py)."""
@@ -110,6 +110,9 @@ def main(name: str, rest: list[str]) -> None:
     if rest[:1] == ["studio"]:                                # the Studio's own evals at the three levels (studio.py)
         from . import studio
         return studio.main(rest[1:])
+    if rest[:1] == ["tune"]:                                  # DSPy proposes a prompt; the gold set decides (tune.py)
+        from . import tune
+        return tune.main(rest[1:])
     ap = argparse.ArgumentParser(prog="qz eval")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init")
@@ -117,6 +120,7 @@ def main(name: str, rest: list[str]) -> None:
     sub.add_parser("monitor", help="live traffic scored at the tool, response and outcome levels (qz eval monitor --help)")
     sub.add_parser("studio", help="the Studio's own evals at the tool, response and outcome levels (qz eval studio --help)")
     sub.add_parser("route", help="which kinds of request the small model may take, from the gold set (qz eval route --help)")
+    sub.add_parser("tune", help="DSPy proposes wording for a prompt; the gold set decides (qz eval tune --help)")
     for n in ("run", "replay"):
         x = sub.add_parser(n); x.add_argument("--only", default=""); x.add_argument("--tag"); x.add_argument("--label", default=""); x.add_argument("--config", default="evals/eval.json")
     x = sub.add_parser("compare"); x.add_argument("base"); x.add_argument("new", nargs="?"); x.add_argument("--max-drop", type=float, default=0.02)
