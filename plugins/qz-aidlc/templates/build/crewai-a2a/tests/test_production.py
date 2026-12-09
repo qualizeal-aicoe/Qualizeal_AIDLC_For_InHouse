@@ -237,7 +237,8 @@ def test_under_load_some_get_429_with_retry_after_and_no_run_is_lost(serve, monk
         got = list(pool.map(lambda i: call(base, "POST", "/ask", {"message": "Where is my order ORD-1001?"}, user=["sam", "ana", "vic"][i % 3]), range(12)))
     busy = [h for st, _, h in got if st == 429]
     done = [r for st, r, _ in got if st == 200]
-    assert busy and done and len(busy) + len(done) == 12
+    other = [(st, r) for st, r, _ in got if st not in (200, 429)]
+    assert busy and done and len(busy) + len(done) == 12, other               # anything else, shown with its body
     assert all(int(h["Retry-After"]) >= 1 for h in busy)
     con = durable.connect()
     try:
