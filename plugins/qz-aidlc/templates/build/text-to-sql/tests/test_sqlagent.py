@@ -191,7 +191,10 @@ def test_the_audit_log_keeps_what_happened_not_the_data(agent, cfg):
     recs = [json.loads(x) for x in log.path.read_text(encoding="utf-8").splitlines()]
     assert [r["outcome"] for r in recs] == ["refused", "answered"] and recs[0]["sql"] == "SELECT * FROM customers WHERE name = ?"
     text = log.path.read_text(encoding="utf-8")
-    assert "Kestrel" not in text and "1709" not in text and "South" not in text and log.verify()["ok"]
+    # What each record says, without its time, its thread and its hashes: a time such as 1796817099.262 holds the
+    # digits 1709 (the South region's freight) now and then, and the check must not depend on the clock.
+    said = json.dumps([{k: v for k, v in r.items() if k not in ("ts", "thread", "prev", "hash")} for r in recs])
+    assert "Kestrel" not in said and "1709" not in said and "South" not in said and log.verify()["ok"]
     lines = text.splitlines()
     first = json.loads(lines[0])
     first["outcome"] = "answered"
