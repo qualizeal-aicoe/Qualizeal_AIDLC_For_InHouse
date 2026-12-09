@@ -62,9 +62,11 @@ def project(tmp: Path) -> Path:
 
 
 def qz(proj: Path, *a: str) -> subprocess.CompletedProcess:
+    env = {"PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(proj), "CLAUDE_PROJECT_DIR": str(proj)}
+    if os.name == "nt":                     # git is where its installer put it, and Python needs SYSTEMROOT
+        env.update(PATH=os.environ.get("PATH", ""), SYSTEMROOT=os.environ.get("SYSTEMROOT", ""), USERPROFILE=str(proj))
     return subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", str(ROOT / "scripts" / "qz.py"), *a], cwd=proj,
-                          capture_output=True, text=True, encoding="utf-8", env={"PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(proj),
-                                                                                  "CLAUDE_PROJECT_DIR": str(proj)})
+                          capture_output=True, text=True, encoding="utf-8", env=env)
 
 
 def test_each_failed_run_becomes_a_masked_candidate_with_the_checks_it_broke(tmp_path):
