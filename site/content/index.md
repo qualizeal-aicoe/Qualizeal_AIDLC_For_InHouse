@@ -57,7 +57,19 @@ check that says you are done: [Learn at your own pace](getting-started/learning-
 - **Claim more than was run.** Every starter says what was checked before you got it, and every release lists what
   was run and what was not. [What was run, and what was not](governance/evidence.md) is in this guide.
 
-## New in 1.12.0
+## New in 1.13.0
+
+- **Stages and gates that fit the work.** Ten workflow profiles, from express to enterprise, picked from the request
+  and shown before the first stage; a held gate stops the next stage until a person approves it, and `qz trace`
+  follows each acceptance criterion to its design, code, test, gold case and control.
+  [Workflow profiles, gates and sensors](reference/workflows.md).
+- **Production failures become regression tests.** Each failed or ungrounded run becomes a masked candidate gold case,
+  and joins the gold set with a person's yes. [Evals](governance/evals.md).
+- **AWS AI-DLC kept current, and compared row by row.** The Deliver lane's engine is pinned to AWS's latest release
+  (2.11.5) and checked weekly; 22 capabilities compared, each claim proved, where AWS is ahead said plainly.
+  [The comparison](governance/comparison.md).
+
+## In 1.12.0
 
 - **The Studio in Cursor, Codex, GitHub Copilot, opencode and Kiro.** `qz harness install <tool>` puts its rules, a
   command per lane, its agents, the guard as that tool's hooks and its MCP server into a project; `qz harness doctor`

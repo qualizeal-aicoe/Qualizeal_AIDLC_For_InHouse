@@ -1,0 +1,22 @@
+{
+  "$comment": "The AWS AI-DLC release the Studio's workspaces run, and how to know it is the one AWS published: the SHA-256 of the release's checksums.txt and of its two installers, as that checksums.txt lists them. qz aidlc engine install checks the installer against these before running it; AWS's installer checks everything it downloads against the release's checksums. Change it only with qz aidlc engine upgrade, as one reviewed change.",
+  "repository": "awslabs/aidlc-workflows",
+  "version": "2.11.5",
+  "tag": "v2.11.5",
+  "date": "2026-11-25",
+  "source_digest": "30d674ed196c7051222130ce344bf513c82eff2b",
+  "checksums_sha256": "d5207d86e9e06acfcb46e4e542437f74d279b057e4cc60a2d27f8e70ce68ba64",
+  "installers": {
+    "sh": {
+      "file": "install.sh",
+      "sha256": "83beb949f23156fa5f60baadf8239e93dc186e7ba74f4a043620ebe966434ecf"
+    },
+    "ps1": {
+      "file": "install.ps1",
+      "sha256": "0952a15dd821349af3a0311b375d4a9af4d0b31b81f470b762f3bd1ca4212fd2"
+    }
+  },
+  "harness": "claude",
+  "pinned": "2026-11-26T00:34:10Z",
+  "previous": "2.11.4"
+}

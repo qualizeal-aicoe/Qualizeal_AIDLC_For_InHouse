@@ -3,6 +3,94 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.13.0 · 26 November 2026
+
+Stages and gates that fit the work, checks that follow each requirement to its proof, production failures that
+become regression tests, and AWS AI-DLC kept current and compared row by row. Ten workflow profiles pick the stages,
+their depth and the gates for each kind of request; sensors trace each acceptance criterion to its design, code, test
+case, gold case and control; a failed production run becomes a candidate gold case a person approves. The Deliver
+lane's engine is pinned to AWS's latest release, 2.11.5, and a page compares the Studio with AWS AI-DLC on 22
+capabilities, each claim proved, where AWS is ahead said plainly.
+
+### Added
+
+- **Workflow profiles** (`policy/qz-workflows.json`): express, bug fix, refactor, feature, infrastructure, security
+  patch, proof of concept, MVP, enterprise and workshop, each naming the stages a lane runs, their depth (run, light
+  or skip) and the gates that hold. The merge by a person and, in a project with a gold set, the gold set hold in
+  every one. A profile is picked from the request (a named profile, a strong cue, a weak one) with a confidence floor
+  below which the Studio asks; the plan is shown when the run starts, before the first stage. They apply to the
+  delivery lanes and to the deck, bid, design, demo, office and spec lanes; in the Deliver lane, AWS AI-DLC runs its
+  own gates on the matching plan (`/aidlc feature`). [docs/WORKFLOWS.md](docs/WORKFLOWS.md).
+- **Gates that hold.** Requirements, design, test design, security review, go-live, evals and merge. A held gate
+  stops the stage tool, `qz stage` and a jump or skip, and says how to clear it; `qz gate approve <gate> --why` counts
+  only when the run's ledger and its audit chain both hold the approval, and the go-live and evals gates run their
+  check first. `qz workflow set` changes the profile mid-run and keeps the finished stages and the approvals.
+- **A gold set of 49 requests** (`policy/qz-workflows-gold.jsonl`), each with the profile it should get or a note
+  that the Studio should ask; `qz workflow check` runs it, and the Studio's own evals now include it (tool level, 309
+  cases).
+- **Sensors that trace the work**: `qz trace [--story KEY]` and `qz sensors`. Each acceptance criterion to its design,
+  code, test case (automated where its script names it), gold case and, where it touches money, personal data,
+  access, approval or deletion, a control; required sections in requirements, test design, design and pull requests;
+  sources under evidence headings; the project's own lint and type checks. Advisory unless `.qz/sensors.json` makes
+  one block at a gate.
+- **Production failures become gold cases**: `qz eval harvest --log --traces --labels` turns each failed run, failed
+  tool call, ungrounded reply or labelled miss into a candidate in `evals/candidates.jsonl`, with its input masked
+  (keys, card and national ID numbers, e-mail addresses, any run of nine or more digits) and the checks it broke; a
+  candidate that would still hold one is refused. `qz eval candidates approve <id> --why` puts it in the gold set.
+- **`qz aidlc engine`**: `status`, `check`, `install`, `upgrade` and `guardrails`. The Studio pins AWS AI-DLC's
+  release (`policy/qz-aidlc-pin.json`: its version, date, source commit and the SHA-256 of its checksum list and its
+  two installers). `install` runs AWS's own installer only when it matches the pin, then AWS's `aidlc config` for the
+  chosen harness (`--harness`, Claude Code unless named), then puts the QualiZeal guardrails back. `check` reads AWS's
+  release tags and, for a newer stable release, its notes: the compatibility line, the scripts it breaks and each
+  change that touches what the Studio builds on. `upgrade` rewrites the pin only from files that match the release's
+  checksums. `qz doctor` reports the workspace against the pin and a newer release, at most once a week per project.
+- **The pin moved to AWS AI-DLC 2.11.5** (25 November 2026), from 2.11.4, as the first such reviewed change. Its one
+  change that touched us: `aidlc config` now exits 5 and changes nothing in a project set up with a newer release, so
+  the install leaves such a workspace on its release, says so, and still puts the guardrails back.
+- **The comparison with AWS AI-DLC**: [docs/COMPARISON.md](docs/COMPARISON.md) and a README section. 22
+  capabilities: the Studio ahead on 9, AWS on 4 (its stage protocol in every tool it runs in, proof of what was
+  reviewed, signed releases and building in parallel), even on 9. `qz comparison` checks each row the way
+  `qz controls` checks a controls table: each Studio claim names a test that exists, each AWS claim is in AWS's words
+  at the pinned release or is a term its documents never use, a row where AWS is ahead quotes AWS, the counts match
+  the rows, and a new pin reopens the page.
+- A controls table can name a test as its proof (`test:<file>::<name>`), as the comparison does.
+- Guard rules: QZ-ASK-WORKFLOW (a gate approval or a change of profile), QZ-ASK-GOLD-CANDIDATE (a production failure
+  joining the gold set) and QZ-ASK-AIDLC-ENGINE (AWS's installer, or a new pinned release); seven new red-team cases,
+  205 in all.
+- CI: a job that checks the comparison against a fresh read-only clone of AWS's repository at the pinned release, and
+  a weekly `aidlc-upstream` workflow that says when AWS ships a newer release and what its notes change for us.
+- Two guide pages: workflow profiles, gates and sensors; and the comparison.
+
+### Changed
+
+- `qz aidlc setup` and `qz doctor` say which AWS AI-DLC release a workspace runs against the pin. The doctor downloads
+  AWS's installer only to check it against the pinned SHA-256, deletes it if it differs, and prints the command
+  without overriding an execution policy, which is the administrator's to set.
+- LAYERS.md: the pinned engine and the offline copy, and how to move to a newer AWS release.
+- The always-loaded context is still 7,989 tokens: the plan reaches the model in the run's start and in a held
+  stage's refusal, with no new tool and no new standing text.
+
+### Fixed
+
+- The agent starters' go-live control test and the knowledge kits' feedback test look for the card number itself,
+  not for the four digits 4111, which a hash in the audit log can hold by chance. v1.10.0's run after its release
+  failed on such a hash.
+- The harvest test runs on Windows: it starts its gold set with `python`, as the other tests do (Windows has no
+  `python3`), and keeps the PATH there, so the approval finds git and records who approved.
+
+### Limits
+
+- AWS's installer and its 2.11.5 engine were not run here: the Studio's build never runs downloaded code. The install
+  ran against a stand-in installer; the pin was checked against AWS's release files, and AWS's side of the comparison
+  was read from its repository.
+- The workspace's offline copy (`qz aidlc setup` with no network) is still AWS AI-DLC 2.10.0; `qz doctor` and setup
+  say so, and `qz aidlc engine install` puts the pinned release in its place.
+- The 49 requests in the profile gold set were written by us, not drawn from a team's real requests; the AI CoE tunes
+  the cues from real ones as they come.
+- In the Deliver lane the gates are AWS's, not the Studio's. In the other six tools, the Studio's lanes and gates are
+  instructions, as they were in 1.12.0.
+- The benchmark has still not run against a model: there is no API key here.
+
 ## 1.12.0 · 26 November 2026
 
 The Studio on every harness AWS AI-DLC runs on, and measured against plain Claude Code. `qz harness install` puts the

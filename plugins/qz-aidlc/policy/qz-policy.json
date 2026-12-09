@@ -733,6 +733,27 @@
       "message": "This removes the QualiZeal guard from another tool's files, or overwrites changes a person made to them. Confirm the tool and that you want it, then re-run."
     },
     {
+      "id": "QZ-ASK-WORKFLOW",
+      "tool": "shell",
+      "flags": "i",
+      "match": "\\b(?:gate\\s+approve|workflow\\s+set)\\b",
+      "message": "A gate approval, or a change of workflow profile, is the person's decision, recorded with their words and their Git identity. Show them what the gate covers, or what the new profile runs and which gates it holds; they allow it here."
+    },
+    {
+      "id": "QZ-ASK-GOLD-CANDIDATE",
+      "tool": "shell",
+      "flags": "i",
+      "match": "\\bcandidates\\s+approve\\b",
+      "message": "A production failure joins the gold set only when a person confirms it is one: show them the masked input and the checks it broke; they allow it here."
+    },
+    {
+      "id": "QZ-ASK-AIDLC-ENGINE",
+      "tool": "shell",
+      "flags": "i",
+      "match": "\\baidlc\\s+engine\\s+(?:install|upgrade)\\b",
+      "message": "This runs AWS's installer, downloaded from the internet, or changes the release the Studio pins. The installer is checked against the pinned SHA-256 first; the person decides whether it runs on this machine, and an upgrade is a change they review."
+    },
+    {
       "id": "QZ-ASK-AIACT",
       "tool": "shell",
       "flags": "i",

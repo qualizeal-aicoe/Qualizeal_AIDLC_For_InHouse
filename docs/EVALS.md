@@ -58,6 +58,24 @@ age, so a queue nobody works never looks fast) and the cost per run (the gateway
 the prices set there). `qz eval monitor --slo` checks them on the same window: a missed target is an alert, and one
 with no data in the log says so and never counts as met. Set them with the people who run the service.
 
+## When it fails in production
+
+Every incident a person confirms becomes a regression test. `qz eval harvest` reads the same audit log the monitor
+reads, with the trace store's export for the inputs (one JSON line per run: its `run_id` and input, as Langfuse or the
+starters' trace store export them) and the sampled labels. Each run that failed, called a tool that failed, gave an
+ungrounded reply, or was labelled as missing its goal or unfaithful becomes a candidate gold case in
+`evals/candidates.jsonl`: its input and the checks it broke.
+
+Keys, card and national ID numbers, e-mail addresses and any run of nine or more digits are masked before anything is
+written, and a candidate that would still hold one is refused. Nothing joins the gold set until a person approves it:
+
+    qz eval harvest --log audit.jsonl --traces traces.jsonl --labels labels.jsonl
+    qz eval candidates                                      each candidate and what it broke
+    qz eval candidates approve <id> --why "the refund was answered without the policy"
+    qz eval candidates reject <id> --why "a test account"
+
+The guard asks the person before an approval. An approved case fails the build until the fix lands, and passes after.
+
 ## Which model takes which request
 
 `qz eval route` runs the gold set twice through the agent's adapter, once with every request on the main model

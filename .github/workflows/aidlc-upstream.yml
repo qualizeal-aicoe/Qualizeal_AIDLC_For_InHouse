@@ -1,0 +1,45 @@
+# AWS AI-DLC kept current: once a week, whether AWS has shipped a stable release newer than the one the Studio pins
+# (policy/qz-aidlc-pin.json), and what its notes change for what the Studio builds on. It reads AWS's public release
+# tags and the CHANGELOG at the new tag, and writes the answer to the job summary, with a warning when there is one.
+# It changes nothing: an upgrade is one reviewed change (qz aidlc engine upgrade <version> --from <the release's files>).
+name: aidlc-upstream
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: AWS AI-DLC's newest stable release against the pin
+        shell: bash
+        run: |
+          set -u
+          python -I -X utf8 plugins/qz-aidlc/scripts/qz.py aidlc engine check --json > check.json; code=$?
+          if [ "$code" -ne 0 ]; then echo "::warning::The check could not run (exit $code)."; cat check.json; exit 0; fi
+          python -I -X utf8 - <<'PY'
+          import json, os
+          r = json.load(open("check.json"))
+          lines = [f"## AWS AI-DLC: pinned {r['pin']}, newest stable {r['latest']}", ""]
+          if r.get("newer"):
+              n = r.get("notes") or {}
+              lines += [f"**{r['latest']}** is out" + (f" ({n.get('date')})" if n.get("date") else "") + ".", "",
+                        f"Compatibility: {n.get('compatibility') or 'not stated'}.", ""]
+              if n.get("scripts"):
+                  lines += [f"Scripts are affected if they: {n['scripts']}", ""]
+              lines += [f"{n.get('changes', 0)} changes; these touch what the Studio builds on:", ""]
+              lines += [f"- {t['section']}: {t['text']}" for t in n.get("touch_us", [])[:40]]
+              lines += ["", f"Upgrade as one reviewed change: download the release's checksums.txt, version.json, install.sh and install.ps1, then `qz aidlc engine upgrade {r['latest']} --from <folder>`."]
+              print(f"::warning::AWS AI-DLC {r['latest']} is out; the Studio pins {r['pin']}.")
+          else:
+              lines.append("The pin is the newest stable release.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          PY

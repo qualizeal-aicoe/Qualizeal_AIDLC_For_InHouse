@@ -247,11 +247,13 @@ PASS_THROUGH = {"ship": ("qz.ship", {}), "publish": ("qz.ws.publish", {}), "undo
                 "hillclimb": ("qz.hillclimb", {}), "board": ("qz.board", {}), "decisions": ("qz.decisions", {}),
                 "conventions": ("qz.conventions", {}), "practices": ("qz.practices", {}), "aidlc": ("qz.aidlcws", {}),
                 "guardrails": ("qz.auditkit.gates", {}), "aiact": ("qz.auditkit.aiact", {}), "stack": ("qz.auditkit.oss", {}),
-                "cost": ("qz.auditkit.cost", {}), "standards": ("qz.auditkit.standards", {}), "structure": ("qz.auditkit.shape", {}), "golive": ("qz.auditkit.golive", {}), "controls": ("qz.auditkit.controls", {}), "autonomy": ("qz.autonomy", {}), "claims": ("qz.claims", {}),
+                "cost": ("qz.auditkit.cost", {}), "standards": ("qz.auditkit.standards", {}), "structure": ("qz.auditkit.shape", {}), "golive": ("qz.auditkit.golive", {}), "controls": ("qz.auditkit.controls", {}), "comparison": ("qz.auditkit.compare", {}), "autonomy": ("qz.autonomy", {}), "claims": ("qz.claims", {}),
                 "debt": ("qz.debt", {}), "credproxy": ("qz.credproxy", {}), "bench": ("qz.bench", {}), "risk": ("qz.risk", {}),
                 "gateway": ("qz.gateway", {}), "cloud": ("qz.cloud", {}), "stage": ("qz.navigate", {}), "records": ("qz.records", {}),
                 "midrun": ("qz.midrun", {}), "rules": ("qz.learn", {}), "team": ("qz.team", {}), "models": ("qz.models", {}),
-                "extract": ("qz.extract", {}), "mobile": ("qz.mobile", {}), "harness": ("qz.harnesses.cli", {})}
+                "extract": ("qz.extract", {}), "mobile": ("qz.mobile", {}), "harness": ("qz.harnesses.cli", {}),
+                "workflow": ("qz.workflows", {}), "gate": ("qz.workflows", {"gate": True}),
+                "trace": ("qz.sensors", {"trace_only": True}), "sensors": ("qz.sensors", {})}
 # Lane tools by command name -> package under qz/. Each parses its own options.
 LANES = {"kf": "kf", "price": "bid", "sow": "bid", "deck": "bid", "voice": "bid", "demo": "demo", "arch": "arch",
          "build": "buildkit", "eval": "evalkit", "test": "stlc", "audit-project": "auditkit", "craft": "craft",

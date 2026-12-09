@@ -261,7 +261,7 @@ def check_tools(rep: Report, proj: Path) -> None:
                     "a company policy blocks scripts; the Studio does not need .ps1 files, but setup\\bootstrap.cmd does: ask IT" if strict else "")
 
 
-def check_harness(rep: Report, proj: Path) -> None:
+def check_harness(rep: Report, proj: Path, ci: bool = False) -> None:
     rt = redteam.run()
     rep.add("PASS" if rt["passed"] == rt["total"] else "FAIL", f"guard red-team {rt['passed']}/{rt['total']}", "re-install the plugin; the policy changed")
     ok, msg = audit.verify(proj)
@@ -274,7 +274,23 @@ def check_harness(rep: Report, proj: Path) -> None:
         diff = iv["changed"] + iv["extra"] + iv["missing"]
         rep.add("PASS" if iv["ok"] else "FAIL", f"installed files match the release manifest ({iv['files']} files)" if iv["ok"]
                 else f"files differ from the release: {', '.join(diff[:6])}", "re-install the plugin; do not use edited skills or rules until someone has reviewed them")
-    rep.add("PASS" if shutil.which("aidlc") else "INFO", "AWS AI-DLC engine (aidlc) for the Deliver lane" + ("" if shutil.which("aidlc") else ": not installed; only the Deliver lane needs it"))
+    try:                                                  # AWS AI-DLC: the pin, this workspace's engine, and what AWS has shipped since
+        from . import aidlc_engine as E
+        st = E.status(proj)
+        cli = "the aidlc command is installed" if shutil.which("aidlc") else "the aidlc command is not installed (only the Deliver lane needs it)"
+        if st["workspace"]:
+            rep.add("PASS" if st["ok"] else "WARN", f"AWS AI-DLC: this workspace runs {st['workspace']}, {st['state']}; the Studio pins {st['pin']}; {cli}",
+                    "" if st["ok"] else "qz aidlc engine install (AWS's installer, checked against the pinned checksums)")
+        else:
+            rep.add("PASS" if shutil.which("aidlc") else "INFO", f"AWS AI-DLC: the Studio pins {st['pin']} ({st['pin_date']}); {cli}")
+        if not ci:
+            up = E.cached_check(proj)
+            if up.get("newer"):
+                rep.add("INFO", f"AWS AI-DLC {up['latest']} is out; the Studio pins {up['pin']}: qz aidlc engine check says what its notes change for us")
+            elif up.get("error"):
+                rep.add("INFO", f"AWS AI-DLC releases not checked: {up['error']}")
+    except Exception as e:                                # a check that cannot run says so
+        rep.add("INFO", f"AWS AI-DLC: not checked ({type(e).__name__}: {e})")
     try:
         from . import footprint
         f = footprint.standing()
@@ -354,7 +370,7 @@ def run(proj: Path, do_fix: bool = False, json_out: str | None = None, ci: bool 
         check_network(rep)
     missing = check_packages(rep)
     check_tools(rep, proj)
-    check_harness(rep, proj)
+    check_harness(rep, proj, ci)
     from . import env
     d = env.describe(proj)
     if d.get("surface") == "cloud":
@@ -372,9 +388,6 @@ def run(proj: Path, do_fix: bool = False, json_out: str | None = None, ci: bool 
     if do_fix:
         fix(missing)
     return 0 if not fails else 1
-
-
-AIDLC_VERSION = "2.10.0"
 
 
 def setup_workspace(proj: Path) -> int:
@@ -432,23 +445,31 @@ def setup_sandbox(proj: Path, yes: bool = False) -> int:
 
 
 def setup_engine(proj: Path) -> int:
-    """Download AWS's own installer for the pinned AI-DLC version and print the one command to run it."""
+    """Download AWS's own installer for the pinned AI-DLC release, check it against the pin, and print the one command
+    to run it (`qz aidlc engine install` runs it and sets the workspace up, after the person's yes)."""
     import platform
     import urllib.request
+    from . import aidlc_engine
+    pin = aidlc_engine.pin()
     scratch = proj / ".qz" / "scratch"
     scratch.mkdir(parents=True, exist_ok=True)
     win = platform.system() == "Windows"
-    name = "install.ps1" if win else "install.sh"
-    url = f"https://github.com/awslabs/aidlc-workflows/releases/download/v{AIDLC_VERSION}/{name}"
-    dest = scratch / name
+    spec = pin["installers"]["ps1" if win else "sh"]
+    url = f"https://github.com/awslabs/aidlc-workflows/releases/download/{pin['tag']}/{spec['file']}"
+    dest = scratch / spec["file"]
     try:
         urllib.request.urlretrieve(url, dest)
     except OSError as e:
         print(f"Could not download {url} ({e}). Download it in a browser and save it as {dest}.")
         return 1
-    cmd = (f'powershell -NoProfile -ExecutionPolicy Bypass -File "{dest}" -Version {AIDLC_VERSION}' if win
-           else f'sh "{dest}" --version {AIDLC_VERSION}')
-    print(f"Downloaded AWS's installer for AI-DLC {AIDLC_VERSION} to {dest}.")
-    print("It verifies AWS's checksums and build provenance before installing the `aidlc` command. Run:")
+    if aidlc_engine.sha256(dest) != spec["sha256"]:
+        dest.unlink()
+        print(f"{spec['file']} from {url} is not the file the pin names (its SHA-256 differs), so it was deleted and nothing ran.")
+        return 1
+    cmd = (f'powershell -NoProfile -File "{dest}" -Version {pin["version"]}' if win else f'sh "{dest}" --version {pin["version"]}')
+    print(f"Downloaded AWS's installer for AI-DLC {pin['version']} to {dest}; it matches the pinned SHA-256.")
+    print("It checks AWS's checksums and build provenance before installing the `aidlc` command. Run:")
     print(f"  {cmd}")
+    if win:
+        print("If PowerShell's policy refuses the script, AWS's README gives a one-line installer; the policy is your administrator's.")
     return 0
