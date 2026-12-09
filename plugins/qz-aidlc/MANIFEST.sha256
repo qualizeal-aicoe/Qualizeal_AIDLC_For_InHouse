@@ -945,7 +945,7 @@ a4d15b532a6b10bf0cd50bcfb258fb03b8a81b5d523ba5166458bb4d2271bc9b  templates/buil
 02e1fa2d70942433eb110ddbf63fee6a8618747a7df16ae3da7dfb46322f309f  templates/build/text-to-sql/sqlagent/web.py
 236cc588f25b540020b97fdb1f717a946daa1c3f54e9aa4699b007cc2a0776f5  templates/build/text-to-sql/tests/test_guard_input.py
 0917c2e1dfd98e3acc2dcf4b20ffce8e839562a55c5a53c60e6049393d0e8c3d  templates/build/text-to-sql/tests/test_identity.py
-3317810549d5e8ff3ffa8b252d1d5f48f4ffe840d001c96e134a58f566501c3f  templates/build/text-to-sql/tests/test_sqlagent.py
+a22555d6748c9aa712b3205a17fd470e2b7c67d1f212705f908f91ee2212f30f  templates/build/text-to-sql/tests/test_sqlagent.py
 b567cf500e45ad66591ed34a3194a30223a6c6943fceacbf5a1129a2d2b56be0  templates/build/text-to-sql/uv.lock
 199f3a39aeaf2c7b76fdbe604b22b4459276513563a03106bc8fe398decd51cb  templates/build/vectorless-rag/.claude/settings.json
 154ed2db903f9128180360651ed7c7d8be9c75d123dac6ee5554481acf0c2c01  templates/build/vectorless-rag/.claude/skills/verify-rag/SKILL.md
