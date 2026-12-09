@@ -130,3 +130,12 @@ def test_temporary_errors_are_retried_and_permanent_ones_stop(db, monkeypatch, t
     assert len(hard) == 1
     steps = [json.loads(x).get("step") for x in (tmp_path / "audit.jsonl").read_text(encoding="utf-8").splitlines()]
     assert steps.count("retry") == 2 and steps.count("error.permanent") == 1
+
+
+def test_a_step_closing_its_connection_never_leaves_the_database_to_tidy(db):
+    # The last connection to close a WAL database tidies its log while holding the file, and a step opening at that
+    # moment was told the database is locked (a 500 in CI under the load test). One connection stays open, so the log
+    # outlives every step's own.
+    durable.save("t-kept", status="running")
+    assert durable.load("t-kept")["status"] == "running"
+    assert Path(f"{db}-wal").exists()
