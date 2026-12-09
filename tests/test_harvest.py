@@ -3,6 +3,7 @@ with its input masked and the checks it broke; it joins the gold set only when a
 fails the build before the fix and passes after it. No candidate ever holds a key, a card or ID number, an e-mail
 address or a long number."""
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -30,7 +31,7 @@ print(json.dumps({{"output": reply, "tool_calls": [{{"name": "get_order", "args"
 def project(tmp: Path) -> Path:
     (tmp / "evals").mkdir()
     (tmp / "evals" / "eval.json").write_text(json.dumps({
-        "adapter": {"command": ["python3", "evals/adapter.py"], "timeout_s": 60, "env": {}, "pass_env": []},
+        "adapter": {"command": ["python" if os.name == "nt" else "python3", "evals/adapter.py"], "timeout_s": 60, "env": {}, "pass_env": []},
         "gold": "evals/gold.jsonl", "recordings": "evals/recordings", "results": "evals/results",
         "thresholds": {"pass_rate": 1.0, "levels": {}}}), encoding="utf-8")
     (tmp / "evals" / "gold.jsonl").write_text(json.dumps({"id": "lookup", "input": {"message": "Where is ORD-1001?"},
