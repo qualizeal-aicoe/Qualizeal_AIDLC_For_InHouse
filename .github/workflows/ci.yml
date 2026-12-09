@@ -219,6 +219,12 @@ jobs:
       - name: Create the project from the starter
         shell: bash
         run: uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 plugins/qz-aidlc/scripts/qz.py build new ${{ matrix.stack }} "$RUNNER_TEMP/proj" --name "Order Support"
+      - name: The WireMock jar, kept from an earlier run so a busy Maven Central cannot fail the job
+        if: matrix.stack == 'cli-harness-py'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/proj/.cache
+          key: wiremock-${{ hashFiles('plugins/qz-aidlc/templates/build/cli-harness-py/scripts/fetch_wiremock.py') }}
       - name: The WireMock jar the command-line harness is tested against, checked against its SHA-256
         if: matrix.stack == 'cli-harness-py'
         shell: bash
