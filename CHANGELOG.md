@@ -148,6 +148,15 @@ text is known, failing on any error that changes an answer.
   default) they behave exactly as in 1.7.0.
 - The guard asks before a model is downloaded or turned on (186 red-team cases pass, from 182).
 
+### Fixed
+
+- The four Python agent starters could answer a burst of requests with a 500. Their state store opened a connection
+  for each step, and in SQLite's WAL mode the last connection to close tidies the log while it holds the file: a step
+  opening at that moment was told the database is locked, whatever the busy timeout. The store now keeps one
+  connection open while the process uses the database, and tries again for a moment when another process is closing
+  it. The load test met it in CI; a stress run here, two and four threads saving and loading runs, met it 3 times in
+  96,000 runs before the change and never in 96,000 after. 1 new test in each starter.
+
 ### Limits
 
 - laya is the only model measured here; it is also the only one that runs in-process. GLiNER2, the safety models,
