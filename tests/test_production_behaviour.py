@@ -1,4 +1,4 @@
-"""1.6.0 production behaviour on the Studio's side: the live monitor's targets, the small-model route chosen from the gold
+"""1.6.1 production behaviour on the Studio's side: the live monitor's targets, the small-model route chosen from the gold
 set, cache hits in the eval summary, the gateway's canary, cache and cache markers, the semantic-cache rule, model
 licences in the open-source-first standard, and the controls table with its evidence."""
 import json
