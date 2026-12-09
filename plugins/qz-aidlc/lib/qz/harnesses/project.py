@@ -40,10 +40,13 @@ def _sha(b: bytes) -> str:
 
 def hook_command(tool: str, event: str, shell: str = "sh") -> str:
     """The command line each tool runs for a hook. Cursor, Copilot and Kiro run project hooks from the project's root;
-    Codex runs them where its session is, so its command finds the root with git first."""
+    Codex runs them where its session is, so its command finds the root with git first: with the shell's `$(...)`, or
+    for Windows (shell="windows", Codex's commandWindows) from Python, since cmd does not expand `$(...)`."""
     script = ".claude/qz/scripts/qz.py"
     if tool == "codex":
         script = '"$(git rev-parse --show-toplevel)/.claude/qz/scripts/qz.py"'
+        if shell == "windows":
+            script = '-c "' + FIND.format(script="qz.py") + '"'
     py = " ".join(f'"{a}"' if any(c in a for c in "<>,") else a for a in UV)
     return f"{py} {script} harness hook {tool} {event}"
 
@@ -173,7 +176,8 @@ def files_for(tool: str) -> dict[str, dict]:
     elif tool == "codex":
         hooks = {}
         for ev, t in (("SessionStart", 120), ("UserPromptSubmit", 15), ("PreToolUse", 30), ("PostToolUse", 20), ("Stop", 120)):
-            hooks[ev] = [{"hooks": [{"type": "command", "command": hook_command("codex", ev), "timeout": t, "statusMessage": "QualiZeal guard"}]}]
+            hooks[ev] = [{"hooks": [{"type": "command", "command": hook_command("codex", ev), "commandWindows": hook_command("codex", ev, "windows"),
+                                     "timeout": t, "statusMessage": "QualiZeal guard"}]}]
         out[".codex/hooks.json"] = {"json": {"hooks": hooks}, "merge": "json"}
         args = ", ".join(json.dumps(a) for a in mcp_args())
         out[".codex/config.toml"] = {"text": f"{TOML_BEGIN}\n[mcp_servers.qz]\ncommand = \"uv\"\nargs = [{args}]\n{TOML_END}\n", "merge": "toml"}

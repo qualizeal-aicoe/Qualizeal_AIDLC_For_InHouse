@@ -161,6 +161,8 @@ def test_one_source_becomes_each_tools_files(installed):
     assert hooks_c["hooks"]["beforeShellExecution"][0]["failClosed"] is True
     codex = json.loads((d / ".codex/hooks.json").read_text())
     assert "git rev-parse --show-toplevel" in codex["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+    win = codex["hooks"]["PreToolUse"][0]["hooks"][0]["commandWindows"]           # cmd does not expand $(...)
+    assert "$(" not in win and "'git','rev-parse','--show-toplevel'" in win and win.endswith("harness hook codex PreToolUse")
     assert tomllib.loads((d / ".codex/config.toml").read_text())["mcp_servers"]["qz"]["command"] == "uv"
     for f in (d / ".codex/agents").glob("*.toml"):
         a = tomllib.loads(f.read_text())
@@ -217,6 +219,20 @@ def test_a_file_of_the_same_name_that_is_not_the_studios_is_left_alone(tmp_path)
     (tmp_path / ".github/hooks/qz.json").write_text('{"version": 1, "hooks": {}}', encoding="utf-8")
     r = project.install(tmp_path, "copilot", dry_run=True)
     assert ".github/hooks/qz.json" in r["kept"] and not (tmp_path / ".claude").exists()
+
+
+def test_codexs_windows_command_finds_the_project_from_a_folder_inside_it(installed, tmp_path_factory):
+    if not shutil.which("uv"):
+        pytest.skip("uv runs the hook; it is not on this machine")
+    inner = installed / "src" / "deep"
+    inner.mkdir(parents=True)
+    cmd = json.loads((installed / ".codex/hooks.json").read_text())["hooks"]["PreToolUse"][0]["hooks"][0]["commandWindows"]
+    scratch = tmp_path_factory.mktemp("scratch")                       # the audit goes here, not into the project
+    for c, want in ((PUSH_MAIN, 2), ("git status", 0)):
+        p = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": c}, "cwd": str(inner)}
+        r = subprocess.run(cmd, shell=True, cwd=str(inner), input=json.dumps(p), capture_output=True, text=True, encoding="utf-8",
+                           timeout=120, env={**os.environ, "CLAUDE_PROJECT_DIR": str(scratch)})
+        assert r.returncode == want, (c, r.returncode, r.stderr[-300:])
 
 
 def test_the_doctor_runs_each_tools_hook_command_for_real(installed):
