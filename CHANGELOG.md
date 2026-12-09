@@ -75,6 +75,7 @@ capabilities, each claim proved, where AWS is ahead said plainly.
 - The agent starters' go-live control test and the knowledge kits' feedback test look for the card number itself,
   not for the four digits 4111, which a hash in the audit log can hold by chance. v1.10.0's run after its release
   failed on such a hash.
+- The harvest test starts its gold set with `python` on Windows, as the other tests do: Windows has no `python3`.
 
 ### Limits
 
