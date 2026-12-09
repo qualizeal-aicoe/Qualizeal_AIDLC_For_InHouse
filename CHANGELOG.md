@@ -46,6 +46,13 @@ agent's interface that holds no key, with the same story's ten cases and a test 
 - Five agent descriptions are shorter, so the two new agents fit inside the always-loaded budget (7,986 tokens).
 - The Build, Deliver and Test lanes name the mobile command and agents.
 
+### Fixed
+
+- The text-to-sql starter's audit-log test searched the whole log for data it must not hold, the time included, so
+  a time such as 1796817099.262, which holds 1709 (the South region's freight), failed it now and then. It now
+  searches what each record says without its time, thread and hashes: with the clock held at that time it failed
+  before and passes now.
+
 ### Limits
 
 - The Android app module and its Robolectric screen tests did not run here: the Android SDK needs Google's licence
