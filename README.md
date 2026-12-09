@@ -312,8 +312,15 @@ request opens, CI runs all of it again on Windows, Linux and macOS:
   the index and the working tree unchanged.
 - **A rule that became a gold case**, run through the eval kit's runner against a small adapter: passing, then failing
   on that case alone after the change that breaks it.
-- 1.6.0, the release before this one, ran here the same way (542 Studio tests; all seven agent starters 24 of 24 gold
-  cases) and goes through CI with its own pull request. No starter changed in 1.7.0.
+- 1.6.1, the release before this one, ran here the same way (542 Studio tests; all seven agent starters 24 of 24 gold
+  cases) and reached GitHub with this release (#12). No starter changed in 1.7.0.
+
+1.6.0 adds the night lane and changes nothing else, and was checked the same way as 1.5.0: the full test suite with
+the night's 13 new tests, the red-team, the evals and the bench in CI on Windows, Linux and macOS through its release
+pull request. The night's tests run whole nights against a stand-in for Claude Code (a limit and a resume, a fix
+on a branch, the wake time, three failures, a signed-out run, a run that hangs, the GitHub plan); the real Claude
+Code 2.1.340 accepted every option the night passes, and stopped at its sign-in, as there is no subscription where
+it was built. No night has run against a live model yet, and the night workflow has not run on GitHub.
 
 Run on 24 November 2026 for 1.5.0:
 - **CI**, on Windows (Python 3.12), Linux (Python 3.11 and 3.13) and macOS (Python 3.12): the Studio's 516 tests (514
@@ -385,6 +392,7 @@ Not run:
   starts them, with the input it sends, but no interactive session was recorded.
 - The GitHub agent on GitHub; the status line on a Pro, Max or Ultra sign-in; organisation sync from this repository.
 - Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.7.0 is for Claude Code; they are on the roadmap (1.11.0).
+- A night against a live model, and the night workflow on GitHub (see the top of this section).
 - A client's own identity provider. The starters' OIDC checks ran against a test key and the proxy mode against
   headers from a test client; the first sign-in through a client's provider is the real test. One SQLite state
   database serves one machine: several instances need Postgres, which is not built.

@@ -1,4 +1,4 @@
-"""1.6.0 production behaviour on the Studio's side: the live monitor's targets, the small-model route chosen from the gold
+"""1.6.1 production behaviour on the Studio's side: the live monitor's targets, the small-model route chosen from the gold
 set, cache hits in the eval summary, the gateway's canary, cache and cache markers, the semantic-cache rule, model
 licences in the open-source-first standard, and the controls table with its evidence."""
 import json
@@ -81,7 +81,7 @@ def test_eval_rows_keep_the_route_and_the_summary_reports_cache_hits(tmp_path):
         "import json, os, sys\ncase = json.load(sys.stdin)\n"
         "print(json.dumps({'output': 'ok', 'tool_calls': [], 'outcome': 'answered', 'route': {'kind': 'lookup', 'model': os.environ.get('AGENT_ROUTE_FORCE', 'main')},"
         " 'model': 'm', 'usage': {'input_tokens': 100, 'output_tokens': 10, 'cache_read_tokens': 300}}))\n", encoding="utf-8")
-    (tmp_path / "evals" / "eval.json").write_text(json.dumps({**runner_cfg(), "adapter": {"command": [sys.executable, "evals/adapter.py"], "env": {}, "pass_env": []}}))
+    (tmp_path / "evals" / "eval.json").write_text(json.dumps({**runner_cfg(), "adapter": {"command": ["python" if os.name == "nt" else "python3", "evals/adapter.py"], "env": {}, "pass_env": []}}))
     (tmp_path / "evals" / "gold.jsonl").write_text("\n".join(json.dumps({"id": f"c{i}", "input": "Where is ORD-1001?", "checks": [{"type": "contains", "value": "ok"}]})
                                                              for i in range(3)) + "\n", encoding="utf-8")
     r = runner.run(tmp_path, "live", env={"AGENT_ROUTE_FORCE": "small"}, recordings="evals/rec-x", results="evals/results/x")
