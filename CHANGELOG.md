@@ -233,6 +233,13 @@ judges.
   carries both reports.
 - The eval lane names `qz eval tune`; the always-loaded context is 7,989 tokens, still under 8,000.
 
+### Fixed
+
+- The command-line harness starter's `scripts/fetch_wiremock.py` tries again when the download server is busy (a
+  429 or a 5xx) or the connection drops: five tries, after the pause the server asks for or one that grows, never
+  more than a minute. The Studio's CI keeps the checked jar in its cache. 1.10.0's first run on main failed on such a
+  429 from Maven Central, with every test passing.
+
 ### Limits
 
 - DSPy's tuning did not run on a model here: there was no model server (two CPU cores, no GPU). The mechanism ran with
