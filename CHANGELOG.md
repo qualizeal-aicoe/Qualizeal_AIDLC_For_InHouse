@@ -34,6 +34,9 @@ ahead; it now shows AWS ahead on two of 22.
   Studio ahead on 9, AWS on 2, even on 11).
 - The roadmap's next section says what waits for people rather than code: the benchmark against a model, real
   requests for the profile gold set, and the first live run of each outside system.
+- The guide's learning path takes in what came after 1.9.0: the mobile clients in its complex-work phase, the workflow
+  profiles and `qz attest` in the story-to-pull-request phase, the two comparisons in the governance phase, and the
+  Studio in other tools beside the phases.
 
 ### Limits
 

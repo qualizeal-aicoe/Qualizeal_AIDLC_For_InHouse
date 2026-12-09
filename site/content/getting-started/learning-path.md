@@ -78,11 +78,14 @@ tests.
 - **Do** [Testing, from story to evidence](../playbooks/test-lifecycle.md) on the same story:
   `/qz-aidlc:qz-test <story key>`. The cases are designed with named techniques, checked, traced and approved, then
   run against the build and packaged with their evidence.
+- **Read** [Workflow profiles, gates and sensors](../reference/workflows.md): which stages each kind of work runs and
+  how deep, which gates hold, and the receipt each approval leaves.
 
 !!! success "You are done when"
     `docs/<KEY>/` holds the story, the requirements, the design, the test design and `pull-request.md`; `qz standards`
-    met all eight; the test design reads `READY` and the suite `PASS` with every criterion covered. Nothing reached
-    Jira or GitHub without your yes, and you merged the pull request yourself.
+    met all eight; the test design reads `READY` and the suite `PASS` with every criterion covered. `qz attest` says
+    each file the commit changed was approved as it landed. Nothing reached Jira or GitHub without your yes, and you
+    merged the pull request yourself.
 
 ## 5. Complex work
 
@@ -94,6 +97,7 @@ has the commands to type and what you should see.
 | Decide an architecture | [An architecture that is checked](../playbooks/architecture.md): `/qz-aidlc:qz-architect <the problem>` | Every requirement has a number, the options are scored against doing it without an agent, the spikes met the pass marks set before they ran, and the independent review and the gate passed |
 | Answer from documents | [A knowledge assistant](../playbooks/knowledge-assistant.md): `/qz-aidlc:qz-rag adapt hybrid ./handbook` | `uv run -m arag eval --gate` and `uv run -m arag compare --gate` pass on your golden questions, and an answer cites the section it used |
 | A full stack, with its tests | [A full-stack demo, with its tests](../playbooks/fullstack-demo.md) | The acceptance suite reads `PASS` with every step evidenced, and the site and its console work in a browser |
+| A mobile app, with its tests | [A mobile app, with its tests](../playbooks/mobile.md): React Native, Android or iOS over the same desk | Each platform's tests cover story RD-14's ten cases, and the package reads `Test suite PASS: 10/10` |
 | Build in front of people | [Build RAG live, story by story](../playbooks/vectorless-live-build.md) | Each stage's own tests pass, and `uv run -m vrag eval --gate` passes on the golden questions |
 | A whole solution, on the client's cloud | [A whole solution, and the cloud](../playbooks/solution-and-cloud.md): `qz build solution <agent starter> <folder>` | The solution's workflow passes its evaluation gates, and `qz cloud add <cloud>` writes plans that `tofu test` checks with no cloud account |
 | Workflow tools in front of an agent | [n8n and Dify](../playbooks/workflow-builders.md) | The safety and approval cases pass through the workflow as they do when the agent is called directly |
@@ -105,6 +109,8 @@ go-live.
 
 - **Read** [The QualiZeal standards](../governance/standards.md), [Prompts, keys and pricing](../governance/safety.md),
   [Evals as a mandate](../governance/evals.md) and [What was run, and what was not](../governance/evidence.md).
+  For "why this, and not plain Claude Code or AWS AI-DLC": [With and without the
+  Studio](../governance/with-without.md) and [The Studio and AWS AI-DLC](../governance/comparison.md).
 - **Do** [Work as a team](../playbooks/team.md): post to the board with `qz board`, and say "record that as a team
   decision" in any lane.
 - **Do** [Go-live readiness](../governance/go-live.md) on your project: `python3 .claude/qz/scripts/qz.py golive`.
@@ -118,7 +124,8 @@ go-live.
 
 For the work around a project rather than in it: [A prospect demo](../playbooks/prospect-demo.md),
 [A proposal and its pricing](../playbooks/bid.md), [Decks, plans and status](../playbooks/office.md) and
-[Run a live session](../playbooks/live-session.md).
+[Run a live session](../playbooks/live-session.md). When a client's team works in Cursor, Codex, GitHub Copilot,
+opencode or Kiro: [The Studio in other tools](../reference/other-tools.md).
 
 ## When you are stuck
 
