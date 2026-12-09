@@ -24,6 +24,7 @@ import json
 import os
 import random
 import sqlite3
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -43,6 +44,8 @@ CREATE INDEX IF NOT EXISTS decisions_tool ON decisions (tool, decided);
 """
 FIELDS = ("created", "updated", "status", "message", "role", "actor", "calls", "pending", "state", "answer", "answered_by")
 JSON_FIELDS = ("calls", "pending")
+_KEPT: dict[str, sqlite3.Connection] = {}     # the connection kept open while this process uses the database (connect)
+_KEPT_LOCK = threading.Lock()
 
 
 class Temporary(Exception):
@@ -58,13 +61,39 @@ def path() -> Path:
 
 
 def connect() -> sqlite3.Connection:
+    """A connection for one step, which the caller closes.
+
+    In WAL mode the last connection to close tidies the log while it holds the file, and a connection opening at that
+    moment is told the database is locked, whatever the busy timeout (sqlite.org/wal.html, "Sometimes queries return
+    SQLITE_BUSY"). So one connection to the database stays open while this process uses it, and a step closing its own
+    is never the last. Opening also tries again for a moment, for another process closing the database just then."""
     p = path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(p, timeout=30, isolation_level=None, check_same_thread=False)
-    con.execute("PRAGMA journal_mode=WAL")
-    con.execute("PRAGMA busy_timeout=30000")
-    con.executescript(SCHEMA)
-    return con
+    where = os.path.abspath(p)
+    with _KEPT_LOCK:
+        if where not in _KEPT:                    # a new database (tests change it): the old one's connection closes
+            for old in _KEPT.values():
+                old.close()
+            _KEPT.clear()
+            _KEPT[where] = _open(p)
+    return _open(p)
+
+
+def _open(p: Path) -> sqlite3.Connection:
+    attempt = 0
+    while True:
+        attempt += 1
+        con = sqlite3.connect(p, timeout=30, isolation_level=None, check_same_thread=False)
+        try:
+            con.execute("PRAGMA journal_mode=WAL")
+            con.execute("PRAGMA busy_timeout=30000")
+            con.executescript(SCHEMA)
+            return con
+        except sqlite3.OperationalError as e:
+            con.close()
+            if attempt == 5 or not ("locked" in str(e) or "busy" in str(e)):
+                raise
+            time.sleep(0.05 * attempt)
 
 
 def new_thread() -> str:

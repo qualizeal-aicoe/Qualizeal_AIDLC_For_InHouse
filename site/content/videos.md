@@ -1,8 +1,16 @@
 # Videos
 
-Every video here is a screen recording of the Studio as it ran: a real terminal, real commands, real output, and a
-real browser on the pages they built. Nothing is drawn, mocked or replayed. Each has captions and no sound, so it
-works in a meeting room and on a phone.
+Every recording here is a screen recording of the Studio as it ran: a real terminal, real commands, real output, and
+a real browser on the pages they built. Nothing in them is drawn, mocked or replayed. Each has captions and no sound,
+so it works in a meeting room and on a phone. The overview first is the exception, and says so: an animation.
+
+## AI-DLC in two minutes
+
+<!-- video: aidlc-overview | AI-DLC in two minutes, from QE Conclave 2026: why delivery needs it, agents at every stage with a person deciding at each gate, and how QualiZeal brings it to clients on Claude and on Kiro -->
+
+Made for QE Conclave 2026 by the AI Center of Excellence: an animation, drawn to explain the idea, with narration and
+captions in the picture. It shows the method, not the Studio running; the recordings below do that. To learn the
+Studio phase by phase: [Learn at your own pace](getting-started/learning-path.md).
 
 ## The full-stack demo, with its tests
 

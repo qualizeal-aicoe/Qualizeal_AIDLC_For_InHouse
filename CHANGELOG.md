@@ -162,6 +162,11 @@ latest evidence. The guide is now a site of its own, with videos recorded from r
   main once Pages is set to publish from Actions; until then the run says what to turn on.
 - **Recorded, not drawn.** The handbook demo was recorded again with 1.9.0, and the Refund Desk for the first time:
   a real terminal and a real browser, captions from the steps, nothing mocked.
+- **A learning path, and AI-DLC in two minutes.** "Learn at your own pace" takes a newcomer through six phases, from
+  the idea to complex delivery work (an agent held to its evals, a story to a pull request with its tests, an
+  architecture, a knowledge assistant, a full stack, a whole solution, go-live), each with something to watch,
+  something to do and a check that says they are done. The guide's home page opens with the two-minute AI-DLC
+  overview made for QE Conclave 2026: an animation, said to be one, kept apart from the recordings.
 
 ### Changed
 
@@ -249,6 +254,15 @@ text is known, failing on any error that changes an answer.
 - The router and the mid-run labels ask a kept model only where the rules are unsure; with nothing kept (the
   default) they behave exactly as in 1.7.0.
 - The guard asks before a model is downloaded or turned on (186 red-team cases pass, from 182).
+
+### Fixed
+
+- The four Python agent starters could answer a burst of requests with a 500. Their state store opened a connection
+  for each step, and in SQLite's WAL mode the last connection to close tidies the log while it holds the file: a step
+  opening at that moment was told the database is locked, whatever the busy timeout. The store now keeps one
+  connection open while the process uses the database, and tries again for a moment when another process is closing
+  it. The load test met it in CI; a stress run here, two and four threads saving and loading runs, met it 3 times in
+  96,000 runs before the change and never in 96,000 after. 1 new test in each starter.
 
 ### Limits
 
