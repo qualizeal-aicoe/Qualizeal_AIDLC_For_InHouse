@@ -1,0 +1,107 @@
+# QualiZeal AI-DLC Studio - the night lane in GitHub Actions.
+# Each night, and from the Run workflow button, Claude works on open issues labelled qz-night and on what this
+# repository keeps putting off (its idea files and TODO comments). It picks a few tasks, writes a spec for each,
+# builds each on a branch of its own, and stops at the usage limit or after five and a half hours. It
+# runs on the subscription of the person whose token is in the secret CLAUDE_CODE_OAUTH_TOKEN (from `claude
+# setup-token`), never on a pay-as-you-go key. The agent pushes and merges nothing: after the night this workflow pushes
+# each task's qz-night/ branch, opens it as a draft pull request and posts the morning report as an issue.
+# Setup from the GitHub website only: docs/NIGHT.md in the Studio repository. Idea from sleepytoken (MIT).
+name: qz-night
+
+on:
+  schedule:
+    - cron: "30 19 * * *"          # 01:00 in India (UTC+05:30): change it to your own night
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Optional: the first thing to work on tonight"
+        required: false
+      hours:
+        description: "How long the night lasts, for example 5h30m (5h40m at most)"
+        required: false
+        default: "5h30m"
+
+concurrency:
+  group: qz-night
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+env:
+  QZ_STUDIO_REPO: qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse
+  QZ_SNAPSHOTS: "off"
+
+jobs:
+  night:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Get the Studio
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.QZ_STUDIO_REPO }}
+          path: .qz-studio
+      - name: Keep the Studio out of commits
+        run: echo ".qz-studio/" >> .git/info/exclude
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+      - name: Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Who the commits are from
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: The night
+        id: night
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          QZ_NIGHT_REPO: ${{ github.repository }}
+          QZ_NIGHT_GITHUB_TOKEN: ${{ github.token }}
+          QZ_NIGHT_BASE: ${{ github.ref_name }}
+          QZ_NIGHT_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          QZ_NIGHT_PLUGIN_DIR: ${{ github.workspace }}/.qz-studio/plugins/qz-aidlc
+          QZ_HOME: ${{ runner.temp }}/qz-home
+          TASK: ${{ inputs.task }}
+          HOURS: ${{ inputs.hours || '5h30m' }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then echo "Add the secret CLAUDE_CODE_OAUTH_TOKEN first (docs/NIGHT.md)."; exit 1; fi
+          code=0
+          python3 -I -X utf8 .qz-studio/plugins/qz-aidlc/scripts/qz.py night run --github --for "$HOURS" --out "$RUNNER_TEMP/qz-night" ${TASK:+"$TASK"} || code=$?
+          echo "night_dir=$(cat "$RUNNER_TEMP/qz-night/LATEST" 2>/dev/null)" >> "$GITHUB_OUTPUT"
+          exit $code
+      - name: Push each task's branch and open it as a draft pull request
+        if: always() && steps.night.outputs.night_dir != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIGHT: ${{ steps.night.outputs.night_dir }}
+        run: |
+          plan="$NIGHT/publish.json"
+          [ -f "$plan" ] || { echo "Nothing to publish."; exit 0; }
+          base=$(jq -r .base "$plan")
+          jq -c '.items[]' "$plan" | while read -r item; do
+            branch=$(jq -r .branch <<<"$item"); title=$(jq -r .title <<<"$item"); body=$(jq -r .body <<<"$item")
+            if ! [[ "$branch" =~ ^qz-night/[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9][a-z0-9-]*$ ]]; then echo "Skipped a branch outside qz-night/."; continue; fi
+            git push origin "refs/heads/$branch:refs/heads/$branch"
+            gh pr create --draft --base "$base" --head "$branch" --title "$title" --body-file "$body" \
+              || echo "No pull request for $branch: allow GitHub Actions to create pull requests (docs/NIGHT.md); the branch is pushed."
+          done
+      - name: The morning report
+        if: always() && steps.night.outputs.night_dir != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIGHT: ${{ steps.night.outputs.night_dir }}
+        run: |
+          [ -f "$NIGHT/REPORT.md" ] || exit 0
+          cat "$NIGHT/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
+          gh label create qz-night-report --color 1F6F68 --description "The night lane's morning report" 2>/dev/null || true
+          gh issue create --title "Night report $(date -u +%Y-%m-%d)" --label qz-night-report --body-file "$NIGHT/REPORT.md"

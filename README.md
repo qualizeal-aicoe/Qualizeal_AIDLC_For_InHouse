@@ -199,6 +199,7 @@ All 14 starters meet all eight the moment they are created; `tests/test_standard
 | Knowledge | `/qz-aidlc:qz-kf` | Trust-scored, cited answers from Confluence, GitHub and files; client-facing work reads only documents cleared for clients; golden questions catch a drop in search quality |
 | Office | `/qz-aidlc:qz-office` | Five decks, planning and status workbooks, estimates within 13 weeks and 6 people, and status mail, minutes and reports shaped for each reader, from a lead to a CEO or a client |
 | Publish | `/qz-aidlc:qz-publish` | The work on GitHub after the local copy is saved: a new private repository, an existing one or the team's, through a branch and a pull request a person merges |
+| Night | `/qz-aidlc:qz-night` · `qz night run --until 07:30` | Work done overnight on the usage that would reset: Claude picks a few tasks from your pins, the project's idea files, TODO comments, Jira and the board (your own chats and notes too, once you turn them on), grills each into a spec, builds it in a folder or on a branch of its own and waits out each usage limit. A morning report lists every decision it made for you. On a laptop, or in GitHub Actions with draft pull requests: [docs/NIGHT.md](docs/NIGHT.md) |
 
 `/qz-aidlc:qz` picks the lane from what you ask.
 
