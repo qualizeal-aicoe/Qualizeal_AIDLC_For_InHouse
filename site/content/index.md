@@ -13,9 +13,16 @@ Studio up for you:
 
 No GPU, no Docker and no administrator rights. About fifteen minutes, most of it downloads.
 
-<div class="go"><a class="btn primary" href="getting-started/quickstart.html">Quickstart: 15 minutes</a><a class="btn" href="playbooks/fullstack-demo.html">Watch a full-stack demo</a><a class="btn" href="reference/commands.html">Every command</a></div>
+<div class="go"><a class="btn primary" href="getting-started/quickstart.html">Quickstart: 15 minutes</a><a class="btn" href="getting-started/learning-path.html">Learn at your own pace</a><a class="btn" href="playbooks/fullstack-demo.html">Watch a full-stack demo</a><a class="btn" href="reference/commands.html">Every command</a></div>
 
 </div>
+
+## AI-DLC in two minutes
+
+<!-- video: aidlc-overview | AI-DLC in two minutes, from QE Conclave 2026: why delivery needs it, agents at every stage with a person deciding at each gate, and how QualiZeal brings it to clients on Claude and on Kiro -->
+
+An animation, drawn to explain the idea. To learn the Studio itself, phase by phase, with something to do in each and a
+check that says you are done: [Learn at your own pace](getting-started/learning-path.md).
 
 ## Pick your path
 
@@ -108,6 +115,8 @@ No GPU, no Docker and no administrator rights. About fifteen minutes, most of it
   a story's 11 test cases with their Playwright scripts that run on their own, CI, and a GitHub Pages site with the
   console and the latest evidence. [Run it](playbooks/fullstack-demo.md).
 - **This guide**, with both demos recorded as they ran with 1.9.0. [Videos](videos.md).
+- **A learning path.** Six phases from the idea to complex delivery work, each with something to watch, something to
+  do and a check that says you are done. [Learn at your own pace](getting-started/learning-path.md).
 
 Everything else is in [Releases and what is next](releases.md).
 
@@ -117,4 +126,5 @@ Pages such as [Every command](reference/commands.md), [Evals as a mandate](gover
 [Go-live readiness](governance/go-live.md) take their text from the Studio's own documents when the guide is built,
 so the guide and the repository say the same thing. The build fails on a broken link, a missing video, anything loaded
 from another server, or a name from another engagement. The commands and outputs in the playbooks were run with the
-release named at the top of each page; the videos are made from real output, never mock-ups.
+release named at the top of each page; the recordings are made from real output, never mock-ups. The two-minute
+overview is the one animation, and says so.
