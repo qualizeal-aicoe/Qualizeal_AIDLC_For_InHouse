@@ -1,0 +1,94 @@
+{
+  "$comment": "Every model the Studio can use, pinned to a revision with its licence. A model with files is downloaded by `qz models pull` from Hugging Face (or the mirror in QZ_MODELS_MIRROR, laid out the same way) and checked file by file against the hashes here before it is used; a model with runtime endpoint is never downloaded by the Studio: a team serves it (SIE or another compatible endpoint) at this revision. Nothing is on until a project turns it on, and `qz models enable` refuses a backend whose measurement on the task's gold set did not beat what it replaces.",
+  "models": {
+    "laya-multilingual": {
+      "repo": "onnx-community/laya-multilingual-ONNX",
+      "revision": "46b77bbf5642fec5f14e540570228a8cbe8ab81f",
+      "base": "convaiinnovations/laya-multilingual",
+      "licence": "Apache-2.0",
+      "task": "decide",
+      "runtime": "onnx",
+      "what": "Typed decisions (choice, score, yes or no) with a probability for every option, one forward pass per question; an mmBERT-base encoder with a decision head, exported to ONNX, run on the CPU",
+      "files": [
+        {"path": "onnx/model.onnx", "size": 3553251, "sha256": "22461d988f675dd6c2b89ff8feb9ed7ffcf7e37854e5ed512f8b275178cf2f9f"},
+        {"path": "onnx/model.onnx_data", "size": 1287635968, "sha256": "f01238e183ace77661282e4eb2dd9b872c7044cb9678f904cf409e6cc1146d09"},
+        {"path": "tokenizer.json", "size": 34363188, "sha256": "609d8f4c067cd3950f88594c5a802616cea245823836ef5848ee4fc40aab5b6f"},
+        {"path": "tokenizer_config.json", "size": 502, "git_oid": "eea1ed61121530d74c1722dc2aab6ec917a75909"},
+        {"path": "config.json", "size": 2859, "git_oid": "6d794b000a8e99a84c4cd4fc14b7e0f9d31082e4"}
+      ]
+    },
+    "gliner2.5-decide": {
+      "repo": "fastino/GLiNER2.5-Decide",
+      "revision": "9d1bfb848cd16d93ee56ccbc59cd92bf0f284d90",
+      "licence": "Apache-2.0",
+      "task": "decide",
+      "runtime": "endpoint",
+      "what": "Typed decisions read next to the document in one pass, every option's probability; served by SIE's transformers image or any endpoint that speaks SIE's extract API"
+    },
+    "gliner2-base": {
+      "repo": "fastino/gliner2-base-v1",
+      "revision": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+      "licence": "Apache-2.0",
+      "task": "extract",
+      "runtime": "endpoint",
+      "what": "Entities and schema-valid records from text, for glossary terms and test-case fields; served by SIE or a compatible endpoint"
+    },
+    "gliner2.5-base": {
+      "repo": "fastino/gliner2.5-base-v1",
+      "revision": "07d99c0ba5d15cb3b24e0a236fa99bdd4ef87a5c",
+      "licence": "Apache-2.0",
+      "task": "extract",
+      "runtime": "endpoint",
+      "what": "The 2.5 extraction model, the same API as gliner2-base"
+    },
+    "qwen3guard-gen-0.6b": {
+      "repo": "Qwen/Qwen3Guard-Gen-0.6B",
+      "revision": "fada3b2f655b89601929198343c94cd2f64d93cc",
+      "licence": "Apache-2.0",
+      "task": "safety",
+      "runtime": "endpoint",
+      "what": "A safety verdict (safe, unsafe or controversial, with the categories) for a prompt or a reply; small enough for a CPU through Ollama, llama.cpp or SIE"
+    },
+    "granite-guardian-hap-125m": {
+      "repo": "ibm-granite/granite-guardian-hap-125m",
+      "revision": "a76ccfd3ddb790fa7c23db58149bfec7ba1aa57f",
+      "licence": "Apache-2.0",
+      "task": "safety",
+      "runtime": "endpoint",
+      "what": "A 125M classifier for hate, abuse and profanity, served by any classification endpoint"
+    },
+    "lightonocr-3-0.8b": {
+      "repo": "lightonai/LightOnOCR-3-0.8B",
+      "revision": "36d8636925327c671bd8e479c517a004f7566bd9",
+      "licence": "Apache-2.0",
+      "task": "parse",
+      "runtime": "endpoint",
+      "what": "An open-weight page parser (image to Markdown with tables), for a team that has the hardware, through SIE's vision image or any OpenAI-compatible vision endpoint"
+    },
+    "mineru2.5-pro-1.2b": {
+      "repo": "opendatalab/MinerU2.5-Pro-2605-1.2B",
+      "revision": "08aaea840498d49ce16247b6263196cf02814885",
+      "licence": "Apache-2.0",
+      "task": "parse",
+      "runtime": "endpoint",
+      "what": "An open-weight document parser (layout, tables, formulas), through a vision endpoint"
+    },
+    "bge-small-en-v1.5": {
+      "repo": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "licence": "MIT",
+      "task": "embed",
+      "runtime": "fastembed",
+      "what": "The hybrid kit's embedder (384 dimensions), downloaded by fastembed on the CPU, or served at /v1/embeddings"
+    },
+    "ms-marco-minilm-l6": {
+      "repo": "Xenova/ms-marco-MiniLM-L-6-v2",
+      "revision": "a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+      "base": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "licence": "Apache-2.0",
+      "task": "rerank",
+      "runtime": "fastembed",
+      "what": "The hybrid kit's reranker (an ONNX export of the Apache-2.0 cross-encoder), on the CPU through fastembed, or served by a rerank endpoint"
+    }
+  }
+}

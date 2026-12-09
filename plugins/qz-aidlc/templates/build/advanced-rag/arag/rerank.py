@@ -4,6 +4,8 @@
   contains. Tests use it. Its scores run from 0 to 1, so the refusal threshold is [answer] min_coverage.
 - cross-encoder: Xenova/ms-marco-MiniLM-L-6-v2 through fastembed (ONNX on the CPU, about 80 MB, downloaded once).
   Scores are logits: above [rerank] min_score reads as relevant.
+- http: a reranker on the team's cluster ([cluster] in arag.toml): SIE's scoring, Text Embeddings Inference or the
+  Cohere-style API. Its scores have their own scale: set [cluster] min_score from `uv run -m arag calibrate`.
 - none: keep the fused order.
 """
 from __future__ import annotations
@@ -56,6 +58,9 @@ def get(cfg):
             _LOADED[key] = OverlapReranker(float(cfg["answer"]["min_coverage"]))
         elif kind == "cross-encoder":
             _LOADED[key] = CrossEncoderReranker(cfg["rerank"]["model"], model_cache(cfg), float(cfg["rerank"]["min_score"]))
+        elif kind == "http":
+            from .remote import HttpReranker                 # the team's cluster, [cluster] in arag.toml
+            return HttpReranker(cfg["cluster"], float(cfg["rerank"]["min_score"]))
         else:
-            raise SystemExit(f"Unknown reranker '{kind}' in arag.toml [rerank]: use overlap, cross-encoder or none.")
+            raise SystemExit(f"Unknown reranker '{kind}' in arag.toml [rerank]: use overlap, cross-encoder, http or none.")
     return _LOADED[key]

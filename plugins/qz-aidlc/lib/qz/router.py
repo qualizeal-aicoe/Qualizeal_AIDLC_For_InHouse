@@ -46,7 +46,28 @@ def classify(text: str) -> dict | None:
     if not scored:
         return None
     scored.sort(reverse=True)
-    r = scored[0][2]
+    return _result(scored[0][2], t, R, scored)
+
+
+def decide(text: str, proj=None) -> dict | None:
+    """classify, and where the rules find no route, a small model's choice: only when the project turned one on
+    after it was measured better on the routing gold set, and only above the confidence floor."""
+    r = classify(text)
+    t = (text or "").strip()
+    if r or proj is None or not t or t.startswith("/") or len(t) < 8:
+        return r
+    from . import decide as dec
+    got = dec.second_opinion(proj, "route", t)
+    R = rules()
+    pick = next((x for x in R["routes"] if got and x["id"] == got["id"]), None)
+    if not pick:
+        return None
+    out = _result(pick, t, R, [])
+    out["why"] = f"{out['why']} (a small model, {got['via']}, {got['confidence']}; the rules found no route)"
+    return out
+
+
+def _result(r: dict, t: str, R: dict, scored: list) -> dict:
     ladder = R["ladder"]
     idx = ladder.index(r["tier"])
     signals = []

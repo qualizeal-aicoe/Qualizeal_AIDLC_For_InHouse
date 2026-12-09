@@ -3,6 +3,92 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.8.0 · 24 November 2026
+
+Small models for narrow decisions, and document parsing you can measure. Every model is pinned to a revision and its
+files' hashes, downloaded only on a yes, measured against what it would replace on a gold set, and turned on only
+where it does better, with the numbers kept beside it. Nothing needs a GPU: the decision model runs on a laptop's
+CPU, and the extraction, safety and document models sit behind the team's own endpoint (SIE or any compatible one).
+Scanned pages are read by Tesseract when a project turns OCR on, and a parse check scores the engine on pages whose
+text is known, failing on any error that changes an answer.
+
+### Added
+
+- **Pinned models.** `policy/qz-models.json` names ten models, each at a revision with its licence (all Apache-2.0
+  or MIT): laya-multilingual (typed decisions, ONNX on the CPU), GLiNER2.5-Decide, GLiNER2 and GLiNER2.5
+  (extraction), Qwen3Guard-Gen and Granite Guardian HAP (safety), LightOnOCR-3 and MinerU2.5-Pro (document parsing),
+  and the hybrid kit's two retrieval models. `qz models pull <name>` prints the plan (source, revision, licence, size)
+  and downloads only with `--yes` (the guard asks: QZ-ASK-MODEL-PULL), from huggingface.co or the mirror
+  `QZ_MODELS_MIRROR` names, checking every file against its hash before it is used; `qz models verify` checks again.
+  `qz stack --studio` lists them as a layer, open, off until turned on.
+- **Measured three ways.** `qz models measure midrun|route|glossary|case --backend laya|sie` runs the task's gold set
+  through the rules alone, the model alone, and the model only where the rules are unsure (the mid-run rules would
+  ask, the router found no route, the extraction rules found nothing). Only the last can be turned on: `qz models
+  enable <task> <backend>` (the guard asks: QZ-ASK-MODEL-ENABLE) refuses unless it is right more often and never
+  confidently wrong where the rules are not, for the same revision. At run time the model is asked only where the
+  rules are unsure, below the 0.8 floor it still asks a person, and a slow or failed model leaves the rules' answer.
+  laya on this machine stays off, with the reason: on the 24 mid-run messages the rules are 21 right, 3 asked, none
+  wrong, and laya where the rules were unsure would be 22 right, 1 asked, 1 wrong; on the 59 routing prompts the rules
+  are 59 right and laya where they found no route would make one wrong. The numbers are in docs/MODELS.md.
+- **Schema-valid extraction.** `qz extract glossary|case <file>` reads glossary terms with their definitions, and a
+  test case's preconditions, steps with expected results, type and priority, from free text with the rules (no
+  model); a kept GLiNER2 model behind the team's SIE endpoint fills only what the rules left empty. Whatever a model
+  returns is checked against the schema, and what does not fit is dropped and said. `qz extract check` runs the
+  rules on the gold set (`policy/qz-extract-gold.jsonl`: 8 glossary texts and 8 test cases; the rules find 7 of 10
+  terms with none wrong, and 35 of 41 case fields with 1 wrong).
+- **A safety model behind the rule filters** in the four Python agent starters (`agent/safety.py`): off until
+  `AGENT_SAFETY_URL` names the team's endpoint, whose host must be on `policy.ALLOWED_HOSTS`. Qwen3Guard-Gen through an
+  OpenAI-compatible chat endpoint, or a classifier such as Granite Guardian HAP behind Text Embeddings Inference. It
+  is asked only about what the rules let through; an unsafe reply is withheld with the fixed text, and an endpoint
+  that does not answer is recorded and decided by `AGENT_SAFETY_ON_ERROR` (allow by default). `python -m agent.safety
+  measure` runs `evals/safety.jsonl` through the rules alone and with the model, and says whether the model catches
+  more without more false alarms.
+- **The hybrid kit's retrieval on a cluster, with no code change.** `[dense] embedder = "http"` and `[rerank] reranker
+  = "http"` use `[cluster]` in `arag.toml`: OpenAI-compatible embeddings, and SIE's scoring, Text Embeddings Inference
+  or the Cohere-style rerank API, to listed hosts only. `uv run -m arag compare --cluster --gate` embeds every section
+  again through the cluster in a copy of the index and compares it with this computer's models on the golden
+  questions, including the vectors alone (so BM25 cannot hide a broken embedder); retrieval moves only when it passes.
+- **OCR for scanned pages** in both RAG kits, off by default (`[ocr] engine = "off"`): Tesseract on this computer, or
+  a vision endpoint the team serves (LightOnOCR, MinerU and the like) that page images reach only on a listed host.
+  A hosted parser (`[ocr] hosted = true`) gets only the documents whose manifest entry says `"ocr": "hosted"`, and
+  `"ocr": false` keeps a document's pages away from every engine. Each page read this way is flagged at ingest
+  (`read-by-ocr`), and text PDFs still ingest with no model.
+- **A parse check.** `uv run -m arag parsecheck` (and `vrag`) reads the sample scan in `evals/parse/` through the
+  engine, or 10 to 20 of the client's own pages (`--pdf`, `--truth`), and counts the errors that change an answer, as
+  ParseBench does: a number missing or read differently, a lost negation, table headers out of order, a row whose
+  cells moved. Any one fails it (`--gate`); the character error rate is shown beside them. Tesseract reads the sample
+  with no critical error and a character error rate of 0.0%, in about 0.3 s a page. CI installs Tesseract and runs it.
+- **Each cloud's document service with dated evidence.** `qz cloud show` gives ParseBench's scores (Table 5 of the
+  paper, 13 April 2026) for Textract (47.9 overall), Azure Document Intelligence (59.6), Google Cloud Document AI
+  (50.4) and Docling (50.6), with tables, charts, content, formatting and grounding beside each.
+
+### Changed
+
+- The router and the mid-run labels ask a kept model only where the rules are unsure; with nothing kept (the
+  default) they behave exactly as in 1.7.0.
+- The guard asks before a model is downloaded or turned on (186 red-team cases pass, from 182).
+
+### Fixed
+
+- The four Python agent starters could answer a burst of requests with a 500. Their state store opened a connection
+  for each step, and in SQLite's WAL mode the last connection to close tidies the log while it holds the file: a step
+  opening at that moment was told the database is locked, whatever the busy timeout. The store now keeps one
+  connection open while the process uses the database, and tries again for a moment when another process is closing
+  it. The load test met it in CI; a stress run here, two and four threads saving and loading runs, met it 3 times in
+  96,000 runs before the change and never in 96,000 after. 1 new test in each starter.
+
+### Limits
+
+- laya is the only model measured here; it is also the only one that runs in-process. GLiNER2, the safety models,
+  the document models and a retrieval cluster are measured when a team points the commands at its own endpoint, and
+  the numbers are theirs to keep: none ships turned on.
+- laya loads in about 3.4 s and answers in 0.3 to 0.9 s a case on a two-core CPU, so in the prompt hook a team
+  endpoint is the better place for it.
+- The safety model is in the Python starters; the TypeScript, Go and .NET starters keep the rule filters.
+- OCR reads the images a PDF page holds as JPEG or JPEG 2000 (what scanners write) without Pillow; other image
+  kinds need it (`uv add pillow`), and are said otherwise.
+- The ParseBench paper's run did not include LightOnOCR-3 or MinerU2.5-Pro; measure any parser on your own pages.
+
 ## 1.7.0 · 24 November 2026
 
 Work that changes while it runs. A message the person sends in the middle of a stage is read as an addition, a

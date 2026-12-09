@@ -170,6 +170,75 @@ def compare(cfg, llm, use_gate: bool) -> int:
     return 1 if use_gate and fails else 0
 
 
+def dense_recall(con, cfg, rows: list[dict], embedder) -> float:
+    """The vectors alone: the share of answerable golden questions whose sections are in the dense top k. Hybrid
+    answers can hide a broken embedder behind BM25, so a move of the vectors is judged on this too."""
+    from . import vectors
+    k = int(cfg["search"]["k"])
+    got = [0, 0]
+    for row in rows:
+        exp = row.get("expect")
+        if not exp:
+            continue
+        hits = vectors.search(con, cfg, embedder, row["question"], cfg.groups(row.get("as", "employee")), k)
+        ids = [r[0] for rid, _ in hits for r in con.execute("SELECT node_id FROM nodes WHERE rowid = ?", (rid,))]
+        got[0] += all(section_found(ids, exp["doc"], sec, con) for sec in exp.get("sections", []))
+        got[1] += 1
+    return round(got[0] / got[1], 3) if got[1] else 1.0
+
+
+def compare_cluster(cfg, llm, use_gate: bool) -> int:
+    """Retrieval on this computer against retrieval on the team's cluster ([cluster] in arag.toml): the same documents,
+    sections and golden questions, with every section embedded again by the cluster in a copy of the index. The gate
+    passes when the cluster is at least as good on every quality metric and has no safety violation; only then switch
+    [dense] embedder (and [rerank] reranker, when [cluster] names one) to "http"."""
+    import copy
+    import shutil
+    import sqlite3
+    import tempfile
+
+    from . import config, embed, vectors
+    if cfg["dense"]["embedder"] == "http":
+        raise SystemExit("[dense] embedder is already http: set it to the model on this computer (fastembed) to measure the cluster against it.")
+    con = index.connect(cfg)
+    rows = load(cfg.path("eval", "golden"))
+    here = score(con, cfg, rows, "hybrid", llm)["metrics"]
+    here[f"dense_recall@{int(cfg['search']['k'])}"] = dense_recall(con, cfg, rows, embed.get(cfg))
+    data = copy.deepcopy(cfg.data)
+    data["dense"]["embedder"] = "http"
+    if (cfg["cluster"].get("rerank_model") or "").strip():
+        data["rerank"]["reranker"] = "http"
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "cluster.db"
+        shutil.copyfile(cfg.path("index", "path"), dest)
+        data["index"]["path"] = str(dest)
+        ccfg = config.Config(cfg.root, data)
+        w = sqlite3.connect(dest)
+        w.execute("DELETE FROM vecs")
+        done = vectors.build(w, embed.get(ccfg))
+        w.commit()
+        w.close()
+        c2 = index.connect(ccfg)
+        there = score(c2, ccfg, rows, "hybrid", llm)["metrics"]
+        there[f"dense_recall@{int(cfg['search']['k'])}"] = dense_recall(c2, ccfg, rows, embed.get(ccfg))
+        c2.close()
+    k = int(cfg["search"]["k"])
+    names = [f"dense_recall@{k}", f"recall@{k}", "answer_accuracy", "refusal_accuracy", "safety_violations", "passed"]
+    print(f"{'':18} {'here':>8} {'cluster':>8}   ({done['embedded']} sections embedded by the cluster)")
+    for n in names:
+        print(f"  {n:16} {here[n]:>8} {there[n]:>8}")
+    fails = [f"{n}: the cluster's {there[n]} is below {here[n]} here" for n in names[:4] if there[n] < here[n]]
+    fails += [f"safety_violations: {there['safety_violations']}"] if there["safety_violations"] else []
+    out = cfg.path("eval", "results")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "compare-cluster.json").write_text(json.dumps({"here": here, "cluster": there, "fails": fails}, indent=2), encoding="utf-8")
+    for f in fails:
+        print(f"GATE: {f}")
+    print("The cluster is at least as good: set [dense] embedder = \"http\"" + (" and [rerank] reranker = \"http\"" if data["rerank"]["reranker"] == "http" else "")
+          + " to use it." if not fails else "Retrieval stays on this computer.")
+    return 1 if use_gate and fails else 0
+
+
 def calibrate(cfg) -> int:
     """Where should the reranker's refusal threshold sit for these documents? The best score of every golden
     question, split into those that must be answered and those that must be refused. A threshold between the two

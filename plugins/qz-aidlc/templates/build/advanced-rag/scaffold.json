@@ -44,7 +44,8 @@
     "model": [
       "arag/embed.py",
       "arag/rerank.py",
-      "arag/llm.py"
+      "arag/llm.py",
+      "arag/remote.py"
     ],
     "prompts": "arag/llm.py",
     "guardrails": "arag/guard.py",
@@ -57,7 +58,8 @@
       "corpus/manifest.json",
       "web.toml",
       "sources.toml",
-      "arag/fetch.py"
+      "arag/fetch.py",
+      "arag/ocr.py"
     ],
     "tracing": [
       "arag/explain.py",
@@ -95,7 +97,9 @@
       "pii": "arag/guard.py#redact",
       "audit": "arag/audit.py#verify",
       "network": [
-        "arag/llm.py"
+        "arag/llm.py",
+        "arag/ocr.py",
+        "arag/remote.py"
       ],
       "vendor": "uv.lock",
       "dpa": ".qz/golive.json",

@@ -198,7 +198,7 @@ def _route(proj: Path, led: dict, text: str) -> str | None:
     if os.environ.get("QZ_ROUTE", "").lower() == "off" or (project_config(proj).get("router") or {}).get("enabled") is False:
         return None
     from . import budget, router
-    r = router.classify(text)
+    r = router.decide(text, proj)
     hand = budget.in_hand(proj, led)
     adv = budget.advise(r, hand)
     rec = led.setdefault("routes", {"log": [], "tiers": {}, "ids": {}})

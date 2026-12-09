@@ -2,6 +2,8 @@
   "about": "Which story of the live build each file belongs to. Files not listed are stage 0: the corpus, the golden questions, the stories, the tests and the settings. An overlay replaces a stage-0 file from that stage on.",
   "files": {
     "vrag/ingest.py": 1,
+    "vrag/ocr.py": 1,
+    "vrag/parsecheck.py": 1,
     "vrag/index.py": 2,
     "vrag/search.py": 2,
     "vrag/answer.py": 3,
