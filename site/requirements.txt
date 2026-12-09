@@ -1,0 +1,4 @@
+# The guide site (site/build.py). Pinned: CI and the guide workflow install exactly these.
+markdown==3.11
+pymdown-extensions==12.3
+pygments==2.21.0

@@ -30,6 +30,7 @@ DEFAULTS: dict = {
                 "rerank_model": "", "min_score": -7.0, "allowed_hosts": ["localhost", "127.0.0.1"], "timeout_s": 30},
     "trace": {"path": ".arag/traces"},
     "mcp": {"user": "mcp", "groups": ["all"]},
+    "dify": {"user": "dify", "knowledge_id": "company-documents", "groups": ["all"], "max_top_k": 10},
 }
 
 

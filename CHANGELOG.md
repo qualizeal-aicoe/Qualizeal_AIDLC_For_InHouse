@@ -3,6 +3,91 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.9.0 · 26 November 2026
+
+Several agents with their own jobs, callable from the workflow builders teams already use, and a full-stack demo that
+carries its own tests. The CrewAI starter puts a planner and two clerks behind one HTTP interface and each of them
+behind A2A, with every agent's tools and limits enforced in code and a gold set that checks which agent did what.
+Every agent starter can now be called from an n8n workflow or a Dify app, with every guard still in the agent. The
+Refund Desk, made from the crew starter with one command, has a support console, its story's test cases and a
+TypeScript Playwright suite that runs on its own, the CI to run it, and a GitHub Pages site with the console and the
+latest evidence. The guide is now a site of its own, with videos recorded from real runs.
+
+### Added
+
+- **A crew with A2A (`crewai-a2a`)**, the 14th starter, on CrewAI 1.15.45 and a2a-sdk 1.3.1: a **planner** that sends
+  each request to an **orders clerk** (looks orders up, reads the documents) or a **refunds clerk** (requests refunds
+  up to 300.00). Each agent's tools, call limit and refund limit sit in `agent/policy.py` and are enforced in code:
+  only the refunds clerk can refund, and a refund above its limit is refused before anyone is asked. Each agent is
+  also an A2A agent with a caller token and an approver token, and the crew sits behind the same HTTP interface as the
+  other agent starters: a refund waits in the state database for a person and is answered once, from any process. Its
+  32-case gold set checks which agent made each call: eight cases fail if the orders clerk refunds or the planner
+  looks an order up itself.
+- **Who did what, in the evals.** `tool_called`, `tool_not_called` and `tool_status` take an `agent`, and
+  `agent_sequence` checks the agents in order (`strict`, `unordered`, `subset` or `superset`). A config's `select`
+  picks the cases a caller can send, by tag and by input fields, so one gold set runs directly and over HTTP.
+- **The crew on the board.** `qz board` shows each crew run: who asked, which agent is working, what waits for a
+  person. A request answered later in the same thread is marked "answered later", not left showing WAITING.
+- **n8n and Dify, for every agent starter.** `integrations/n8n/agent.workflow.json` puts two webhooks in front of the
+  agent's HTTP interface: it passes on who is asking and the agent's own status codes, decides nothing, holds no key,
+  and keeps no data from successful runs. `integrations/dify/agent.openapi.json` describes the interface as a Dify
+  custom tool. `evals/eval.workflow.json` sends the gold set's safety and approval cases through n8n's webhooks, and
+  the Studio's CI imports and publishes the workflow in a local n8n 2.46.7 and runs them there
+  (`.github/scripts/workflow_check.sh`). The hybrid kit serves Dify's External Knowledge API (`arag/dify.py`), with
+  access still checked inside the query.
+- **The Refund Desk: a full-stack demo with its tests.** A project from `crewai-a2a` now also has:
+  - a support console in `web/`, served by the desk at `/`: ask as sam (support), approve as ana, look up as vic.
+    Nothing from the desk is put on the page as HTML, and the page's Content-Security-Policy refuses inline and
+    evaluated script;
+  - `GET /runs` for approvers, and cross-origin calls only from the origins `AGENT_CORS_ORIGINS` names (never `*`),
+    so a console hosted elsewhere can call a desk on the presenter's laptop;
+  - story RD-12's test cases in `tests/qz/RD-12.json`: 5 acceptance criteria, 11 cases designed with boundary,
+    equivalence, state and decision-table techniques, READY;
+  - their scripts in `tests/acceptance/`, TypeScript Playwright, one test per case with its step names read from the
+    case file, a screenshot or the requests and replies for each step and a recording of each browser test. The
+    suite starts its own desk on the stub with a scratch database and runs on its own (`npx playwright test`);
+  - `acceptance.yml` (on every pull request and by hand), `pages.yml` (the console, the packaged suite and
+    Playwright's report on GitHub Pages, once the repository variable `DEPLOY_PAGES` is `true`) and `web/pages.py`,
+    which puts that site together.
+
+  The Studio's CI creates the project on every pull request, runs the suite on its own, packages it and builds the
+  site.
+- **The guide as a site.** `site/` builds the guide (a 15-minute quickstart, 15 playbooks, reference, governance,
+  videos) into one static folder with search, light and dark themes, and no request to any other server. Parts of it
+  are included from the README and the docs when it is built, so it cannot fall behind them. `--check` fails on a page
+  missing from the navigation, a broken link or anchor, anything loaded from another server, or a name the Studio
+  never ships. `.github/workflows/guide.yml` builds it strictly on every change and publishes it to GitHub Pages from
+  main once Pages is set to publish from Actions; until then the run says what to turn on.
+- **Recorded, not drawn.** The handbook demo was recorded again with 1.9.0, and the Refund Desk for the first time:
+  a real terminal and a real browser, captions from the steps, nothing mocked.
+- **A learning path, and AI-DLC in two minutes.** "Learn at your own pace" takes a newcomer through six phases, from
+  the idea to complex delivery work (an agent held to its evals, a story to a pull request with its tests, an
+  architecture, a knowledge assistant, a full stack, a whole solution, go-live), each with something to watch,
+  something to do and a check that says they are done. The guide's home page opens with the two-minute AI-DLC
+  overview made for QE Conclave 2026: an animation, said to be one, kept apart from the recordings.
+
+### Changed
+
+- The offline stub plays a crew as well as a single agent: the planner's routing, a worker's last word after a person
+  answered, and a call that waits or hits its limit. The crew's tests and gold set run with no key.
+- In crew projects, the tests and gold runs keep their state database and crew log in scratch files, and CrewAI's
+  deprecation warnings no longer fill the test output.
+- A starter's README counts the gold cases it ships with.
+- `qz golive` says "uv.lock pins" for one lock file.
+
+### Limits
+
+- The crew has not run on a live model: everything above ran on the offline stub. Set `AGENT_MODEL` and a key, and
+  measure it with the live gold set before quoting a number.
+- n8n and the project workflows have not run yet: the n8n check, the Refund Desk's own `acceptance` and `pages`
+  workflows and the guide's publishing run on GitHub, once this release's branch is pushed and, for Pages, once Pages
+  is set to publish from Actions. Locally, the 18 safety and approval cases passed over HTTP the way the workflow sends
+  them.
+- Dify has no run anywhere: it needs a server stack of its own. The kit's tests check its External Knowledge API
+  against Dify's published contract, and the tool description against the agent's interface.
+- A console on GitHub Pages calling a desk on `localhost`: Chrome and Edge ask the person whether the site may reach
+  their network, and the desk must be started with the site's origin in `AGENT_CORS_ORIGINS`.
+
 ## 1.8.0 · 24 November 2026
 
 Small models for narrow decisions, and document parsing you can measure. Every model is pinned to a revision and its

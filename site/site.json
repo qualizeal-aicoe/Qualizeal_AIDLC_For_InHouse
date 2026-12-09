@@ -1,0 +1,201 @@
+{
+  "title": "QualiZeal AI-DLC Studio guide",
+  "short": "AI-DLC Studio guide",
+  "description": "How to install the QualiZeal AI-DLC Studio, run a first piece of work, and follow the playbooks for each lane: with the commands to type, what you should see, and what to do when it does not.",
+  "repo_url": "https://github.com/qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse",
+  "site_url": "https://qualizeal-aicoe.github.io/Qualizeal_AIDLC_For_InHouse/",
+  "base_path": "/Qualizeal_AIDLC_For_InHouse/",
+  "code_style": "github-dark",
+  "nav": [
+    {
+      "section": "Start here",
+      "open": true,
+      "pages": [
+        {
+          "file": "index.md",
+          "nav": "Home"
+        },
+        {
+          "file": "getting-started/learning-path.md",
+          "nav": "Learn at your own pace"
+        },
+        {
+          "file": "getting-started/quickstart.md",
+          "nav": "Quickstart: 15 minutes"
+        },
+        {
+          "file": "getting-started/install.md",
+          "nav": "Install, in depth"
+        },
+        {
+          "file": "getting-started/first-day.md",
+          "nav": "Your first day"
+        },
+        {
+          "file": "getting-started/concepts.md",
+          "nav": "How the Studio works"
+        }
+      ]
+    },
+    {
+      "section": "Playbooks",
+      "open": true,
+      "pages": [
+        {
+          "file": "playbooks/live-session.md",
+          "nav": "Run a live session"
+        },
+        {
+          "file": "playbooks/fullstack-demo.md",
+          "nav": "A full-stack demo, with its tests"
+        },
+        {
+          "file": "playbooks/story-to-pr.md",
+          "nav": "A Jira story to a pull request"
+        },
+        {
+          "file": "playbooks/agent-from-starter.md",
+          "nav": "An agent from a starter"
+        },
+        {
+          "file": "playbooks/knowledge-assistant.md",
+          "nav": "A knowledge assistant"
+        },
+        {
+          "file": "playbooks/vectorless-live-build.md",
+          "nav": "Build RAG live, story by story"
+        },
+        {
+          "file": "playbooks/test-lifecycle.md",
+          "nav": "Testing, from story to evidence"
+        },
+        {
+          "file": "playbooks/evals.md",
+          "nav": "Evaluate an agent"
+        },
+        {
+          "file": "playbooks/architecture.md",
+          "nav": "An architecture that is checked"
+        },
+        {
+          "file": "playbooks/solution-and-cloud.md",
+          "nav": "A whole solution, and the cloud"
+        },
+        {
+          "file": "playbooks/workflow-builders.md",
+          "nav": "n8n and Dify"
+        },
+        {
+          "file": "playbooks/prospect-demo.md",
+          "nav": "A prospect demo"
+        },
+        {
+          "file": "playbooks/bid.md",
+          "nav": "A proposal and its pricing"
+        },
+        {
+          "file": "playbooks/office.md",
+          "nav": "Decks, plans and status"
+        },
+        {
+          "file": "playbooks/team.md",
+          "nav": "Work as a team"
+        }
+      ]
+    },
+    {
+      "section": "Reference",
+      "pages": [
+        {
+          "file": "reference/lanes.md",
+          "nav": "Lanes"
+        },
+        {
+          "file": "reference/starters.md",
+          "nav": "Starters"
+        },
+        {
+          "file": "reference/commands.md",
+          "nav": "Every command"
+        },
+        {
+          "file": "reference/harness.md",
+          "nav": "The harness"
+        },
+        {
+          "file": "reference/github-agent.md",
+          "nav": "The GitHub agent"
+        },
+        {
+          "file": "reference/troubleshooting.md",
+          "nav": "When something goes wrong"
+        },
+        {
+          "file": "reference/faq.md",
+          "nav": "Questions people ask"
+        },
+        {
+          "file": "reference/glossary.md",
+          "nav": "Glossary"
+        }
+      ]
+    },
+    {
+      "section": "Governance",
+      "pages": [
+        {
+          "file": "governance/standards.md",
+          "nav": "The QualiZeal standards"
+        },
+        {
+          "file": "governance/safety.md",
+          "nav": "Prompts, keys and pricing"
+        },
+        {
+          "file": "governance/evals.md",
+          "nav": "Evals as a mandate"
+        },
+        {
+          "file": "governance/go-live.md",
+          "nav": "Go-live readiness"
+        },
+        {
+          "file": "governance/models.md",
+          "nav": "Small models, measured"
+        },
+        {
+          "file": "governance/evidence.md",
+          "nav": "What was run, and what was not"
+        }
+      ]
+    },
+    {
+      "section": "More",
+      "pages": [
+        {
+          "file": "videos.md",
+          "nav": "Videos"
+        },
+        {
+          "file": "releases.md",
+          "nav": "Releases and what is next"
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "README.md": "index.md",
+    "docs/LIVE-SESSION.md": "playbooks/live-session.md",
+    "docs/SETUP-GUIDE.md": "getting-started/install.md",
+    "docs/QUICK-GUIDE.md": "reference/commands.md",
+    "docs/DEMO-VECTORLESS-RAG.md": "playbooks/vectorless-live-build.md",
+    "docs/EVALS.md": "governance/evals.md",
+    "docs/GO-LIVE.md": "governance/go-live.md",
+    "docs/MODELS.md": "governance/models.md",
+    "docs/HARNESS.md": "reference/harness.md",
+    "docs/GITHUB-AGENT.md": "reference/github-agent.md",
+    "docs/ROADMAP.md": "releases.md",
+    "CHANGELOG.md": "releases.md",
+    "plugins/qz-aidlc/skills/qz-help/commands.md": "reference/commands.md"
+  }
+}

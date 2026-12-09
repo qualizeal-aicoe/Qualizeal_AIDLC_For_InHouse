@@ -77,6 +77,12 @@ jobs:
       - name: Test suite
         shell: bash
         run: '"$PY" -m pytest -q -rs -p no:cacheprovider tests'
+      - name: The guide, built strictly (site/)
+        if: always() && runner.os == 'Linux'
+        shell: bash
+        run: |
+          uv pip install --python .venv-ci -r site/requirements.txt
+          "$PY" -I -X utf8 site/build.py --out "$RUNNER_TEMP/guide" --check
       - name: Guard red-team
         if: always()
         shell: bash
@@ -167,6 +173,8 @@ jobs:
           - { stack: langgraph, os: windows-latest }
           - { stack: openai-agents-py, os: ubuntu-latest }
           - { stack: openai-agents-py, os: windows-latest }
+          - { stack: crewai-a2a, os: ubuntu-latest }
+          - { stack: crewai-a2a, os: windows-latest }
           - { stack: mcp-server-py, os: ubuntu-latest }
           - { stack: mcp-server-py, os: windows-latest }
           - { stack: advanced-rag, os: ubuntu-latest }
@@ -278,7 +286,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [langgraph, openai-agents-py, claude-agent-sdk-py, claude-agent-sdk-ts, go-anthropic, maf-dotnet, strands-agentcore]
+        stack: [langgraph, openai-agents-py, claude-agent-sdk-py, claude-agent-sdk-ts, go-anthropic, maf-dotnet, strands-agentcore, crewai-a2a]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -346,6 +354,60 @@ jobs:
       - name: Lint, policy scan, validate and plan tests for every starter, then the gateway's image
         run: bash .github/scripts/cloud_check.sh ${{ matrix.cloud }} "$RUNNER_TEMP/cloud"
 
+  workflows:
+    # An agent starter called from a workflow builder: the crew starter's n8n workflow (integrations/n8n, in every agent
+    # project) imported and published in a local n8n with the agent's HTTP interface behind it, then the gold set's
+    # safety and approval cases sent through n8n's webhooks (.github/scripts/workflow_check.sh). No account, no cloud.
+    # Dify needs a server stack of its own, so it has no run here: the hybrid kit's tests check its External Knowledge
+    # API against Dify's published contract, and the Dify tool description against the agent's interface.
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Create the project from the starter
+        run: uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 plugins/qz-aidlc/scripts/qz.py build new crewai-a2a "$RUNNER_TEMP/proj" --name "Order Support"
+      - name: n8n imports and publishes the workflow, and the safety and approval cases go through it
+        run: bash .github/scripts/workflow_check.sh "$RUNNER_TEMP/proj"
+
+  acceptance:
+    # The full-stack demo in the crew starter: story RD-12's test cases (tests/qz/RD-12.json) automated by its TypeScript
+    # Playwright suite against the support console and the HTTP interface, run on its own as a project's pipeline runs
+    # it, then packaged (qz test pack) and put together as the project's GitHub Pages site (web/pages.py), unpublished.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Create the project from the starter
+        run: uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 plugins/qz-aidlc/scripts/qz.py build new crewai-a2a "$RUNNER_TEMP/desk" --name "Refund Desk"
+      - name: The test cases read READY
+        working-directory: ${{ runner.temp }}/desk
+        run: python3 .claude/qz/scripts/qz.py test check --file tests/qz/RD-12.json | tee /dev/stderr | grep -q "READY"
+      - name: The acceptance suite, on its own (it starts its own desk on the offline stub)
+        working-directory: ${{ runner.temp }}/desk
+        run: |
+          uv sync --locked
+          cd tests/acceptance && npm ci && npx playwright install --with-deps chromium && npx playwright test
+      - name: Package it and build the Pages site
+        working-directory: ${{ runner.temp }}/desk
+        run: |
+          python3 .claude/qz/scripts/qz.py test pack --cases tests/qz --playwright tests/acceptance/reports/playwright.json --out reports/suite --name "RD-12 acceptance" | tee pack.txt
+          grep -q "Test suite PASS: 11/11" pack.txt
+          uv run python web/pages.py --out _site
+          test -f _site/console/web/config.js && test -f _site/tests/index.html && test -f _site/report/index.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refund-desk-site
+          path: ${{ runner.temp }}/desk/_site
+
   solution:
     # `qz build solution` on each agent starter: the composed repository's three pipelines checked against GitHub's,
     # Azure Pipelines' and GitLab's own schemas, then its GitHub workflow run here step by step: the check job on every
@@ -353,7 +415,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [langgraph, openai-agents-py, claude-agent-sdk-py, claude-agent-sdk-ts, go-anthropic, maf-dotnet, strands-agentcore]
+        stack: [langgraph, openai-agents-py, claude-agent-sdk-py, claude-agent-sdk-ts, go-anthropic, maf-dotnet, strands-agentcore, crewai-a2a]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -407,7 +469,7 @@ jobs:
       fail-fast: false
       matrix:
         stack: [langgraph, openai-agents-py, claude-agent-sdk-py, claude-agent-sdk-ts, mcp-server-py, agent-memory-py, text-to-sql,
-                cli-harness-py, strands-agentcore, vectorless-rag, advanced-rag, go-anthropic, maf-dotnet]
+                cli-harness-py, strands-agentcore, vectorless-rag, advanced-rag, go-anthropic, maf-dotnet, crewai-a2a]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

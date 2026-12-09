@@ -1,6 +1,6 @@
 # QualiZeal AI-DLC Studio · setup guide
 
-Version 1.1.0. The Studio lives in the public repository `qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse`. Pick the part
+The Studio lives in the public repository `qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse`. Pick the part
 that fits you; all of them end the same way, with `/qz-aidlc:qz-setup` inside Claude.
 
 | Part | Who | Time |

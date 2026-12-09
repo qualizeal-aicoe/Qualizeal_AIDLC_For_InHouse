@@ -1,0 +1,15 @@
+{
+  "name": "refund-desk-acceptance",
+  "private": true,
+  "description": "Story RD-12's acceptance suite: the console in a browser and the HTTP interface, one test per approved case (tests/qz/RD-12.json).",
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test --project api",
+    "test:console": "playwright test --project console",
+    "report": "playwright show-report reports/html"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7"
+  }
+}

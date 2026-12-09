@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.8.0
+# QualiZeal AI-DLC Studio · 1.9.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -11,6 +11,9 @@ Prepared by the QualiZeal AI Center of Excellence (AI CoE), for QualiZeal's own 
 |---|---|
 | `qz-aidlc` | Lanes, starters and tools, and the harness around them: a policy guard on every tool call, an audit chain, a run ledger and report cards |
 | `qz-console` | A live map of the harness at work, in a pane beside the conversation (Claude Code only) |
+
+The guide, with a quickstart, a playbook for each lane, what you should see at each step and the videos:
+<https://qualizeal-aicoe.github.io/Qualizeal_AIDLC_For_InHouse/>.
 
 ## Start here
 
@@ -67,15 +70,19 @@ what waits; who asks comes from the client's identity provider. One setting send
 gateway (LiteLLM) that alone holds the provider keys, with each call's tokens and cost traced in Langfuse. And every
 agent starter can answer from the company's own documents: its `search_knowledge` tool asks the knowledge service
 with the person's role, so each person reads only what they may, and it is on only where `KNOWLEDGE_URL` is set.
+Teams that build in n8n or Dify reach the same agent from there: each agent starter has an n8n workflow and a Dify
+tool in `integrations/` that pass on who is asking and never approve anything, and the hybrid kit answers as Dify's
+external knowledge (`POST /retrieval`).
 
 | Starter | What it is | Checked in CI on every push |
 |---|---|---|
 | `langgraph` | LangGraph with LangChain (Python); live runs default to an open-weight model on your own machine | 48 tests and 16 gold cases at three levels, with interrupt and resume from its SQLite saver, a restart between the approval request and the answer, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway; Windows and Linux |
 | `openai-agents-py` | OpenAI Agents SDK (Python); live runs default to an open-weight model on your own machine | 49 tests and 16 gold cases at three levels, with an approval, a declined refund, a resume from saved state in another process, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway; Windows and Linux |
+| `crewai-a2a` | A CrewAI crew (Python): a planner and two workers, an orders clerk and a refunds clerk, each with its own tools and limits enforced in code; each agent is also an A2A (Agent2Agent) agent other teams' agents can call, with a caller token and a separate approver token; a support console, and a story's test cases with their TypeScript Playwright suite and a GitHub Pages site (the full-stack demo below); live runs default to an open-weight model on your own machine | 98 tests and 32 gold cases at three levels, 8 of them checking which agent did what (`agent_sequence`, and the agent on each tool call), with a refund that waits for a person across processes, the A2A server, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway, and its safety and approval cases through n8n; the acceptance suite, 11 cases in a browser and over HTTP, packaged, and the Pages site built; Windows and Linux |
 | `claude-agent-sdk-py` | Claude Agent SDK (Python) | 47 tests and 16 gold cases at three levels, with a restart between the approval request and the answer, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway; Windows and Linux |
 | `claude-agent-sdk-ts` | Claude Agent SDK (TypeScript), traced with OpenTelemetry | type check, 34 tests and 16 gold cases at three levels, with a restart between the approval request and the answer, the HTTP interface, and the gateway wiring against a stand-in provider; the gold set again through the real LiteLLM gateway; Linux |
 | `mcp-server-py` | A read-only MCP (Model Context Protocol) server in Python, for other agents to call | 8 tests and 9 contract cases through a real MCP client; Windows and Linux |
-| `advanced-rag` | Hybrid RAG (retrieval-augmented generation): keyword search and vectors, fused and then reranked, all on the CPU; web pages come in through an allow-listed crawler, and files, Confluence and GitHub through read-only connectors; an MCP tool for Claude Code; a re-index embeds only the sections that changed | 105 tests; 41 of 43 golden questions with the real models, against 38 for keyword search alone; no safety violations; Windows and Linux |
+| `advanced-rag` | Hybrid RAG (retrieval-augmented generation): keyword search and vectors, fused and then reranked, all on the CPU; web pages come in through an allow-listed crawler, and files, Confluence and GitHub through read-only connectors; an MCP tool for Claude Code; Dify's external knowledge API; a re-index embeds only the sections that changed | 118 tests; 41 of 43 golden questions with the real models, against 38 for keyword search alone; no safety violations; Windows and Linux |
 | `vectorless-rag` | RAG with no vector database: a tree of headings and SQLite full-text search, built live one stage per story; the same crawler | 74 tests; 35 of 40 golden questions with keyword search, 39 with synonyms, 40 with outline navigation added (offline stub); Windows and Linux |
 | `agent-memory-py` | Long-term memory for agents: kept per person with its history, recalled when it helps, erased after the person's yes, sensitive kinds only with consent; a library, a command line and an MCP server | 18 tests and 18 gold cases that check the reply and the memory calls behind it, a hash-chained audit log under threads and processes; Windows and Linux |
 | `text-to-sql` | Questions in plain words over a database, on LangGraph: read-only and role-scoped, a guard on the parsed SQL, double counts and wrong values caught and retried, instructions in the data withheld, follow-ups on a thread | 54 tests and 27 gold cases: execution accuracy 15 of 15 and safety 11 of 11 with the offline scripted model; Windows and Linux |
@@ -93,7 +100,23 @@ Every starter also ships a container. `docker build` gives an image that runs th
 their gate) with no network and no key, runs as a non-root user, has a health check, and never holds keys, rates or
 run ledgers (its `.dockerignore` keeps them out). Each project's `docs/release.md` is the release recipe: one image per
 release tag, shadow, a small share of traffic, then everyone, and a rollback that points back at the previous tag. The
-Studio's CI builds all 13 images on a release branch, on a tag, or when asked, and runs each check inside the image.
+Studio's CI builds all 14 images on a release branch, on a tag, or when asked, and runs each check inside the image.
+
+## A full-stack demo, with its tests
+
+One command gives a realistic project to show the whole life cycle with: the Refund Desk, made from `crewai-a2a`.
+Its backend is the crew behind an HTTP interface; its frontend a support console where a refund waits for a person
+and is approved once. Story RD-12's 11 test cases for 5 acceptance criteria are designed beside the code, and their
+TypeScript Playwright scripts run on their own (`npx playwright test`), leaving a screenshot or the requests and
+replies for every step and a recording of every browser test. `qz test pack` turns the run into one package. Its CI
+runs the unit tests, the gold set and the standards; `acceptance.yml` runs the suite on its own on every pull request;
+`pages.yml` publishes the console and the latest evidence on GitHub Pages. No key and no cloud account.
+
+[![The Refund Desk, recorded as it ran](docs/media/refund-desk-poster.jpg)](docs/media/refund-desk.mp4)
+
+The video (under three minutes, captions, no sound) is a screen recording of the whole run with 1.9.0, from the
+command that creates the project to an approved refund; nothing in it was mocked. The guide's playbook has each step
+with its output, and a 15-minute live demo built on it.
 
 ## A whole solution
 
@@ -102,7 +125,7 @@ client's GenAI solution ships:
 
 | Part | What it does |
 |---|---|
-| The agent | Any of the seven agent starters at the root: tools, approvals in its HTTP interface, guards, durable runs, tracing, the gold set |
+| The agent | Any of the eight agent starters at the root: tools, approvals in its HTTP interface, guards, durable runs, tracing, the gold set |
 | `knowledge/` | The hybrid kit as the knowledge service: sample support documents with who may read each, its tests, and its gate. It trusts the person's name and role only from the agent's address, so a viewer never reads the internal approval limits |
 | Documents in | `uv run -m arag fetch` brings files, a Confluence space or a GitHub repository's documents into the corpus, read-only, with tokens from the environment only; documents are parsed next to the data, and card and ID numbers are masked before anything is indexed |
 | `.mcp.json` | The knowledge service as an MCP tool (`ask_knowledge`) for Claude Code, answering as a least-privileged identity |
@@ -133,13 +156,13 @@ plan tests that need no cloud account (`tofu test`).
 In an agent starter the model gateway runs beside the agent, and the agent's own model names map to the cloud's
 models, so nothing in the agent changes. The templates name every key and never hold its value: the first apply
 creates the secret-store entries empty and starts nothing, a person sets the values, then applies again. Nobody at
-QualiZeal applies them; CI lints, policy-scans, validates and plans all four for all 13 starters with no cloud
+QualiZeal applies them; CI lints, policy-scans, validates and plans all four for all 14 starters with no cloud
 account. Each cloud's README ends with what the template does not do.
 
 ## The QualiZeal standards
 
 Everything the Studio builds, and the Studio itself, meets eight standards. `qz standards` prints one scorecard, and on
-GitHub it lands on the pull request's checks page. The CI of every starter that carries the Studio's kit (11 of the 13)
+GitHub it lands on the pull request's checks page. The CI of every starter that carries the Studio's kit (12 of the 14)
 fails without it; the two RAG kits carry no kit and gate on their own golden questions, so the Deliver lane runs the
 scorecard for them before a change is called done.
 
@@ -154,7 +177,7 @@ scorecard for them before a change is called done.
 | Agent evals | Every case is checked at three levels: tool (the right tool, arguments and order), response (one reply, grounded in what the tools returned) and outcome (what the session changed and how it ended), each with a floor and at least three cases; CI runs the set, and `qz eval monitor` scores live traffic from the audit log at the same levels and, with `--slo`, against each agent's targets (errors, latency, grounded replies, waits for a person, cost per run); see [docs/EVALS.md](docs/EVALS.md) |
 | Controls | `docs/controls.md` maps every control to the EU AI Act, the OWASP Top 10 for LLM applications (2025) and the NIST AI RMF, and each row names the gold case, file or check that proves it. The check fails when any evidence is missing, or when one of the ten OWASP risks, Articles 9 to 15 and 50, or the four NIST functions has no row. Required wherever the code defines tools |
 
-All 13 starters meet all eight the moment they are created; `tests/test_standards.py` creates each one and checks.
+All 14 starters meet all eight the moment they are created; `tests/test_standards.py` creates each one and checks.
 
 ## Lanes
 
@@ -248,10 +271,12 @@ one day before, the 75 minutes, and the fallback when a laptop will not cooperat
 small: a knowledge assistant over a fictional company's handbook, built with the hybrid kit. It answers from the
 documents with the section it used, and refuses when the handbook does not say or the person asking may not read it.
 
-[![The handbook demo, under a minute](docs/media/handbook-demo-poster.jpg)](docs/media/handbook-demo.mp4)
+[![The handbook demo, two minutes](docs/media/handbook-demo-poster.jpg)](docs/media/handbook-demo.mp4)
 
-The video (under a minute, no sound) is made from real output of the commands in the plan; nothing in it was mocked.
-It was recorded with 1.0.0; since 1.0.1 a refusal also says what it looked for, the closest sections and who to ask.
+The video (two minutes, no sound, with captions) is a screen recording of the commands in the plan as they ran;
+nothing in it was mocked.
+It was recorded with 1.9.0. The guide at https://qualizeal-aicoe.github.io/Qualizeal_AIDLC_For_InHouse/ has this plan as
+a playbook, with this video and the others.
 
 ## How it keeps prompts, keys and pricing safe
 
@@ -311,29 +336,26 @@ It was recorded with 1.0.0; since 1.0.1 a refusal also says what it looked for, 
 
 ## What was run, and what was not
 
-Run on 24 November 2026 for 1.8.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
+Run on 26 November 2026 for 1.9.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
 request; when the pull request opens, CI runs all of it again on Windows, Linux and macOS:
-- **The Studio's tests**: 579 passed and 2 skipped (the two that need the internal pricing workbook), 9 of them new in 1.8.0 for the models, extraction and the clouds' parsing
-  evidence (the one that runs laya itself skips where the model is not downloaded, as in CI).
-- **laya-multilingual on this CPU**, downloaded with `qz models pull --yes` and checked against its hashes: on the 24
-  mid-run messages, 6 right, 14 asked and 4 wrong alone, and 22 right, 1 asked and 1 wrong where the rules were unsure
-  (the rules: 21, 3 and 0); on the 59 routing prompts, 12, 34 and 13 alone, and 58, 0 and 1 where the rules found no
-  route (the rules: 59, 0, 0). `qz models enable` refused it for both, as it must.
-- **The extraction rules** on their gold set: 7 of 10 glossary terms with none wrong, 35 of 41 test-case fields with 1
-  wrong; and a stand-in SIE endpoint measured, turned on, then refused when it returned what the schema does not allow.
-- **The RAG kits**, each created from the Studio and tested the way CI tests them: the hybrid kit 113 passed, the
-  vectorless kit 79; the parse check on Tesseract 5.3.4, 0 critical errors and a 0.0% character error rate, 0.3 s a
-  page; the cluster gate passing a stand-in cluster that serves the offline models' own vectors and failing one that
-  serves nonsense on the vectors alone (dense recall), where BM25 had kept the hybrid answers level; the staged demo
-  rehearsed stage by stage, with Tesseract installed and without it.
-- **The four Python agent starters** with the safety check (85, 86, 87 and 86 passed), its gold set measured against a
-  stand-in Qwen3Guard and a stand-in classifier; the Claude Agent SDK starter's gold set, 24 of 24, with it off.
-- **The guard's red-team**, 186 of 186, four of them new (downloading a model and turning one on wait for a yes; a
-  plan and a measurement do not). The Studio's own evals: tool 241 of 241, response 9 of 9, outcome 13 of 13. The
-  harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,981
-  tokens, unchanged.
-- 1.7.0, the release before this one, ran here the same way (570 Studio tests; the mid-run gold set 17 right and 3
-  asked of 20, none wrong) and goes through CI with its own pull request.
+- **The Studio's tests**: 606 passed and 2 skipped (the two that need the internal pricing workbook), 27 of them new in
+  1.9.0 for the crew starter, the workflow builders, the full-stack demo, the board's crew view and the guide.
+- **The crew starter**, created from the Studio on CrewAI 1.15.45 and a2a-sdk 1.3.1: 98 tests; its gold set 32 of 32
+  at the tool, response and outcome levels on the stub, 8 of them on which agent did what, and 32 of 32 again through
+  CrewAI's own OpenAI client against a stand-in provider; its 18 safety and approval cases over HTTP the way the n8n
+  workflow sends them, 18 of 18; the standards 8 of 8; the four clouds' templates linted.
+- **The full-stack demo**, recorded as it ran: story RD-12's 11 cases for 5 criteria READY; their Playwright suite on
+  its own in Chrome, 11 of 11; the package, 11 of 11 cases and 29 of 29 steps with evidence; the Pages site put
+  together and served, and the console on it calling the desk across origins as sam, then ana.
+- **The hybrid kit** with Dify's External Knowledge API, 118 passed.
+- **The guide**: 36 pages built with `--check`, every page opened in Chrome with no console error, and the new pages
+  looked at on a desktop and a phone, light and dark.
+- **The guard's red-team**, 186 of 186. The Studio's own evals: tool 241 of 241, response 9 of 9, outcome 13 of 13.
+  The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,992
+  tokens (11 more than 1.8.0, for the crew starter's name in the scaffold tool).
+- 1.8.0 and 1.7.0, the releases before this one, ran here the same way (579 and 570 Studio tests; for 1.8.0,
+  laya-multilingual measured on this CPU and refused for both its tasks, as it must: [docs/MODELS.md](docs/MODELS.md))
+  and go through CI with their own pull requests.
 
 1.6.0 adds the night lane and changes nothing else, and was checked the same way as 1.5.0: the full test suite with
 the night's 13 new tests, the red-team, the evals and the bench in CI on Windows, Linux and macOS through its release
@@ -386,8 +408,15 @@ Run on 24 November 2026 for 1.5.0:
   credential proxy; the handbook demo end to end with the real models, for 1.0.2.
 
 Not run:
-- **1.8.0 and 1.7.0 in CI.** Everything listed for them above ran here; CI runs it on Windows, Linux and macOS with
-  each pull request.
+- **1.9.0, 1.8.0 and 1.7.0 in CI.** Everything listed for them above ran here; CI runs it on Windows, Linux and macOS
+  with each pull request.
+- **n8n itself, and the new workflows on GitHub.** The workflow was checked against what n8n 2.46.7 imports and the
+  cases sent the way it sends them; CI's `workflows` job runs them through a real n8n once the branch is pushed. The
+  same goes for the Refund Desk's own `acceptance` and `pages` workflows and for the guide's publishing, which also
+  needs Pages set to publish from GitHub Actions.
+- **Dify.** It needs a server stack of its own; the kit's tests check its External Knowledge API against Dify's
+  published contract, and the agents' tool description against their interface.
+- **The crew on a live model.** Its gold set ran on the stub and through a stand-in provider only.
 - **GLiNER2, the safety models, the document models and a retrieval cluster against a live endpoint.** There was none
   here: their commands were tested against stand-in endpoints that speak the same APIs (SIE's decide, extract and
   score, an OpenAI-compatible chat and embeddings API, Text Embeddings Inference), and none of them ships turned on.
@@ -414,7 +443,7 @@ Not run:
 - **A person working in a live Claude Code session with the hooks.** The hooks were started exactly as Claude Code
   starts them, with the input it sends, but no interactive session was recorded.
 - The GitHub agent on GitHub; the status line on a Pro, Max or Ultra sign-in; organisation sync from this repository.
-- Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.8.0 is for Claude Code; they are on the roadmap (1.11.0).
+- Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.9.0 is for Claude Code; they are on the roadmap (1.12.0).
 - A night against a live model, and the night workflow on GitHub (see the top of this section).
 - A client's own identity provider. The starters' OIDC checks ran against a test key and the proxy mode against
   headers from a test client; the first sign-in through a client's provider is the real test. One SQLite state
@@ -424,7 +453,7 @@ Not run:
 
 ## How a release ships
 
-Nobody tags or uploads anything by hand. A release branch's pull request runs every check, macOS and the 13
+Nobody tags or uploads anything by hand. A release branch's pull request runs every check, macOS and the 14
 containers included. Once it is merged and the checks pass again on main, the release workflow builds the plugin zips
 from that commit, tags it `v<version>` and publishes the release, with that version's section of the changelog as its
 notes. A merge that does not change the version publishes nothing. Merged branches go the same way: the tidy workflow
@@ -434,6 +463,7 @@ deletes a branch once its head is the head of a merged pull request, and keeps a
 
 | | |
 |---|---|
+| [The guide](https://qualizeal-aicoe.github.io/Qualizeal_AIDLC_For_InHouse/) | Quickstart, the playbook for each lane with what to type and what you should see, the videos, troubleshooting; built from `site/` and these documents on every merge |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each release |
 | [docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md) | Every way to install: one person, many laptops, a whole organisation |
 | [docs/LIVE-SESSION.md](docs/LIVE-SESSION.md) | Running an instructed session |
@@ -441,7 +471,7 @@ deletes a branch once its head is the head of a merged pull request, and keeps a
 | [docs/DEMO-VECTORLESS-RAG.md](docs/DEMO-VECTORLESS-RAG.md) | A longer session that builds the vectorless kit live, one story at a time |
 | [docs/GITHUB-AGENT.md](docs/GITHUB-AGENT.md) | The GitHub agent, set up from the website |
 | [docs/NIGHT.md](docs/NIGHT.md) | The night lane: what it reads, a night on a laptop, the same from a phone through GitHub Actions, its safety and its limits |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | What comes next and why: all-in-one solutions with CI/CD, small models for narrow decisions, document parsing you can measure, changes mid-run, team decisions across branches, CrewAI with A2A, n8n and Dify, CopilotKit, LlamaIndex, Agno and DSPy, Cursor and Codex, and the Studio measured against plain Claude Code |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What comes next and why: all-in-one solutions with CI/CD, small models for narrow decisions, document parsing you can measure, changes mid-run, team decisions across branches, CrewAI with A2A, n8n and Dify, mobile developers and testers, CopilotKit, LlamaIndex, Agno and DSPy, Cursor and Codex, and the Studio measured against plain Claude Code |
 | [docs/HISTORY.md](docs/HISTORY.md) | Releases 0.4.0 to 0.10.0, as described at the time |
 | [LAYERS.md](LAYERS.md) | What is AWS AI-DLC and what is ours |
 | [CREDITS.md](CREDITS.md) | The projects that shaped the Studio, and their licences |

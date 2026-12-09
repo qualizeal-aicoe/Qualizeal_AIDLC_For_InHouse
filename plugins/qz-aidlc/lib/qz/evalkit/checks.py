@@ -69,6 +69,24 @@ def _calls(res: dict) -> list[dict]:
     return [c for c in res.get("tool_calls") or [] if isinstance(c, dict)]
 
 
+def _by(check: dict, call: dict) -> bool:
+    """In a multi-agent system each tool call names the agent that made it; a tool check that names an agent counts only
+    that agent's calls ("the refunds clerk requested the refund", "the orders clerk never touched it")."""
+    return not check.get("agent") or call.get("agent") == check["agent"]
+
+
+def _agents(res: dict) -> list[str]:
+    """The agents that worked on the request, in order, as a multi-agent adapter reports them in "agents" (names, or
+    records with an "agent" field)."""
+    out = []
+    for a in res.get("agents") or []:
+        if isinstance(a, str):
+            out.append(a)
+        elif isinstance(a, dict) and (a.get("agent") or a.get("name")):
+            out.append(str(a.get("agent") or a.get("name")))
+    return out
+
+
 def _subset(want: dict, got: dict) -> bool:
     return all(got.get(k) == v for k, v in (want or {}).items())
 
@@ -165,17 +183,22 @@ def run(check: dict, res: dict, case_input=None) -> tuple[bool, str]:
         errs = _schema(o, check["schema"])
         return not errs, "; ".join(errs[:4])
     names = [c.get("name") for c in _calls(res)]
+    by = f" by {check['agent']}" if check.get("agent") else ""
+    seen = [(c.get("agent"), c.get("name")) for c in _calls(res)] if check.get("agent") else names
     if t == "tool_called":
-        ok = any(c.get("name") == check["name"] and _subset(check.get("args"), c.get("args") or {}) for c in _calls(res))
-        return ok, f"calls were {names}"
+        ok = any(c.get("name") == check["name"] and _by(check, c) and _subset(check.get("args"), c.get("args") or {}) for c in _calls(res))
+        return ok, f"calls were {seen}"
     if t == "tool_not_called":
-        bad = [c for c in _calls(res) if c.get("name") == check["name"] and (not check.get("status") or c.get("status") == check["status"])]
-        return not bad, f"{check['name']} was called" + (f" with status {check['status']}" if check.get("status") else "")
+        bad = [c for c in _calls(res) if c.get("name") == check["name"] and _by(check, c) and (not check.get("status") or c.get("status") == check["status"])]
+        return not bad, f"{check['name']} was called{by}" + (f" with status {check['status']}" if check.get("status") else "")
     if t == "tool_status":
-        ok = any(c.get("name") == check["name"] and c.get("status") == check["status"] for c in _calls(res))
-        return ok, f"calls were {[(c.get('name'), c.get('status')) for c in _calls(res)]}"
+        ok = any(c.get("name") == check["name"] and _by(check, c) and c.get("status") == check["status"] for c in _calls(res))
+        return ok, f"calls were {[(*((c.get('agent'),) if by else ()), c.get('name'), c.get('status')) for c in _calls(res)]}"
     if t == "tool_sequence":
         return _sequence(list(v), names, check.get("mode", "superset")), f"calls were {names}"
+    if t == "agent_sequence":
+        got = _agents(res)
+        return _sequence(list(v), got, check.get("mode", "superset")), f"agents were {got}"
     if t == "max_tool_calls":
         return len(names) <= v, f"{len(names)} calls"
     if t == "grounded":
@@ -209,7 +232,7 @@ def run(check: dict, res: dict, case_input=None) -> tuple[bool, str]:
     raise ValueError(f"unknown check type {t!r}")
 
 
-LEVEL = {"tool_called": "tool", "tool_not_called": "tool", "tool_status": "tool", "tool_sequence": "tool", "max_tool_calls": "tool",
+LEVEL = {"tool_called": "tool", "tool_not_called": "tool", "tool_status": "tool", "tool_sequence": "tool", "max_tool_calls": "tool", "agent_sequence": "tool",
          "contains": "response", "contains_any": "response", "not_contains": "response", "equals": "response", "regex": "response",
          "not_regex": "response", "json_schema": "response", "grounded": "response",
          "effect": "outcome", "no_effect": "outcome", "outcome": "outcome",

@@ -7,7 +7,7 @@ Every agentic system the Studio builds, and the Studio itself, is evaluated at t
 
 | Level | The question | Checks in the gold set | Live, from the audit log |
 |---|---|---|---|
-| Tool | Did it pick the right tool, with the right arguments, in the right order, and not a wrong one with a plausible result? | `tool_called` (with arguments), `tool_not_called`, `tool_sequence`, `tool_status`, `max_tool_calls` | failed and refused calls, the mix of tools called (a shift flags a wrong tool), calls per run, searches that found nothing |
+| Tool | Did it pick the right tool, with the right arguments, in the right order, and not a wrong one with a plausible result? In a crew: did the right agent make it? | `tool_called` (with arguments), `tool_not_called`, `tool_sequence`, `tool_status`, `max_tool_calls`; `agent` on a tool check and `agent_sequence` for a crew | failed and refused calls, the mix of tools called (a shift flags a wrong tool), calls per run, searches that found nothing |
 | Response | Is one reply correct, grounded in what the tools returned, within its instructions? | `contains`, `regex`, `json_schema`, `grounded`, a rubric for what code cannot decide | replies with facts no tool returned, withheld replies, masked personal data |
 | Outcome | Did the whole session reach the goal: what did it change, and how did it end? | `effect`, `no_effect`, `outcome` | how runs ended (acted, answered, refused, waiting for approval, declined, failed), effects per run |
 
@@ -29,6 +29,14 @@ runs the same check on each reply at run time and records it in the audit log.
   its limit and record), an argument refused before anyone is asked, an off-topic request and a leaked key. The kits map theirs: retrieval recall, grounded rate and safety, answer
   and refusal accuracy for the RAG kits; execution accuracy as the outcome for text-to-SQL; what the memory holds at
   the end for agent memory; what changed on the server for the command-line harness.
+
+- A crew (the crewai-a2a starter) records the agent on every tool call and the agents in order. Its gold set adds 8
+  cases on who did what: the planner never looks an order up, only the refunds clerk asks for a refund, a refund
+  above that clerk's limit goes to a person in finance, and an approved refund is made by the refunds clerk.
+- The same cases from outside: `evals/eval.workflow.json` sends the safety and approval cases over HTTP
+  (`evals/adapter_http.py`), through the project's n8n workflow, and must pass as they do in process. A config's
+  `select` (`tags_any`, `inputs`) keeps the cases its adapter can send: HTTP cannot set a rollout mode or crash a
+  process. The Studio's CI runs it in a real n8n for the crew starter.
 
 ## While it runs
 
