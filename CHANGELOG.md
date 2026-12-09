@@ -39,6 +39,12 @@ ahead; it now shows AWS ahead on two of 22.
   profiles and `qz attest` in the story-to-pull-request phase, the two comparisons in the governance phase, and the
   Studio in other tools beside the phases.
 
+### Fixed
+
+- The iOS app's UI tests build with Swift 6 in Xcode 16: every method that touches the app is `@MainActor`, as in
+  Xcode's own UI test template. The `mobile-ios` job runs only on a release and by hand: it got no Mac for 1.10.0,
+  and on 1.11.0 and 1.12.0 it could not compile the UI tests.
+
 ### Limits
 
 - No release has been signed yet: the first is the next one the release workflow publishes on GitHub. The workflow
