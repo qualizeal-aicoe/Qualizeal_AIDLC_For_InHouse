@@ -157,7 +157,8 @@ benchmark runs the same four tasks with and without the Studio and publishes eve
   a tool name the adapter does not know is noted.
 - **`qz harness doctor`** runs each tool's hook command exactly as the tool's config file holds it, with a call the
   guard must refuse (`git push --force origin main`) and one it must allow (`git status`), in the tool's own payload,
-  and reads the answer as the tool would. It checks the files, the kit (and any kit file edited since it was copied),
+  and reads the answer as the tool would; on Windows, the Windows form (Copilot's `powershell`, Codex's
+  `commandWindows`, which finds the project from Python because cmd does not expand `$(...)`). It checks the files, the kit (and any kit file edited since it was copied),
   uv, where the starters come from, and the traps each tool's own tracker reports.
 - **`qz harness table`** and [docs/HARNESSES.md](docs/HARNESSES.md): twelve kinds of check, from shell commands to
   the console pane, tool by tool, as Yes, Partly, Advice or No, with the reason for each gap. Each tool's rule file

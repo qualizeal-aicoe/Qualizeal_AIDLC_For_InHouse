@@ -45,7 +45,7 @@ def _command(dest: Path, tool: str, event: str) -> tuple[list[str] | str | None,
         for g in (j.get("hooks") or {}).get(event, []):
             for h in g.get("hooks", []):
                 if "harness hook" in h.get("command", ""):
-                    return h["command"], ".codex/hooks.json"
+                    return (h.get("commandWindows") or h["command"]) if os.name == "nt" else h["command"], ".codex/hooks.json"
         return None, ".codex/hooks.json"
     if tool == "copilot":
         j = read_json(dest / ".github/hooks/qz.json", {}) or {}
