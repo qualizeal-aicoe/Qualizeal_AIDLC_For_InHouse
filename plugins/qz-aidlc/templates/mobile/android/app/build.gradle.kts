@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.qualizeal.desk.app"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "__APP_ID__"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
         // The desk's address, set when the app is built: ./gradlew assembleRelease -PdeskUrl=https://desk.example.com
