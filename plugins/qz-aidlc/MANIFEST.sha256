@@ -1009,7 +1009,7 @@ aebb645e647b0c22c784ce0b5308841712a58546476b4f9b387eb492449c40c1  templates/mobi
 882a9d46def818a1942f00b87ac1bf0660c6807a855cf3a65dad0e5be38a7a1e  templates/mobile/android/app/src/main/kotlin/com/qualizeal/desk/app/MainActivity.kt
 407b4971f370313aabb34f0b4c25908342ac2edfb28c3f343cd10c8924ac84ca  templates/mobile/android/app/src/main/res/xml/network_security_config.xml
 2898f0132c3188442ee1a29f544852c7e3c0586f9728015546851e68292c7775  templates/mobile/android/app/src/test/kotlin/com/qualizeal/desk/app/DeskScreenTest.kt
-1b0b07d112937b247af0ab1ba9b54a20ec3337c42ad582c74769abb87968bfe8  templates/mobile/android/build.gradle.kts
+2200d4120c5dba5657547542ef89841d1b6236f1dc901389811c6948f1818f20  templates/mobile/android/build.gradle.kts
 be19726c0abbbed4e510c88bb810a85931807d27a19f639b5e0259b4439aecfa  templates/mobile/android/core/build.gradle.kts
 0e3a14f39cb1cddde38a4d3fa3b015ec77631d4e476b92b322e94277baa19097  templates/mobile/android/core/src/main/java/com/qualizeal/desk/AmountFormat.java
 10b9e713d3a10209e8f4d0320b2c90eb6e038d51ce1cdd81f1c567c5e3b9d7bd  templates/mobile/android/core/src/main/kotlin/com/qualizeal/desk/DeskClient.kt
