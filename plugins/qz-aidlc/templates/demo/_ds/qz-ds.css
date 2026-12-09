@@ -236,8 +236,9 @@ html[data-theme="story"] { background: #0A1836; }
 
 /* ---------- section dot nav ---------- */
 .dotnav { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; z-index: 40; }
-.dotnav a { width: 16px; height: 8px; border-radius: 8px; background: var(--border-strong); transition: all .3s var(--ease); }
-.dotnav a.on { width: 22px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.dotnav a { width: 16px; height: 8px; border-radius: 8px; background: var(--border-strong); transform-origin: left center;
+  transition: transform .3s var(--ease), background-color .3s var(--ease), box-shadow .3s var(--ease); }
+.dotnav a.on { transform: scaleX(1.375); background: var(--accent); box-shadow: 0 0 12px var(--accent); }   /* wider without a re-layout */
 
 /* ---------- reveal ---------- */
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
