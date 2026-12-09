@@ -1,9 +1,11 @@
-"""qz vendor [dest] --profile ci|full [--check]
+"""qz vendor [dest] --profile ci|harness|full [--check]
 
 Copies the QualiZeal kit into a project repository under .claude/qz/, so it works where the plugin is not
 installed: in CI, and in cloud sessions that load only what the repository carries.
-  ci    the engineering kits (architect, eval, test, audit) and their command line. Small; no hooks.
-  full  everything: also the guard hooks, the MCP server, skills and agents as repository-native files."""
+  ci       the engineering kits (architect, eval, test, audit) and their command line. Small; no hooks.
+  harness  ci, and what other tools need (`qz harness install`): the guard, the MCP server, and the skills and agents
+           as text under .claude/qz/ for their commands to read. Claude Code's own settings are not touched.
+  full     everything: also the guard hooks, the MCP server, skills and agents as repository-native files."""
 from __future__ import annotations
 
 import argparse
@@ -16,6 +18,7 @@ from pathlib import Path
 from ..util import PLUGIN_ROOT, now, read_json, write_json
 
 CI_SKIP = re.compile(r"^lib/qz/(bid|kf|vendor|buildkit)/|^lib/qz/(mcp_tools|hooks)\.py$|^lib/qz/demo/(bundle|check|record|cli)\.py$")
+HARNESS_SKIP = re.compile(r"^lib/qz/demo/(bundle|check|record|cli)\.py$")
 LAUNCHER = '''#!/usr/bin/env python3
 """QualiZeal kit, vendored copy. Refresh it with `qz vendor`; do not edit by hand."""
 import os
@@ -75,12 +78,13 @@ if _plugin_installed():
 
 def _files(profile: str) -> list[tuple[Path, str]]:
     out = []
-    roots = ["lib/qz", "policy", "assets/brand", "templates/demo/_ds", "templates/demo/arch-flow"] if profile == "ci" else ["lib/qz", "policy", "assets", "templates", "workspace-kit"]
+    roots = ["lib/qz", "policy", "assets/brand", "templates/demo/_ds", "templates/demo/arch-flow"] if profile in ("ci", "harness") else ["lib/qz", "policy", "assets", "templates", "workspace-kit"]
+    skip = CI_SKIP if profile == "ci" else HARNESS_SKIP if profile == "harness" else None
     for r in roots:
         base = PLUGIN_ROOT / r
         for p in sorted(base.rglob("*")) if base.is_dir() else []:
             rel = str(p.relative_to(PLUGIN_ROOT)).replace("\\", "/")
-            if not p.is_file() or "__pycache__" in rel or rel.endswith(".pyc") or (profile == "ci" and CI_SKIP.search(rel)) or rel.startswith("templates/build/"):
+            if not p.is_file() or "__pycache__" in rel or rel.endswith(".pyc") or (skip and skip.search(rel)) or rel.startswith("templates/build/"):
                 continue
             out.append((p, rel))
     return out
@@ -102,6 +106,15 @@ def plan(profile: str) -> dict[str, bytes]:
     for p, rel in _files(profile):
         want[f".claude/qz/{rel}"] = p.read_bytes()
     want[".claude/qz/scripts/qz.py"] = LAUNCHER.format(module="cli").encode()
+    if profile in ("harness", "full"):                # the text other tools' commands and agents point at
+        from ..harnesses.project import rewrite
+        want[".claude/qz/scripts/qz_mcp.py"] = LAUNCHER.format(module="mcp_tools").encode()
+        for kind in ("skills", "agents"):
+            for p in sorted((PLUGIN_ROOT / kind).rglob("*")):
+                if p.is_file() and "__pycache__" not in p.parts:
+                    rel = str(p.relative_to(PLUGIN_ROOT)).replace("\\", "/")
+                    sdir = ".claude/qz/" + "/".join(rel.split("/")[:2]) if kind == "skills" else ""
+                    want[f".claude/qz/{rel}"] = rewrite(p.read_text(encoding="utf-8"), sdir).encode() if p.suffix in (".md", ".json", ".txt") else p.read_bytes()
     if profile == "full":
         for s in ("qz_hook.py", "qz_mcp.py"):   # the plugin's own launchers, pinned to the mirror
             src = (PLUGIN_ROOT / "scripts" / s).read_text(encoding="utf-8")
@@ -182,7 +195,7 @@ def check(dest: Path) -> dict:
 def main(name: str, rest: list[str]) -> None:
     ap = argparse.ArgumentParser(prog="qz vendor")
     ap.add_argument("dest", nargs="?", default=".")
-    ap.add_argument("--profile", choices=["ci", "full"], default=None)
+    ap.add_argument("--profile", choices=["ci", "harness", "full"], default=None)
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(rest)
     dest = Path(a.dest).resolve()

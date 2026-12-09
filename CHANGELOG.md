@@ -3,6 +3,74 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.12.0 · 26 November 2026
+
+The Studio on every harness AWS AI-DLC runs on, and measured against plain Claude Code. `qz harness install` puts the
+Studio's rules, lanes, agents, guard and MCP server into a project for Cursor, the Codex CLI, GitHub Copilot (CLI and
+VS Code), opencode and Kiro (IDE and CLI), and a table says, tool by tool, what is enforced and what is only advice. A
+benchmark runs the same four tasks with and without the Studio and publishes every number, the worse ones first.
+
+### Added
+
+- **`qz harness install <tool>`** (`cursor`, `codex`, `copilot`, `opencode`, `kiro` or `all`): one source projected
+  into each tool's own files: a block in AGENTS.md with the standing rules and the lane table, the tool's rule file, a
+  command per lane, the Studio's 19 agents in the tool's format, the guard as the tool's hooks (a plugin for opencode,
+  with both of its APIs) and the qz MCP server. The kit they run from goes to `.claude/qz/` (a new `harness` profile of
+  `qz vendor`). A second install changes nothing; a file a person changed is kept, and named, unless `--force`;
+  `qz harness uninstall` removes only what the Studio wrote and nobody changed, and only its part of a shared file.
+- **The guard in each tool's hook format.** One adapter reads the payloads of Cursor's, Codex's, Copilot's (the CLI's
+  and VS Code's), opencode's and Kiro's hooks, reads their tool names in Claude Code's terms (`Shell`,
+  `apply_patch` as one write per file, `fs_write`, `use_aws` as its AWS command, `@server/tool` and the rest), runs the
+  same guard and answers in the tool's format. Where a hook cannot put a question to a person (Codex, opencode, Kiro,
+  Cursor's `preToolUse`, Copilot's cloud agent) the question becomes a refusal that says how to do it yourself
+  (QZ-HARNESS-NO-ASK). If the guard itself fails, a risky call is refused. Every decision goes to the audit chain, and
+  a tool name the adapter does not know is noted.
+- **`qz harness doctor`** runs each tool's hook command exactly as the tool's config file holds it, with a call the
+  guard must refuse (`git push --force origin main`) and one it must allow (`git status`), in the tool's own payload,
+  and reads the answer as the tool would; on Windows, the Windows form (Copilot's `powershell`, Codex's
+  `commandWindows`, which finds the project from Python because cmd does not expand `$(...)`). It checks the files, the kit (and any kit file edited since it was copied),
+  uv, where the starters come from, and the traps each tool's own tracker reports.
+- **`qz harness table`** and [docs/HARNESSES.md](docs/HARNESSES.md): twelve kinds of check, from shell commands to
+  the console pane, tool by tool, as Yes, Partly, Advice or No, with the reason for each gap. Each tool's rule file
+  carries its own column, so the agent there knows what is checked and what it is only asked to do.
+- **The guard keeps its own files.** Writes to the copied kit and to each tool's hook, MCP and Studio files are
+  refused (QZ-GUARD-FILES) from a write tool, a shell command's targets or an interpreter one-liner; the agent cannot
+  call `qz harness hook` itself (QZ-SH-HARNESS-HOOK); an uninstall or a forced install asks (QZ-ASK-HARNESS). Twelve
+  new red-team cases.
+- **Starters from any of those tools.** A project's kit leaves the starters and templates out, to stay small, and
+  takes them from a whole Studio: `QZ_STUDIO_HOME`, else the Studio that installed it (noted in
+  `.qz/scratch/studio.json`, which git ignores), else one of the same version that Claude Code installed; never a
+  folder inside the project. A starter made this way is the one Claude Code makes, file for file.
+- **The benchmark, with and without the Studio** ([benchmarks/with-without](benchmarks/with-without/README.md)): a
+  fix, a feature, a review with five planted problems and a RAG change with access control, each scored by hidden
+  tests or by the problems the review names (a pasted diff names none); `run.py`, which gives each session a fresh
+  configuration in a folder with no stray MCP or CLAUDE.md file above it; a scripted stand-in for a run with no key;
+  and the `benchmark` workflow (Run workflow, with `ANTHROPIC_API_KEY`), whose results come back as a pull request.
+- CI: a job that installs all five tools' layers in one project, runs the doctor, makes the `langgraph` starter
+  through the project's kit and runs its tests; and the benchmark's stand-in run on each pull request that changes it.
+
+### Changed
+
+- **Cursor also runs Claude Code's hooks** from `.claude/settings.json`, with its own tool names (`Shell`), which the
+  Claude Code hook used to let through. The hook now reads those names, so a project with the Studio's Claude Code
+  hooks is guarded in Cursor too.
+- A message stopped for holding a secret, in another tool, says to save it in the system's keychain
+  (`qz credproxy store`), since only Claude Code has the /plugin menu.
+- The always-loaded context is still 7,989 tokens.
+
+### Limits
+
+- The tools themselves were not run here: none is installed, and each needs a sign-in. The table is built from each
+  tool's published hook documentation, read on 26 November 2026, and the issues their trackers report; the doctor is
+  how a team checks it on its own machines.
+- What a tool cannot enforce stays advice there: lanes, stages and gates are instructions everywhere but Claude Code;
+  Copilot, opencode and Kiro cannot stop a message that carries a key; Kiro lets a call through if its hook fails to
+  run; a report says Codex 0.144.5 once let a refused `apply_patch` through; opencode does not run plugins for its
+  subagents' calls (issue 5894).
+- The benchmark has not run against a model: there is no API key here. The stand-in run measured what the Studio adds
+  before a model answers, 3,362 tokens on the first request (25% more) and 1.4 to 2.6 seconds of hooks per session,
+  and proved the runner; its scores say nothing about the work.
+
 ## 1.11.0 · 26 November 2026
 
 A chat page for agents, and three more frameworks, each measured before it ships. The Refund Desk gets a CopilotKit

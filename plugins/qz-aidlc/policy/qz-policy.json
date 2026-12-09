@@ -15,7 +15,18 @@
       "aidlc/spaces/[^/]+/(?:[^/]+/)*audit/",
       "(^|[\\s/'\\\"=])aidlc/active-spac[e?*]"
     ],
-    "scanDiffExcludePaths": []
+    "scanDiffExcludePaths": [],
+    "guardFiles": [
+      "(^|/)\\.claude/qz(/|$)",
+      "(^|/)\\.cursor/(hooks\\.json$|hooks(/|$)|mcp\\.json$|rules/qz|agents/qz-|commands/qz)",
+      "(^|/)\\.codex/(hooks\\.json$|config\\.toml$|agents/qz-)",
+      "(^|/)\\.github/(hooks(/|$)|mcp\\.json$|instructions/qz\\.|agents/qz-|prompts/qz-)",
+      "(^|/)\\.vscode/mcp\\.json$",
+      "(^|/)\\.kiro/(hooks(/|$)|settings/mcp\\.json$|steering/qz|agents/qz-)",
+      "(^|/)\\.opencode/(plugins?(/|$)|agents?/qz-|commands?/qz-|opencode\\.jsonc?$)",
+      "(^|/)opencode\\.jsonc?$",
+      "(^|/)\\.agents/skills/qz-"
+    ]
   },
   "allow": [
     {
@@ -163,6 +174,13 @@
       "flags": "i",
       "match": "(?:\\b(?:bun|bunx|node|nodejs|deno|tsx|ts-node|sh|bash|dash|zsh|ksh|pwsh|powershell)(?:\\.exe)?\\b[^\\n;&|]*?[\\s'\"(=]|(?:^|[;&|]\\s*)(?:env\\s[^\\n;&|]*?\\s)?(?:\\.?[\\\\/])?)\\.claude[\\\\/]+hooks[\\\\/]+[\\w.-]+\\.(?:ts|js|mjs|cjs|sh|ps1)\\b",
       "message": "Claude Code runs hooks around a session and its tool calls; an agent does not run a hook script. Running a hook directly can forge what a hook asserts, such as a human turn a gate then spends."
+    },
+    {
+      "id": "QZ-SH-HARNESS-HOOK",
+      "tool": "shell",
+      "flags": "i",
+      "match": "\\bharness\\s+hook\\b",
+      "message": "A tool runs its own hooks; an agent does not run one. Running a hook directly can forge what a hook asserts, such as a person's turn that a gate then spends."
     },
     {
       "id": "QZ-SH-DECODE-RUN",
@@ -316,6 +334,12 @@
       "match": "(?!)",
       "note": "Emitted from code (guard.boundary): a write (file tool, or a redirection or write verb on a Bash line) inside a folder named under references in .qz/config.json.",
       "message": "This writes inside a read-only reference folder (references in .qz/config.json). Reference code is read for ideas, never changed or run; copy what you need into the project in your own words."
+    },
+    {
+      "id": "QZ-GUARD-FILES",
+      "tool": "any",
+      "match": "(?!)",
+      "message": "This file is part of the QualiZeal guard in this project: the vendored kit, or another tool's hooks, MCP servers or Studio files. A person changes it with `qz harness install` or `qz vendor`; an agent does not change it by hand."
     },
     {
       "id": "QZ-PS-ENCODED",
@@ -700,6 +724,13 @@
       "flags": "i",
       "match": "\\bautonomy\\s+(?:sign|revoke)\\b[^\\n]*--yes\\b",
       "message": "The autonomy envelope decides which questions an unattended run may answer yes without a person. A person writes it, and a person signs it; an agent does neither."
+    },
+    {
+      "id": "QZ-ASK-HARNESS",
+      "tool": "shell",
+      "flags": "i",
+      "match": "\\bharness\\s+(?:uninstall\\b|install\\b[^\\n;&|]*--force\\b)",
+      "message": "This removes the QualiZeal guard from another tool's files, or overwrites changes a person made to them. Confirm the tool and that you want it, then re-run."
     },
     {
       "id": "QZ-ASK-AIACT",

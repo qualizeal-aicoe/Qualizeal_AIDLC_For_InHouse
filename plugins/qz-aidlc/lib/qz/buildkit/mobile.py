@@ -11,9 +11,9 @@ import shutil
 from pathlib import Path
 
 from ..lanekit import record, slug
-from ..util import PLUGIN_ROOT
+from ..util import studio_home
 
-ROOT = PLUGIN_ROOT / "templates" / "mobile"
+ROOT = studio_home() / "templates" / "mobile"
 TEXT = {".py", ".ts", ".tsx", ".js", ".json", ".md", ".yml", ".yaml", ".txt", ".toml", ".kt", ".kts", ".java", ".swift", ".xml",
         ".plist", ".h", ".m", ".properties", ".pro", ".example", ".gitignore", ""}
 SKIP = shutil.ignore_patterns("node_modules", ".gradle", "build", ".build", ".swiftpm", "reports", "*.xcodeproj")

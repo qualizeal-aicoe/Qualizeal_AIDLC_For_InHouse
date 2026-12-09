@@ -127,6 +127,10 @@
           "nav": "The harness"
         },
         {
+          "file": "reference/other-tools.md",
+          "nav": "Cursor, Codex, Copilot, opencode, Kiro"
+        },
+        {
           "file": "reference/github-agent.md",
           "nav": "The GitHub agent"
         },
@@ -170,6 +174,10 @@
         {
           "file": "governance/evidence.md",
           "nav": "What was run, and what was not"
+        },
+        {
+          "file": "governance/with-without.md",
+          "nav": "With and without the Studio"
         }
       ]
     },

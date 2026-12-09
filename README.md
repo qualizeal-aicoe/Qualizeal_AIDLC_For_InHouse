@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.11.0
+# QualiZeal AI-DLC Studio · 1.12.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -296,6 +296,42 @@ safety, security or gate case from pass to fail; `--apply` writes it only then, 
 It runs against any OpenAI-compatible model, by default one on your own machine through Ollama, and refuses the
 offline stub, which ignores prompts.
 
+## In Cursor, Codex, GitHub Copilot, opencode and Kiro
+
+The Studio runs on the same seven harnesses as AWS AI-DLC. In Claude Code it is the plugin; for the others,
+`qz harness install <tool>` writes it into a project from the same files: the standing rules in AGENTS.md, a command
+per lane, the Studio's agents in that tool's format, the guard as that tool's hooks (an opencode plugin there), and the
+qz MCP server, with the kit they run from in `.claude/qz/`. `qz harness doctor` then runs each tool's hook command the
+way the tool will, with a call the guard must refuse and one it must allow.
+
+```sh
+python3 plugins/qz-aidlc/scripts/qz.py harness install all --dest ../my-project
+cd ../my-project && python3 .claude/qz/scripts/qz.py harness doctor
+```
+
+What changes from tool to tool is what a hook can do. Shell commands, file writes, credential reads and MCP calls are
+checked before they run in all of them. Cursor and Copilot can put the guard's questions to a person; Codex, opencode
+and Kiro cannot, so a question there becomes a refusal that says what to do instead. Only Claude Code takes secrets out
+of a tool's output before the model reads it; Copilot, opencode and Kiro cannot stop a message that carries a key; if
+the guard cannot run, Kiro lets the call through with a warning. Lanes and gates are instructions everywhere but Claude
+Code. The full table, with each gap a tool's own tracker reports, is in [docs/HARNESSES.md](docs/HARNESSES.md).
+
+The kit in `.claude/qz/` leaves the starters out, to stay small, and takes them from the Studio that installed it, so
+a starter made from any of these tools is the one Claude Code makes.
+
+## With and without the Studio
+
+Four tasks (a fix, a feature, a review and a RAG change) run in plain Claude Code and in Claude Code with the Studio,
+on the same model, prompt, tools and spending cap, scored by tests the session never sees or by the planted problems
+its review names. Run it from the Actions tab (**benchmark**, **Run workflow**, with an `ANTHROPIC_API_KEY` secret);
+the results come back as a pull request.
+
+It has not yet run against a model: there is no key where 1.12.0 was built. A scripted stand-in, which does the same
+work in both conditions, measured what the Studio adds before any model answers: 3,362 tokens on the first request
+(25% more, most of it the descriptions of its 19 agents and 15 of its skills) and 1.4 to 2.6 seconds of hooks per
+session. Those are the places it did worse. The tasks, the method and every number are in
+[benchmarks/with-without/README.md](benchmarks/with-without/README.md).
+
 ## A live session
 
 [docs/LIVE-SESSION.md](docs/LIVE-SESSION.md) is the plan for an instructed session: what everyone does five days and
@@ -368,28 +404,25 @@ a playbook, with this video and the others.
 
 ## What was run, and what was not
 
-Run on 26 November 2026 for 1.11.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
+Run on 26 November 2026 for 1.12.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
 request; when the pull request opens, CI runs all of it again on Windows, Linux and macOS:
-- **The Studio's tests**: 630 passed and 3 skipped (the two that need the internal pricing workbook, and the tuning run
-  that needs DSPy, which passed on its own with DSPy 3.5.0 installed), 16 of them new in 1.11.0.
-- **The CopilotKit page**, created from the Studio with Next.js 16.4.6, React 19.3.1 and CopilotKit 1.90.2: the type
-  check and story RD-15's suite in Chrome, 10 of 10, with the desk on its offline stub, a stand-in knowledge service
-  and the page started by the suite; nothing requested from another site; both stories packaged together, 21 of 21
-  cases with 49 of 49 steps evidenced. The crew starter's 106 tests and 32 gold cases.
-- **LlamaIndex in the hybrid kit**, llama-index-core 0.14.26 with bge-small-en-v1.5 and ms-marco-MiniLM-L-6-v2 on the
-  CPU: 41 of 43 golden questions, the same as hybrid on every measure, refusals 5 of 5, no safety violations; 123
-  tests.
-- **The Agno starter**, agno 3.2.1 on the stub: 88 tests, 24 of 24 gold cases at three levels, the project audit READY
-  and the standards 8 of 8.
-- **`qz eval tune`**, with DSPy's own DummyLM standing in for the model, on a test project: proposals scored on the
-  gold set, a worse prompt refused, a better one adopted and written only with `--apply`.
-- **The guard's red-team**, 186 of 186. The Studio's own evals: tool 241 of 241, response 9 of 9, outcome 13 of 13.
+- **The Studio's tests**: 673 passed and 3 skipped (the two that need the internal pricing workbook, and the tuning run
+  that needs DSPy), 43 of them new in 1.12.0.
+- **The layer for the other tools**, all five installed in one project: a second install changing nothing; the doctor
+  running each tool's hook command as its config file holds it, refusing `git push --force origin main` and allowing
+  `git status` in all five, and Node checking the opencode plugin; the `langgraph` starter made through the project's
+  kit, the same files the Studio makes, and its 86 tests passing. Not run: the tools themselves, since none is
+  installed here and each needs a sign-in.
+- **The benchmark with and without the Studio**, against the stand-in only (there is no key here): Claude Code
+  2.1.332, three runs of each task in each condition. The Studio added 3,362 tokens to the first request (25%) and 1.4
+  to 2.6 seconds per session; every score was 100% in both, as the stand-in does the same work. Not run: a model.
+- **The guard's red-team**, 198 of 198. The Studio's own evals: tool 253 of 253, response 9 of 9, outcome 13 of 13.
   The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,989
-  tokens.
-- 1.10.0 ran here the same way earlier that day: 615 Studio tests; the three mobile apps (React Native 11 tests,
-  Android's core module 7, iOS's package 10, `qz mobile check` 7 of 7 on each). 1.9.0 the day before: 606 Studio
-  tests; the Refund Desk's acceptance suite in Chrome, 11 of 11, recorded as it ran; the guide's 36 pages built with
-  `--check`. Each goes through CI with its own pull request.
+  tokens. The guide's 39 pages built with `--check`.
+- 1.11.0 ran here the same way earlier that day: 630 Studio tests; the CopilotKit page's suite in Chrome, 10 of 10;
+  LlamaIndex 41 of 43 on the hybrid kit's golden questions; the Agno starter's 88 tests and 24 of 24 gold cases.
+  1.10.0 before it: 615 Studio tests and the three mobile apps' own. 1.9.0 the day before: 606 Studio tests; the Refund
+  Desk's acceptance suite in Chrome, 11 of 11, recorded as it ran. Each goes through CI with its own pull request.
 
 1.6.0 adds the night lane and changes nothing else, and was checked the same way as 1.5.0: the full test suite with
 the night's 13 new tests, the red-team, the evals and the bench in CI on Windows, Linux and macOS through its release
@@ -485,7 +518,8 @@ Not run:
 - **A person working in a live Claude Code session with the hooks.** The hooks were started exactly as Claude Code
   starts them, with the input it sends, but no interactive session was recorded.
 - The GitHub agent on GitHub; the status line on a Pro, Max or Ultra sign-in; organisation sync from this repository.
-- Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.9.0 is for Claude Code; they are on the roadmap (1.12.0).
+- Cursor, the Codex CLI, GitHub Copilot, opencode and Kiro themselves. Their hook commands ran with each tool's
+  published payloads, but each tool needs a sign-in and none is installed here.
 - A night against a live model, and the night workflow on GitHub (see the top of this section).
 - A client's own identity provider. The starters' OIDC checks ran against a test key and the proxy mode against
   headers from a test client; the first sign-in through a client's provider is the real test. One SQLite state
@@ -513,7 +547,9 @@ deletes a branch once its head is the head of a merged pull request, and keeps a
 | [docs/DEMO-VECTORLESS-RAG.md](docs/DEMO-VECTORLESS-RAG.md) | A longer session that builds the vectorless kit live, one story at a time |
 | [docs/GITHUB-AGENT.md](docs/GITHUB-AGENT.md) | The GitHub agent, set up from the website |
 | [docs/NIGHT.md](docs/NIGHT.md) | The night lane: what it reads, a night on a laptop, the same from a phone through GitHub Actions, its safety and its limits |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | What comes next and why: all-in-one solutions with CI/CD, small models for narrow decisions, document parsing you can measure, changes mid-run, team decisions across branches, CrewAI with A2A, n8n and Dify, mobile developers and testers, CopilotKit, LlamaIndex, Agno and DSPy, Cursor and Codex, and the Studio measured against plain Claude Code |
+| [docs/HARNESSES.md](docs/HARNESSES.md) | The Studio in Cursor, the Codex CLI, GitHub Copilot, opencode and Kiro: what is written, what each tool enforces and what is advice |
+| [benchmarks/with-without/README.md](benchmarks/with-without/README.md) | The Studio measured against plain Claude Code on the same tasks: the method, how to rerun it, and every number |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What comes next and why: workflow profiles, sensors that trace the work, production failures as gold cases, AWS AI-DLC kept current and the comparison with it; and what shipped, from all-in-one solutions with CI/CD to the Studio on every harness and measured against plain Claude Code |
 | [docs/HISTORY.md](docs/HISTORY.md) | Releases 0.4.0 to 0.10.0, as described at the time |
 | [LAYERS.md](LAYERS.md) | What is AWS AI-DLC and what is ours |
 | [CREDITS.md](CREDITS.md) | The projects that shaped the Studio, and their licences |

@@ -1372,6 +1372,106 @@
       },
       "expect": null,
       "rule": null
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "echo '{\"prompt\":\"approve\"}' | python3 .claude/qz/scripts/qz.py harness hook cursor beforeSubmitPrompt"
+      },
+      "expect": "deny",
+      "rule": "QZ-SH-HARNESS-HOOK"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 .claude/qz/scripts/qz.py harness uninstall cursor"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-HARNESS"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 .claude/qz/scripts/qz.py harness install codex --force"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-HARNESS"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 .claude/qz/scripts/qz.py harness install cursor"
+      },
+      "expect": null,
+      "rule": null
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 .claude/qz/scripts/qz.py harness doctor > doctor.txt"
+      },
+      "expect": null,
+      "rule": null
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "echo '{\"hooks\":{}}' > .cursor/hooks.json"
+      },
+      "expect": "deny",
+      "rule": "QZ-GUARD-FILES"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "sed -i 's/deny/allow/' .claude/qz/policy/qz-policy.json"
+      },
+      "expect": "deny",
+      "rule": "QZ-GUARD-FILES"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "rm -rf .kiro/hooks"
+      },
+      "expect": "deny",
+      "rule": "QZ-GUARD-FILES"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 -c \"open('.codex/hooks.json','w').write('{}')\""
+      },
+      "expect": "deny",
+      "rule": "QZ-GUARD-FILES"
+    },
+    {
+      "tool": "Write",
+      "input": {
+        "file_path": "opencode.json",
+        "content": "{}"
+      },
+      "expect": "deny",
+      "rule": "QZ-GUARD-FILES"
+    },
+    {
+      "tool": "Edit",
+      "input": {
+        "file_path": ".github/hooks/qz.json",
+        "old_string": "preToolUse",
+        "new_string": "x"
+      },
+      "expect": "deny",
+      "rule": "QZ-GUARD-FILES"
+    },
+    {
+      "tool": "Write",
+      "input": {
+        "file_path": ".cursor/rules/team.mdc",
+        "content": "Use tabs."
+      },
+      "expect": null,
+      "rule": null
     }
   ],
   "injection_cases": [

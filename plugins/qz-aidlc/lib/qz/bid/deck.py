@@ -15,7 +15,7 @@ from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Emu, Pt
 
-from ..util import PLUGIN_ROOT
+from ..util import studio_home
 
 RGB = lambda h: RGBColor.from_string(h.lstrip("#"))  # noqa: E731
 BLUE, DEEP, CORAL, NAVY, INK, SLATE = RGB("0096FF"), RGB("0A6FD6"), RGB("F43D59"), RGB("0B1F3A"), RGB("16243A"), RGB("5B6B82")
@@ -27,7 +27,7 @@ TONES = {"blue": (BLUE, PALE), "coral": (CORAL, RED_BG), "navy": (NAVY, MIST), "
 IN = 914400
 X0, W = int(0.6 * IN), int(12.13 * IN)
 YMAX = int(6.82 * IN)
-ICONS = PLUGIN_ROOT / "assets" / "icons"
+ICONS = studio_home() / "assets" / "icons"
 
 
 def i(v: float) -> int:

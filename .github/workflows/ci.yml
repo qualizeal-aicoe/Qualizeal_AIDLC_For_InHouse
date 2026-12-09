@@ -4,7 +4,8 @@
 # the test suite, with every hook and the tool server started exactly as Claude Code starts them;
 # the guard red-team; the doctor; Claude Code's own plugin check; the bootstrap attendees run (check only);
 # the RAG demo rehearsed stage by stage;
-# and each starter built and tested with the offline stub (no keys, no model spend); each agent starter's gold set through
+# and each starter built and tested with the offline stub (no keys, no model spend); the layer for Cursor, Codex, Copilot,
+# opencode and Kiro installed in one project, its doctor, and a starter made through it; each agent starter's gold set through
 # the real model gateway against stand-in providers; and every cloud template for every starter linted, policy-scanned,
 # validated and planned with no cloud account (nothing is ever applied); a solution composed on each agent starter, its
 # own GitHub workflow run step by step and its three pipelines checked against their platforms' schemas. On a release
@@ -287,6 +288,33 @@ jobs:
       - name: The eight standards on the new project (go-live gates built in, agent evals at three levels)
         shell: bash
         run: uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 plugins/qz-aidlc/scripts/qz.py standards "$RUNNER_TEMP/proj" --gate
+
+  harnesses:
+    # The layer `qz harness install` puts in a project for Cursor, the Codex CLI, GitHub Copilot, opencode and Kiro:
+    # all five in one project, the doctor running each tool's hook command the way that tool runs it, and a starter
+    # made through the project's own kit, which takes the starters from the Studio that installed it and passes its
+    # tests as the one Claude Code makes does. The tools themselves are not installed: each needs a sign-in.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Every tool's layer in one project, and the doctor
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/h" && git -C "$RUNNER_TEMP/h" init -q
+          uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 plugins/qz-aidlc/scripts/qz.py harness install all --dest "$RUNNER_TEMP/h"
+          cd "$RUNNER_TEMP/h" && uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 .claude/qz/scripts/qz.py harness doctor
+      - name: A starter made through the project's kit, and its tests
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/h"
+          uv run -q --no-project --python ">=3.11,<3.14" python -I -B -X utf8 .claude/qz/scripts/qz.py build new langgraph "$RUNNER_TEMP/proj" --name "Order Support"
+          cd "$RUNNER_TEMP/proj" && uv sync --locked --python 3.12 && uv run -m pytest -q tests
 
   gateway:
     # Each agent starter's gold set through the real LiteLLM proxy against stand-in providers, with traces to a stand-in
