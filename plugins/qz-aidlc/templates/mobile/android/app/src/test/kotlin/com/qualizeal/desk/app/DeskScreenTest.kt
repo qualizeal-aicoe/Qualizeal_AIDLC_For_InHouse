@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.qualizeal.desk.DeskClient
@@ -75,14 +76,15 @@ class DeskScreenTest {
         // 1. Switch to ana (approver)
         compose.onNodeWithTag("who-ana").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Refund 42.50 on ORD-1002 · asked by sam").assertIsDisplayed()
+        // The waiting list is below the ask card: scroll to it, as a person would, before checking it is shown.
+        compose.onNodeWithText("Refund 42.50 on ORD-1002 · asked by sam").performScrollTo().assertIsDisplayed()
         // 2. Approve it
-        compose.onNodeWithTag("approve").performClick()
+        compose.onNodeWithTag("approve").performScrollTo().performClick()
         compose.waitForIdle()
         compose.onAllNodesWithTag("waiting-item").assertCountEquals(0)
         compose.onAllNodesWithTag("reply", useUnmergedTree = true)[0].assertTextEquals("Refund RF-7001 of 42.50 has been issued for order ORD-1002.")
         compose.onAllNodesWithTag("outcome", useUnmergedTree = true)[0].assertTextEquals("acted")
-        compose.onNodeWithText("approved by ana").assertIsDisplayed()
+        compose.onNodeWithText("approved by ana").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("wait-note").assertTextEquals("Nothing waits for a person.")
     }
 
