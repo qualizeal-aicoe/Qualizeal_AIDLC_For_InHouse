@@ -12,7 +12,10 @@ ingest = pytest.importorskip("arag.ingest", reason="stage 1 not built yet")
 ocr = pytest.importorskip("arag.ocr", reason="stage 1 not built yet")
 parsecheck = pytest.importorskip("arag.parsecheck", reason="stage 1 not built yet")
 
-TRUTH = json.loads((Path(__file__).resolve().parents[1] / "evals" / "parse" / "truth.json").read_text(encoding="utf-8"))
+KIT = Path(__file__).resolve().parents[1]
+# The sample pages are in evals/parse in the kit; in a solution the kit's own samples are test fixtures (tests/fixtures).
+TRUTH = json.loads(next(p for p in (KIT / "evals" / "parse" / "truth.json", KIT / "tests" / "fixtures" / "evals" / "parse" / "truth.json")
+                        if p.is_file()).read_text(encoding="utf-8"))
 
 
 def page_text(p: dict) -> str:
