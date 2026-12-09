@@ -40,7 +40,7 @@ GitHub (`knowledge/sources.toml`), read-only and with tokens from the environmen
 
 Build, test, the evaluation gates (the agent's gold set, the knowledge gate, and both together), the test lane's
 cases (`tests/qz/cases.json`, automated in `tests/acceptance/run.py`) against the running solution over its HTTP
-interface, the scans (the project audit and the seven standards, decisions and conventions on a request), the two images with their checks run
+interface, the scans (the project audit and the eight standards, decisions and conventions on a request), the two images with their checks run
 inside them, then deploy: staging on its own after a green main branch, production only when a person approves. On
 GitHub a person starts the deploy workflow; on Azure Pipelines a manual validation holds the run, and nobody approves
 their own; on GitLab a manual job does. `scripts/deploy.sh` deploys nothing until `DEPLOY_COMMAND` is set.

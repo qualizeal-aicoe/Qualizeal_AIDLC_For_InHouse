@@ -66,7 +66,63 @@ def summarise(proj: Path, run_id: str | None = None) -> dict:
     out["debt"] = debt_of(proj)
     out["window"] = window(proj, led, cfg)
     out["routing"] = routing(led)
+    out["work"] = work_of(proj, led)
     return out
+
+
+def work_of(proj: Path, led: dict) -> dict:
+    """What the run's records say: each record by its status, the moves the person asked for with their words and
+    what each undid, each skipped stage named once, the rules kept or refused, and how mid-run messages were read."""
+    out = {"records": None, "moves": led.get("moves") or [], "skipped": led.get("skipped") or [], "rules": [], "refused": led.get("rules_refused") or [],
+           "midrun": led.get("midrun") or None}
+    try:
+        from . import records
+        out["records"] = records.summary(proj, records.story_of(led)) if led.get("lane") != "general" else None
+    except Exception:
+        pass
+    try:
+        from . import learn
+        out["rules"] = [r for r in learn.kept(proj) if (r.get("effective_after") or {}).get("run") == led.get("run_id")]
+    except Exception:
+        pass
+    return out
+
+
+def render_work(w: dict | None) -> str:
+    if not w:
+        return ""
+    parts = []
+    rec = w.get("records") or {}
+    if rec.get("lines"):
+        from .records import COUNT_WORDS
+        c = rec["counts"]
+        head = ", ".join(f"{c[k]} {word}" for k, word in COUNT_WORDS if c.get(k))
+        items = "".join(f"<li class='{esc(x['status'])}'>{esc(x['text'])}</li>" for x in rec["lines"][:60])
+        parts.append(f"<section><h2>The work's records {label('MEASURED')}</h2><p class='s'>{esc(head)}. Each record carries the story it came from "
+                     f"and what it was built from, so a correction marks only the work built on it. Discarded work is not shown.</p><ul>{items}</ul></section>")
+    if w.get("moves"):
+        from .navigate import describe
+        rows = "".join(f"<tr><td>{esc(m['ts'][:16].replace('T', ' '))}</td><td>{esc(describe(m))}</td><td>{esc(m.get('by'))}</td>"
+                       f"<td class='s'>{esc(m.get('words') or '—')}</td></tr>" for m in w["moves"][-20:])
+        skipped = f"<p>Stages skipped: {esc(', '.join(w['skipped']))}.</p>" if w.get("skipped") else ""
+        parts.append(f"<section><h2>Moves the person asked for {label('MEASURED')}</h2>{skipped}<table><tr><th>When</th><th>Move</th><th>Who</th>"
+                     f"<th>In their words</th></tr>{rows}</table></section>")
+    elif w.get("skipped"):
+        parts.append(f"<section><h2>Moves the person asked for</h2><p>Stages skipped: {esc(', '.join(w['skipped']))}.</p></section>")
+    if w.get("rules") or w.get("refused"):
+        kept = "".join(f"<li><b>{esc(r['id'])}</b> ({esc(r['scope'])}, kept by {esc(r.get('kept_by'))}): {esc(r['text'])}"
+                       + (" · <i>check</i>" if r.get("check") else "") + (f" · <i>gold case {esc(r['gold_id'])}</i>" if r.get("gold_id") else "") + "</li>"
+                       for r in w.get("rules") or [])
+        ref = "".join(f"<li>{esc(r['text'])} <span class='s'>refused: conflicts with {esc(r['conflicts'][0]['kind'])} {esc(r['conflicts'][0]['id'])} "
+                      f"({esc(r['conflicts'][0]['why'])})</span></li>" for r in (w.get("refused") or [])[-10:])
+        parts.append(f"<section><h2>What this run taught {label('MEASURED')}</h2>" + (f"<h3>Rules kept</h3><ul>{kept}</ul>" if kept else "")
+                     + (f"<h3>Rules refused</h3><ul>{ref}</ul>" if ref else "") + "</section>")
+    mr = w.get("midrun")
+    if mr and mr.get("labels"):
+        lab = " · ".join(f"{k} {v}" for k, v in sorted(mr["labels"].items()))
+        parts.append(f"<section><h2>Messages in the middle of the run {label('MEASURED')}</h2><p>{esc(lab)}. Asked the person instead of guessing: "
+                     f"{mr.get('asked', 0)}.</p></section>")
+    return "".join(parts)
 
 
 def standards_of(proj: Path) -> dict | None:
@@ -276,6 +332,7 @@ def render(s: dict) -> str:
 {ctx}
 {render_window(s.get("window") or {})}
 {render_routing(s.get("routing"))}
+{render_work(s.get("work"))}
 {render_standards(s.get("standards"))}
 {render_claims(s.get("claims"))}
 {render_debt(s.get("debt"), s.get("tests"))}

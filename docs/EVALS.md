@@ -23,9 +23,10 @@ runs the same check on each reply at run time and records it in the audit log.
   result, as `effect`) and the outcome.
 - `qz eval run` reports each level and fails on a breach; `qz eval compare` fails when a level drops. `qz eval lint`
   shows the coverage per level.
-- The agent starters' gold sets have 16 cases, every one checking all three levels, including a made-up tracking
-  number, a refund that must not happen, a refund approved from a new process after a restart, and a crash right after
-  a refund that must still leave exactly one refund. The kits map theirs: retrieval recall, grounded rate and safety, answer
+- The agent starters' gold sets have 24 cases, every one checking all three levels, including a made-up tracking
+  number, a refund that must not happen, a refund approved from a new process after a restart, a crash right after
+  a refund that must still leave exactly one refund, each rollout mode (shadow proposing only, auto acting only within
+  its limit and record), an argument refused before anyone is asked, an off-topic request and a leaked key. The kits map theirs: retrieval recall, grounded rate and safety, answer
   and refusal accuracy for the RAG kits; execution accuracy as the outcome for text-to-SQL; what the memory holds at
   the end for agent memory; what changed on the server for the command-line harness.
 
@@ -42,6 +43,22 @@ Those rates are marked SAMPLED, with their interval.
 Every project's CI proves the wiring: the monitor reads the audit lines its own gold set just wrote and fails if a
 level has no signal (`--require-signal`). In production, run it on a schedule over the export of the platform's log
 store, with `--gate` to fail on an alert.
+
+Each agent also has targets, in `evals/monitor.json` under `slo`: the error rate, the p95 run duration, the share of
+graded replies that were grounded, how long an action waits for a person (p95, with an unanswered one counted at its
+age, so a queue nobody works never looks fast) and the cost per run (the gateway's cost on the line, else its tokens at
+the prices set there). `qz eval monitor --slo` checks them on the same window: a missed target is an alert, and one
+with no data in the log says so and never counts as met. Set them with the people who run the service.
+
+## Which model takes which request
+
+`qz eval route` runs the gold set twice through the agent's adapter, once with every request on the main model
+(`AGENT_ROUTE_FORCE=main`) and once on the small one (`AGENT_ROUTE_FORCE=small`, with `AGENT_MODEL_SMALL` or
+`AGENT_GATEWAY_MODEL_SMALL` set). Each result says which kind of request it was (lookup, knowledge, other or money, a
+rule in the agent). A kind goes into `evals/route.json` only when the set has at least three cases of it and the small
+model passed every one; money never does. The agent reads the file on every request, and with no file every request
+goes to the main model. A run against the offline stub writes its evidence to `evals/results/route.json` and leaves the
+route file alone, since the stub proves the wiring and not the small model.
 
 ## The Studio's own
 

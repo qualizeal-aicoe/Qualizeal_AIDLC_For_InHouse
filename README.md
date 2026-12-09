@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.6.0
+# QualiZeal AI-DLC Studio · 1.7.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -138,7 +138,7 @@ account. Each cloud's README ends with what the template does not do.
 
 ## The QualiZeal standards
 
-Everything the Studio builds, and the Studio itself, meets seven standards. `qz standards` prints one scorecard, and on
+Everything the Studio builds, and the Studio itself, meets eight standards. `qz standards` prints one scorecard, and on
 GitHub it lands on the pull request's checks page. The CI of every starter that carries the Studio's kit (11 of the 13)
 fails without it; the two RAG kits carry no kit and gate on their own golden questions, so the Deliver lane runs the
 scorecard for them before a change is called done.
@@ -148,12 +148,13 @@ scorecard for them before a change is called done.
 | Six guardrails | Input filter, output filter, tool allowlist, human approval, step limits and sandboxed execution, each with the file and line that shows it |
 | EU AI Act | A record in `docs/ai-act/`: the risk class (prohibited, high-risk, limited or minimal), the role, the EU link, and evidence for every obligation that brings. Every agent result carries `ai_notice` and a machine-readable `ai_generated`; the knowledge kits show the notice on the page. The Studio builds to the Act whether or not a system reaches the EU, and the class is a draft until a person confirms it |
 | Open source first | Each AI layer (model, runtime, framework, durable execution, vector store, evals, tracing) is open, or tied to a vendor by a recorded choice. The framework-neutral starters run live on an open-weight model on your own machine by default (`qwen3:8b` on Ollama); picking a vendor starter records the vendor |
-| Cost levers | Prompt caching on the fixed prefix, easy turns routed to a smaller model (`AGENT_MODEL_SMALL`), batch where work can wait, a cache for repeat questions that never crosses an access boundary, capped context, and smaller models for narrow work |
+| Cost levers | Prompt caching on the fixed prefix (marked by the agent and, behind the gateway, by `cache_control_injection_points`), a smaller model only for the kinds of request the gold set showed it passes (`qz eval route` writes `evals/route.json`; money never), batch where work can wait, a cache for repeat questions that never crosses an access boundary, capped context, and smaller models for narrow work |
 | Solution shape | The same fourteen parts in every solution (entry, agent, tools, model, prompts, guardrails, limits, interface, knowledge, tracing, tests, evals, delivery, docs), each named in `.qz/solution.json` where it lives or why it does not apply; `.env` ignored and never tracked; `.env.example` names every variable the code reads. `qz structure pack` writes `docs/solution.md` with the same eight sections every time |
 | Go-live readiness | The nine gates an enterprise checks before go-live (single sign-on, roles, data residency, personal data, audit log, network isolation, vendor review, data processing, penetration test), each built into the code and named in `.qz/golive.json`. Before production a named person signs each one (`qz golive --gate`); see [docs/GO-LIVE.md](docs/GO-LIVE.md) |
-| Agent evals | Every case is checked at three levels: tool (the right tool, arguments and order), response (one reply, grounded in what the tools returned) and outcome (what the session changed and how it ended), each with a floor and at least three cases; CI runs the set, and `qz eval monitor` scores live traffic from the audit log at the same levels; see [docs/EVALS.md](docs/EVALS.md) |
+| Agent evals | Every case is checked at three levels: tool (the right tool, arguments and order), response (one reply, grounded in what the tools returned) and outcome (what the session changed and how it ended), each with a floor and at least three cases; CI runs the set, and `qz eval monitor` scores live traffic from the audit log at the same levels and, with `--slo`, against each agent's targets (errors, latency, grounded replies, waits for a person, cost per run); see [docs/EVALS.md](docs/EVALS.md) |
+| Controls | `docs/controls.md` maps every control to the EU AI Act, the OWASP Top 10 for LLM applications (2025) and the NIST AI RMF, and each row names the gold case, file or check that proves it. The check fails when any evidence is missing, or when one of the ten OWASP risks, Articles 9 to 15 and 50, or the four NIST functions has no row. Required wherever the code defines tools |
 
-All 13 starters meet all seven the moment they are created; `tests/test_standards.py` creates each one and checks.
+All 13 starters meet all eight the moment they are created; `tests/test_standards.py` creates each one and checks.
 
 ## Lanes
 
@@ -198,6 +199,30 @@ decision and term. Every commit an agent makes ends with `Request:`, `Stage:` an
 why <file>` says why a file changed and at whose request from git alone. A shortcut taken on purpose is marked where
 it lives (`# shortcut: <limit>, <when to upgrade>`) and listed by `qz debt`, and the band above the prompt says
 whether the tests ran after the last change.
+
+### When the work changes while it runs
+
+People change their minds in the middle of a stage, and the Studio expects it. While a run is open, each message is
+read for what it does to the work in progress: an addition, a correction, a separate request, a cancel or a progress
+question. A reply to the agent's own question passes through. When the signs are weak or point two ways (below 80%
+confidence) the agent asks one plain question instead of guessing. Every file a stage writes is kept as a record with
+its story and what it was built from, so `qz records correct <file> --why "<their words>"` marks exactly the work built
+on it to redo, and nothing else. The board, the band above the prompt and the report card word each record by its
+status: settled work plainly, running work as ongoing, work to redo with why, replaced work with who changed it.
+
+The person can go back, redo, skip or jump in any lane (`qz stage back requirements --why "the scope changed"`). Each
+move keeps their words and what it undid, and the report card names every skipped stage once. A correction at a gate
+can become a rule (`qz rules propose`): it is refused, with the decision named, if it would undo a team decision; a
+person keeps it; it applies from the next stage; and where it can, it becomes a check or a gold case that fails the
+change that breaks it, so the same correction is not needed twice.
+
+Across a team: right after an agent edits a function, the Studio says which teammate's open branch also changes it and
+whether the two clash line by line. `qz team publish` puts each repository's decisions and team rules on a `qz/team`
+branch, written with git plumbing so nothing is checked out, and `qz team view` reads every repository's that shares
+the team remote (sharing one is a person's choice in `.qz/config.json`, never across clients). With
+`qz team setup`, git merges two branches' records entry by entry: constraints add up, a correction wins, a decision
+resting on something that changed is worked out again, the later finding wins, progress notes stay on their own
+branch, and anything else waits for a person. Files and git only: no server, and nothing leaves the machines.
 
 ## A live session
 
@@ -269,12 +294,26 @@ It was recorded with 1.0.0; since 1.0.1 a refusal also says what it looked for, 
 
 ## What was run, and what was not
 
-1.6.0 adds the night lane and changes nothing else, and was checked the same way as 1.5.0: the full test suite with
-the night's 13 new tests, the red-team, the evals and the bench in CI on Windows, Linux and macOS through its release
-pull request. The night's tests run whole nights against a stand-in for Claude Code (a limit and a resume, a fix
-on a branch, the wake time, three failures, a signed-out run, a run that hangs, the GitHub plan); the real Claude
-Code 2.1.340 accepted every option the night passes, and stopped at its sign-in, as there is no subscription where
-it was built. No night has run against a live model yet, and the night workflow has not run on GitHub.
+Run on 24 November 2026 for 1.7.0, here in a Linux sandbox (Python 3.13) before its pull request; when the pull
+request opens, CI runs all of it again on Windows, Linux and macOS:
+- **The Studio's tests**: 570 passed and 2 skipped (the two that need the internal pricing workbook), 28 of them new
+  in 1.7.0 for the records and moves, the mid-run messages, the learning loop and the team.
+- **The mid-run gold set** (`qz midrun check`): 20 messages, 17 labelled right and 3 asked about, none wrong; 4 replies
+  passed through; 6 stage moves found with their stage.
+- **The guard's red-team**, 182 of 182, six of them new: keeping or retiring a rule, the merge driver, and the calls
+  that need no question.
+- **qz-console 1.1.0**: its 14 tests in Claude Code 2.1.331's mod test runner, and `claude plugin validate`.
+- **The harness bench**, 17 sessions with no change from the baseline and the same 2,635 harness tokens; the Studio's
+  own evals, tool 237 of 237, response 9 of 9, outcome 13 of 13; the standards, 8 of 8 met.
+- **Git, for real, in the tests**: two clones of one repository through a bare remote, each seeing the other's unmerged
+  change to the same function and nothing else, the clash read from `git merge-file`; a `git merge` of two branches'
+  records through the installed merge driver, every case settled by its rule but one, which waited for a person; the
+  team view published with git plumbing from two repositories into one shared bare remote and read back, with HEAD,
+  the index and the working tree unchanged.
+- **A rule that became a gold case**, run through the eval kit's runner against a small adapter: passing, then failing
+  on that case alone after the change that breaks it.
+- 1.6.0, the release before this one, ran here the same way (542 Studio tests; all seven agent starters 24 of 24 gold
+  cases) and goes through CI with its own pull request. No starter changed in 1.7.0.
 
 Run on 24 November 2026 for 1.5.0:
 - **CI**, on Windows (Python 3.12), Linux (Python 3.11 and 3.13) and macOS (Python 3.12): the Studio's 516 tests (514
@@ -320,6 +359,10 @@ Run on 24 November 2026 for 1.5.0:
   credential proxy; the handbook demo end to end with the real models, for 1.0.2.
 
 Not run:
+- **1.7.0 in CI.** Everything listed for 1.7.0 above ran here; CI runs it on Windows, Linux and macOS with the pull
+  request.
+- **A real team on the team view.** It was tested with repositories and a remote on one machine; nobody has shared one
+  between two laptops through GitHub yet.
 - **An attendee's own laptop.** The first bootstrap on a QualiZeal machine is the real test; the doctor's report says
   what is missing. The likely surprises are a company proxy or a network that re-signs HTTPS, and the doctor checks
   for both.
@@ -341,8 +384,7 @@ Not run:
 - **A person working in a live Claude Code session with the hooks.** The hooks were started exactly as Claude Code
   starts them, with the input it sends, but no interactive session was recorded.
 - The GitHub agent on GitHub; the status line on a Pro, Max or Ultra sign-in; organisation sync from this repository.
-- Cursor and Codex. 1.6.0 is for Claude Code; they are on the roadmap.
-- A night against a live model, and the night workflow on GitHub (see the top of this section).
+- Cursor, Codex and the other harnesses AWS AI-DLC runs on. 1.7.0 is for Claude Code; they are on the roadmap (1.11.0).
 - A client's own identity provider. The starters' OIDC checks ran against a test key and the proxy mode against
   headers from a test client; the first sign-in through a client's provider is the real test. One SQLite state
   database serves one machine: several instances need Postgres, which is not built.

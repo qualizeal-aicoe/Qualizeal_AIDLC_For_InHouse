@@ -7,9 +7,10 @@ import json
 import os
 
 from strands import Agent
+from strands.agent.conversation_manager import ConversationManager
 from strands.hooks import BeforeToolCallEvent, HookProvider, HookRegistry
 
-from . import durable, gateway, guardrails, policy
+from . import context, durable, gateway, guardrails, policy
 from .tools import TOOLS
 
 _telemetry = False
@@ -27,6 +28,32 @@ class ApprovalGate(HookProvider):
             answer = event.interrupt("approval", reason={"tool": name, "input": event.tool_use["input"]})
             if answer != "approve":
                 event.cancel_tool = "A person declined this action. Do not retry it."
+
+
+def _ids(m: dict, key: str) -> list[str]:
+    return [b[key]["toolUseId"] for b in m.get("content") or [] if key in b]
+
+
+class ContextWindow(ConversationManager):
+    """policy.CONTEXT_BUDGET (agent/context.py): of the conversation, the person's first message and the latest whole
+    turns; a tool result is never kept without its call. When a model says its context overflowed, half the budget."""
+
+    def _trim(self, agent, budget: int) -> int:
+        kept = context.trim(agent.messages, budget, size=context.estimate,
+                            is_person=lambda m: m.get("role") == "user" and not _ids(m, "toolResult"),
+                            call_ids=lambda m: set(_ids(m, "toolUse")), result_id=lambda m: (_ids(m, "toolResult") or [None])[0])
+        dropped = len(agent.messages) - len(kept)
+        if dropped:
+            agent.messages[:] = kept
+            self.removed_message_count += dropped
+        return dropped
+
+    def apply_management(self, agent, **kwargs) -> None:
+        self._trim(agent, policy.CONTEXT_BUDGET)
+
+    def reduce_context(self, agent, e: Exception | None = None, **kwargs) -> None:
+        if not self._trim(agent, policy.CONTEXT_BUDGET // 2):
+            raise e or RuntimeError("the context is over its limit and nothing more can be dropped")
 
 
 def _gateway_model():
@@ -77,13 +104,15 @@ def build(model_id: str | None = None) -> Agent:
         if os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT"):
             telemetry.setup_otlp_exporter()           # spans for every model call and tool call
         _telemetry = True
-    return Agent(model=_model(model_id), tools=guardrails.tools_for(TOOLS), system_prompt=policy.SYSTEM, hooks=[ApprovalGate()], callback_handler=None, name="__NAME__")
+    return Agent(model=_model(model_id), tools=guardrails.tools_for(TOOLS), system_prompt=policy.SYSTEM, hooks=[ApprovalGate()], callback_handler=None, name="__NAME__",
+                 conversation_manager=ContextWindow())
 
 
 @guardrails.guarded
 def run(message: str, approve: bool | None = None, agent: Agent | None = None) -> dict:
     """approve: True or False answers the approval request; None leaves it waiting (keep the agent, or a session manager, to resume)."""
-    agent = agent or build(policy.pick_model(message))
+    mid = policy.pick_model(message)
+    agent = agent or build(mid)
     limits = {"turns": policy.MAX_TURNS, "total_tokens": policy.MAX_TOTAL_TOKENS}
     from opentelemetry import trace
     with trace.get_tracer("__NAME__").start_as_current_span("agent.run") as span:      # Strands' own spans nest under it
@@ -100,6 +129,7 @@ def run(message: str, approve: bool | None = None, agent: Agent | None = None) -
             gate = "ok" if approve else "denied"
             result = agent([{"interruptResponse": {"interruptId": i.id, "response": "approve" if approve else "decline"}} for i in result.interrupts], limits=limits)
         out = _result(agent, result, gate)
+        out["model"] = mid
         span.set_attribute("agent.tool_calls", json.dumps([f"{c['name']}:{c['status']}" for c in out["tool_calls"]]))
         for k in ("input_tokens", "output_tokens"):
             span.set_attribute(f"gen_ai.usage.{k}", (out.get("usage") or {}).get(k, 0))
@@ -150,7 +180,8 @@ def _result(agent: Agent, result, gate: str) -> dict:
     if gate == "pending":
         text = f"This needs approval from a person before it can go ahead: {', '.join(c['name'] for c in calls if c['status'] == 'pending')}. It is waiting; nothing has been changed."
     u = result.metrics.accumulated_usage
-    return {"output": text, "tool_calls": calls, "usage": {"input_tokens": u.get("inputTokens", 0), "output_tokens": u.get("outputTokens", 0)},
+    return {"output": text, "tool_calls": calls, "usage": {"input_tokens": u.get("inputTokens", 0), "output_tokens": u.get("outputTokens", 0),
+                                                       "cache_read_tokens": u.get("cacheReadInputTokens", 0) or 0, "cache_write_tokens": u.get("cacheWriteInputTokens", 0) or 0},
             "stop_reason": result.stop_reason, "awaiting_approval": gate == "pending"}
 
 

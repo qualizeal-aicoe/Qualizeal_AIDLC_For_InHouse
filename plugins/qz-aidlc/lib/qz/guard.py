@@ -439,6 +439,9 @@ def eval_own(tool_name: str, tool_input: dict, p: dict) -> Decision | None:
             if d.action in ("deny", "ask"):
                 return d
         return Decision(None)
+    if m.group(1) == "decisions" and args[:1] == ["rules"] and args[1:2] in (["keep"], ["retire"]):
+        rid = args[2] if len(args) > 2 else "?"
+        return Decision("ask", "QZ-ASK-RULE", rule_message("QZ-ASK-RULE") + f" (rule {rid}: qz rules list shows its exact text and scope)")
     if m.group(1) == "decisions" and args[:1] == ["note"]:
         text = str(tool_input.get("text") or "")
         return Decision("ask", "QZ-ASK-DECISION", "Record this as a team decision? Agents read it before they edit the code it names, and every "

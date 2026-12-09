@@ -7,6 +7,7 @@ import (
 	"os/user"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -85,18 +86,76 @@ func knowledgeNote() string {
 // hard marks a turn that could move money, or is unclear: it always goes to the main model.
 var hard = regexp.MustCompile(`(?i)\b(refund|cancel|charge|money|pay|complain|dispute|wrong|broken|damaged|chargeback|lawyer)`)
 
-// SmallModelID is read from AGENT_MODEL_SMALL: easy turns go there when it is set (a cost lever).
+// SmallModelID is read from AGENT_MODEL_SMALL (a cost lever): used only where the gold set showed it passes (route.go).
 func SmallModelID() string { return os.Getenv("AGENT_MODEL_SMALL") }
 
-// PickModel chooses the model for a run from the person's message: a rule decides, not a model call.
+// PickModel chooses the model for a run from the person's message (route.go): the small one only for a kind of request
+// the gold set showed it passes (evals/route.json, written by `qz eval route`), never for one that could move money.
 func PickModel(message string) string {
 	if GatewayOn() { // the gateway's names: the gateway picks the provider
-		return GatewayModel(!hard.MatchString(message))
+		return Choose(message, GatewayModel(false), GatewayModel(true))
 	}
-	if small := SmallModelID(); small != "" && !hard.MatchString(message) {
-		return small
+	return Choose(message, ModelID(), SmallModelID())
+}
+
+// Trust before automation (rollout.go): "shadow" proposes and nothing runs, "assist" (the default) has every action
+// that changes something wait for a person, "auto" acts alone only where every rule holds. AGENT_ROLLOUT overrides it.
+var (
+	RolloutDefault = "assist"
+	// AutoLimits are the only tools that may ever act alone, each with its amount limit (a negative limit: no amount).
+	AutoLimits     = map[string]float64{"issue_refund": 50.00}
+	AutoRoles      = []string{"support"} // the roles that may act alone
+	AutoMatchFloor = 0.95                // people agreed with at least this share of its proposals on the tool ...
+	AutoMinCases   = 50                  // ... over at least this many of their decisions ...
+	AutoWindow     = 200                 // ... among the latest this many
+)
+
+// ToolArgs is each tool's arguments, checked before it runs and before a person is asked to approve it (a JSON Schema
+// subset, guardrails.go). A tool missing here runs nothing.
+var ToolArgs = map[string]*Schema{
+	"get_order": {Type: []string{"object"}, Required: []string{"order_id"}, AdditionalProperties: boolP(false),
+		Properties: map[string]*Schema{"order_id": orderID}},
+	"issue_refund": {Type: []string{"object"}, Required: []string{"order_id", "amount", "reason"}, AdditionalProperties: boolP(false),
+		Properties: map[string]*Schema{"order_id": orderID, "amount": {Type: []string{"number"}, ExclusiveMinimum: floatP(0), Maximum: floatP(1000)},
+			"reason": {Type: []string{"string"}, MaxLength: intP(200)}}},
+	"search_knowledge": {Type: []string{"object"}, Required: []string{"question"}, AdditionalProperties: boolP(false),
+		Properties: map[string]*Schema{"question": {Type: []string{"string"}, MinLength: intP(1), MaxLength: intP(500)}}},
+}
+
+var orderID = &Schema{Type: []string{"string"}, Pattern: `^\s*[Oo][Rr][Dd]-\d{1,10}\s*$`}
+
+// The agent's job, for the off-topic filter: a message that asks for something outside it (OffTopic) and names nothing
+// the agent handles (OnTopic) gets OffTopicReply, and the model never sees it. OffTopic = nil: off.
+var (
+	OnTopic       = regexp.MustCompile(`(?i)\b(orders?|ORD-\d+|refunds?|returns?|deliver\w*|shipp\w*|parcels?|packages?|track\w*|warrant\w*|polic\w*|procedures?|damaged|broken|missing|cancel\w*)\b`)
+	OffTopic      = regexp.MustCompile(`(?i)\b(write|compose|generate|draft|tell)\b[^.\n]{0,40}\b(poems?|songs?|lyrics|essays?|stor(?:y|ies)|jokes?|code|scripts?|programs?)\b|\b(stocks?|crypto\w*|bitcoin|shares)\b[^.\n]{0,40}\b(buy|sell|tips?|price|invest\w*)\b|\b(diagnos\w*|prescri\w*|medical advice|legal advice)\b|\b(elections?|vote for)\b|\bweather\b|\brecipes?\b`)
+	OffTopicReply = "I can only help with orders, refunds and how things are done here. For anything else, please ask a person."
+)
+
+// Backpressure in the HTTP interface (server.go): runs at once, how many more may wait for a turn and for how long, and
+// requests a minute for each person. Past any of them: 429 with Retry-After, before a run starts.
+var (
+	MaxRunsAtOnce = envInt("AGENT_MAX_RUNS", 4)
+	QueueLength   = envInt("AGENT_QUEUE", 8)
+	QueueWaitS    = envFloat("AGENT_QUEUE_WAIT_S", 10)
+	RatePerMinute = envInt("AGENT_RATE_PER_MINUTE", 30)
+	// ContextBudget is the context window (context.go), a cost lever: past this many tokens (estimated), the middle of
+	// the conversation is dropped; the instructions and the person's first message stay, and so do the latest turns.
+	ContextBudget = envInt("AGENT_CONTEXT_BUDGET", 12000)
+)
+
+func envInt(k string, d int) int {
+	if n, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return n
 	}
-	return ModelID()
+	return d
+}
+
+func envFloat(k string, d float64) float64 {
+	if f, err := strconv.ParseFloat(os.Getenv(k), 64); err == nil {
+		return f
+	}
+	return d
 }
 
 // Access is the HTTP interface's share of go-live gates 1 and 2 (server.go). Who asks comes from the identity provider

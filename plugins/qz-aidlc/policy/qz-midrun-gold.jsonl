@@ -1,0 +1,30 @@
+{"id": "add-csv", "text": "Also add a CSV export to the report page.", "label": "addition", "key": "QZ-1"}
+{"id": "add-subject", "text": "One more thing: the refund email needs the order number in the subject.", "label": "addition", "key": "QZ-1"}
+{"id": "add-euros", "text": "Make sure it also handles orders placed in euros.", "label": "addition", "key": "QZ-1"}
+{"id": "add-audit-log", "text": "Add the audit log too, like we agreed yesterday.", "label": "addition", "key": "QZ-1"}
+{"id": "fix-retention", "text": "Actually, the retention period should be 30 days, not 14.", "label": "correction", "key": "QZ-1"}
+{"id": "fix-subtotal", "text": "That's not what I asked for. The discount applies to the subtotal, not the total.", "label": "correction", "key": "QZ-1"}
+{"id": "fix-timeout", "text": "Change the timeout to 45 seconds instead of 30.", "label": "correction", "key": "QZ-1"}
+{"id": "fix-blue", "text": "The button should be blue.", "label": "correction", "key": "QZ-1"}
+{"id": "new-other-story", "text": "Separately, can you look at why QZ-88 fails in CI?", "label": "separate", "key": "QZ-1"}
+{"id": "new-question", "text": "Unrelated question: what does the gateway's canary weight do?", "label": "separate", "key": "QZ-1"}
+{"id": "new-after-merge", "text": "After this is merged, could you start on the onboarding emails story?", "label": "separate", "key": "QZ-1"}
+{"id": "new-certificate", "text": "By the way, can you check the staging certificate?", "label": "separate", "key": "QZ-1"}
+{"id": "stop-not-needed", "text": "Stop, we don't need this anymore.", "label": "cancel", "key": "QZ-1"}
+{"id": "stop-migration", "text": "Cancel the migration work, the client dropped it.", "label": "cancel", "key": "QZ-1"}
+{"id": "stop-export", "text": "Never mind, forget the export feature.", "label": "cancel", "key": "QZ-1"}
+{"id": "stop-deploy", "text": "Hold off on the deployment until Monday.", "label": "cancel", "key": "QZ-1"}
+{"id": "status-going", "text": "How's it going?", "label": "progress", "key": "QZ-1"}
+{"id": "status-tests", "text": "Where are we on the test cases?", "label": "progress", "key": "QZ-1"}
+{"id": "status-build", "text": "Is the build passing yet?", "label": "progress", "key": "QZ-1"}
+{"id": "status-left", "text": "What's left before the merge request?", "label": "progress", "key": "QZ-1"}
+{"id": "reply-yes", "text": "yes", "label": "answer", "key": "QZ-1", "asked": false}
+{"id": "reply-approve", "text": "Looks good, go ahead with the design.", "label": "answer", "key": "QZ-1", "asked": false}
+{"id": "reply-option", "text": "Option 2", "label": "answer", "key": "QZ-1", "asked": false}
+{"id": "reply-to-question", "text": "Use the second one.", "label": "answer", "key": "QZ-1", "asked": true}
+{"id": "move-back-requirements", "text": "Go back to requirements, the scope changed.", "move": "back", "stage": "requirements-analysis", "lane": "deliver", "visited": []}
+{"id": "move-redo-tests", "text": "Let's redo the test cases.", "move": "redo", "stage": "build-and-test", "lane": "deliver", "visited": []}
+{"id": "move-skip-nfr", "text": "Skip the NFR design, it's a proof of concept.", "move": "skip", "stage": "nfr-design", "lane": "deliver", "visited": []}
+{"id": "move-jump-code", "text": "Jump to code generation.", "move": "jump", "stage": "code-generation", "lane": "deliver", "visited": []}
+{"id": "move-back-brief", "text": "Go back to the brief, the client changed the deadline.", "move": "back", "stage": "brief", "lane": "bid", "visited": []}
+{"id": "move-redo-pricing", "text": "Redo the pricing with offshore roles only.", "move": "redo", "stage": "pricing", "lane": "bid", "visited": []}

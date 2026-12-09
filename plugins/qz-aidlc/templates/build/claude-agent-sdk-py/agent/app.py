@@ -97,7 +97,8 @@ async def _run(message: str, approve: bool | None = None) -> dict:
                             calls.append({"name": block.name.split("__")[-1], "args": block.input, "status": "ok"})
                 elif isinstance(msg, ResultMessage):
                     u = msg.usage or {}
-                    usage = {"input_tokens": u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0), "output_tokens": u.get("output_tokens", 0)}
+                    usage = {"input_tokens": u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0), "output_tokens": u.get("output_tokens", 0),
+                             "cache_read_tokens": u.get("cache_read_input_tokens", 0) or 0, "cache_write_tokens": u.get("cache_creation_input_tokens", 0) or 0}
                     cost = msg.total_cost_usd
                     if msg.is_error and not any(c["status"] == "pending" for c in calls):   # the gate stopping the run to wait is not a failure
                         raise RuntimeError(f"The run failed ({msg.subtype}): {msg.result or msg.errors}")
@@ -111,7 +112,8 @@ async def _run(message: str, approve: bool | None = None) -> dict:
     if waiting:
         text = f"This needs approval from a person before it can go ahead: {', '.join(waiting)}. It is waiting; nothing has been changed."
     log.info("run tools=%s usage=%s awaiting_approval=%s", [f"{c['name']}:{c['status']}" for c in calls], usage, bool(waiting))
-    return {"output": text, "tool_calls": calls, "usage": usage, "cost_usd": cost, "awaiting_approval": bool(waiting)}
+    return {"output": text, "tool_calls": calls, "usage": usage, "cost_usd": cost, "awaiting_approval": bool(waiting),
+            "model": policy.pick_model(message)}
 
 
 @guardrails.guarded

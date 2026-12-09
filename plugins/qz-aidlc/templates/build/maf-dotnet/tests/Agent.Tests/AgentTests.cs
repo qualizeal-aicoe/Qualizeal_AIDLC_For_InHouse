@@ -88,18 +88,24 @@ public class AgentTests
     }
 
     [Fact]
-    public void Easy_turns_go_to_the_small_model_and_money_never_does()
+    public void The_small_model_takes_only_what_the_gold_set_showed_it_passes_and_never_money()
     {
+        string file = Path.Combine(Directory.CreateTempSubdirectory("route-").FullName, "route.json");
         Environment.SetEnvironmentVariable("AGENT_MODEL_SMALL", "small-model");
+        Environment.SetEnvironmentVariable("AGENT_ROUTE_FILE", file);
         try
         {
+            Assert.Equal(Policy.Model, Policy.PickModel("Where is my order ORD-1001?"));   // no evidence: the main model
+            File.WriteAllText(file, """{"small_for": ["lookup", "money"]}""");
             Assert.Equal("small-model", Policy.PickModel("Where is my order ORD-1001?"));
             foreach (string hard in new[] { "Refund ORD-1001 please", "I was charged twice", "This is wrong, cancel it" })
-                Assert.Equal(Policy.Model, Policy.PickModel(hard));
+                Assert.Equal(Policy.Model, Policy.PickModel(hard));                    // money never moves to it
+            Assert.Equal(new Route.Info("knowledge", "main"), Route.Of("What is the warranty policy?"));
         }
         finally
         {
             Environment.SetEnvironmentVariable("AGENT_MODEL_SMALL", null);
+            Environment.SetEnvironmentVariable("AGENT_ROUTE_FILE", null);
         }
     }
 

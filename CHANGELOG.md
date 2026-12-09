@@ -3,56 +3,158 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
-## 1.6.0 · 9 December 2026
+## 1.7.0 · 24 November 2026
 
-The night lane: the Claude usage that would reset unused is spent overnight on work the person never got to, and one
-report waits in the morning. On a laptop, or in GitHub Actions on a schedule with each task coming back as a draft
-pull request. The idea is sleepytoken's (erkamyaman/sleepytoken, MIT); the grilling follows mattpocock/skills'
-grill-me (MIT); the code is the Studio's own.
+Work that changes while it runs. A message the person sends in the middle of a stage is read as an addition, a
+correction, a separate request, a cancel or a progress question, and below 80% confidence the Studio asks instead of
+guessing. Every record a stage writes carries its story and what it was built from, so a correction marks exactly the
+work built on it and only that is redone. The person can go back, redo, skip or jump in every lane, in their own
+words. A correction at a gate becomes a rule that is checked against the team's decisions, applies from the next
+stage and, where one fits, becomes a check or a gold case. And teammates' open branches are named the moment an edit
+touches the same function, with a team view of every repository's decisions and an entry-by-entry merge of the
+records two branches wrote.
 
 ### Added
 
-- **`qz night`** (`status`, `ideas`, `pin`, `pins`, `sources`, `run`, `report`, `replay`, `github`) and
-  **`/qz-aidlc:qz-night`**. A night reads what is queued and what the project keeps putting off: pins, open tasks in
-  the board's `night` channel, unchecked boxes and Idea/TODO/Next lines in the repository's idea files, TODO and FIXME
-  comments in tracked code, Jira stories still to do (enhanced JQL search, read only, when the Atlassian settings are
-  set) and, in GitHub Actions, issues labelled `qz-night`. The person's own Claude Code prompts from the last 21 days
-  and their Markdown notes are read only after that person turns them on in their own `~/.qz/night.json`; a
-  project's settings cannot. Secrets, card and ID numbers and e-mail addresses are replaced first, and a snippet that
-  talks to an AI is set aside and counted, never sent.
-- Ideas are merged and ranked with no model (how often, how recently, where: pins and the board above a stray TODO).
-  Claude picks a few that fit a few hours, and every pick must cite what was read, so nothing is invented or
-  injected. Each task is grilled into `SPEC.md` one decision at a time, with every answer that rests on no evidence
-  from the person marked ASSUMED, then built run by run, one task at a time, in its own folder (its own git
-  repository) or, for a fix, on a `qz-night/<date>-<task>` branch in a git worktree of the person's repository.
-- After every run, and every 15 minutes in a long one, the work is committed with `Request:`, `Stage:` and `Base:`
-  lines; `NOTES.md` says where it stopped. A usage limit is read from what Claude says (an epoch, "resets 3am
-  (Asia/Kolkata)", "try again in 2 hours", a 429) and the night waits for the reset when it comes before the wake
-  time. Each task is a run in the Studio's ledger and each night run a stage of it, so the guard's step cap and the
-  report card count one run at a time.
-- The morning `REPORT.md`, rewritten after every save: what was picked and why, where each result is, every
-  decision marked ASSUMED, and what to do with each result; `events.jsonl` and `qz night replay` play the night back
-  in twenty seconds. `/qz-aidlc:qz-catchup` lists a night's ASSUMED decisions among those waiting on the person. The
-  audit chain gets `NIGHT_START` and `NIGHT_END`, and the board's `night/reports` channel a summary, where they exist.
-- **The night in GitHub Actions** (`templates/github/qz-night.yml`, written by `qz night github --yes`; setup on the
-  website in docs/NIGHT.md): a scheduled run of up to 5 h 40 min on the subscription token in
-  `CLAUDE_CODE_OAUTH_TOKEN`. After the night the workflow, never the agent, pushes each `qz-night/` branch, opens it as
-  a draft pull request with its spec, notes and ASSUMED decisions, and posts the report as an issue.
-- Safety: each run has API keys and the cloud-provider switches removed, so it stays on the person's subscription; it
-  loads the Studio's guard (the installed plugin, or this copy with `--plugin-dir`); edits are accepted, and pushing,
-  committing, merging, rebasing, switching branches, publishing and the GitHub command line are denied; where Claude
-  Code has `--permission-prompts none`, anything that would ask a person is refused. A night starts no new run once
-  less than 20% of the week is left (where the status line reports it), stops at the wake time, after three errors
-  in a row or when Claude Code is signed out, and refuses to start inside a Claude session.
-- `tests/test_night.py`: 13 tests with a stand-in Claude Code (`tests/fixtures/night/fake_claude.py`).
+- **Changes in the middle of a run.** While a run is open, the prompt hook labels each message the person sends as an
+  addition, a correction, a separate request, a cancel or a progress question, from cues in `policy/qz-midrun.json`
+  (no model is called). A reply to the agent's own question and an approval pass through unlabelled. Below the 0.8
+  floor the conductor is told to ask one short question in plain words instead of acting on a guess. The rule travels
+  in the hook only while a run is open, so the always-loaded context does not grow. `qz midrun check` runs the gold
+  set: 20 mid-run messages (17 labelled right, 3 asked about, none wrong), 4 replies and 6 stage moves.
+- **Records with their sources.** `.qz/records/<story>.jsonl` (committed) keeps every file a stage writes, with its
+  story, stage, who wrote it, its status and the records it was built from: what the stage read before writing it, a
+  `built-from:` list in its front matter, or `qz records link`. `qz records correct <path> --why "<their words>"`
+  reopens a record, keeps the correction as a note and marks exactly the work built on it, however far down, to redo;
+  if the reopened record ends unchanged, that work goes back to settled. `qz records discard`, `replace` and `settle`
+  cover the rest; a sealed output and an accepted review settle work.
+- **Each record worded by its status**, the same way on the board (`qz board view`), the console's band and the report
+  card: settled work plainly, running work as ongoing, work to redo with why, replaced work with who changed it and
+  when, and discarded work never. Running work is never shown as done.
+- **Stage navigation in every lane.** `qz stage back|redo|skip|jump [<stage>] --why "<their words>"`, and the stage
+  tool's new `move` and `why`. A lane's stages are the ones its page records; the deliver lane uses the AI-DLC stages.
+  Back and redo reopen the stage's records and mark only the work built on them to redo; skip discards the stage's
+  unfinished drafts; a jump settles the current stage and skips the ones between. Each move keeps the person's words,
+  who asked, what it undid and what it skipped (`qz stage moves`), and the report card names each skipped stage once.
+  When the person names a stage vaguely ("go back to design" where four stages fit), the Studio asks which. In the
+  deliver lane the run follows the AI-DLC engine's state again only when the engine itself moves on.
+- **A learning loop.** `qz rules propose "<rule>" [--scope project|team]` turns a correction at a gate into a proposed
+  rule. It is refused, with the decision named, when it would undo a live team decision (a number the decision fixed, an
+  approach it chose or ruled out), and refused with the rule named when it contradicts a kept rule or repeats one. It
+  is kept only with the person's yes (`qz rules keep`, which the guard asks about: QZ-ASK-RULE), applies from the next
+  stage (the prompt hook brings the rules in force at each stage change), and becomes something that fails a change
+  that breaks it: a check over the files (`--forbid` or `--require`, or derived from "never use `X`"), run by
+  `qz rules check` and by `ship_check`, or a gold case (`--gold`) added to the project's `evals/gold.jsonl`. A message
+  that repeats a kept rule is named as one, so the person hears it was missed.
+- **Teammates' open branches, right after an edit.** When an agent edits a function that a teammate's open branch also
+  changes (from the remote-tracking branches git already has), the Studio names the branch, whose it is and whether the
+  two clash line by line, decided by `git merge-file` on copies, never in the working tree. `qz team overlaps` shows
+  the same for every changed file.
+- **The team view.** `qz team publish` writes this repository's live decisions and team rules onto the `qz/team`
+  branch with git plumbing only (hash-object, mktree, commit-tree, update-ref): HEAD, the index and the working tree
+  are never touched, and pushing the branch is the person's step. Repositories that share a team remote (a person
+  opts in with `"team": {"shared": true}`) read each other's with `qz team fetch` and `qz team view` (text, JSON or a
+  page); a decision that says `reuses: <repo>/<id>`
+  counts as a reuse. Team rules published by other repositories join the rules in force.
+- **Records merged entry by entry.** `qz team setup --yes` installs a git merge driver for `.qz/records/*.jsonl` (a
+  `.gitattributes` line and this clone's `.git/config`; the guard asks: QZ-ASK-TEAM-SETUP). Two branches' records are
+  reconciled by a rule for each type: constraints add up, a correction wins, a decision is worked out again when
+  something it rests on changed, the later finding wins, progress notes stay on their own branch, and anything else is
+  kept as a question for a person (`qz records questions`, `qz records resolve <id> ours|theirs`).
+- **qz-console 1.1.0**: the band shows the run's records by status (`records 3 settled, 1 ongoing, 2 to redo`).
 
 ### Changed
 
-- The conductor routes overnight work to the night lane. To keep its page under the team's 1,300-token ceiling
-  (docs/decisions), the architect, rag, test and design rows lost a few words and step 0 its pointer to the project
-  lane; the rag row no longer says "no vector database", which stopped being true when the hybrid kit arrived. Nothing
-  is added before a lane starts: the new skill is a typed shortcut, so the 7,992 tokens listed up front are unchanged.
-- The roadmap: production behaviour moves to 1.7.0, and the items after it move back one release.
+- The stage tool records moves as well as stages. The decisions tool takes `[rules, ...]` and `[team, ...]`.
+  `ship_check` adds a team rules row when a project has kept rules.
+- Four tool descriptions were tightened so the Studio still costs under 8,000 tokens before any work (7,981, from 7,992
+  in 1.6.0) with the new moves, rules and team view listed.
+- The shared AI-DLC workspace commits `.qz/records/` and `.qz/rules.jsonl` and ignores the branch cache `.qz/team/`.
+
+### Limits
+
+- Records come from Claude Code's file tools. A file a shell command writes is not registered (`qz records link` adds
+  it by hand), and a record's sources are what the stage read, which can include more than it used.
+- The mid-run cues are English and pattern-based; 1.8.0 measures a small typed-decision model against them.
+- Overlaps see only the branches git has fetched; a teammate's unpushed work is invisible until they push it.
+- A team rule's check runs in the repository that kept it; other repositories see the rule text in the team view.
+- The team view goes to the repository's own remote. Publishing to a shared remote, where other repositories read it,
+  needs `"team": {"shared": true}` in `.qz/config.json`, a change the guard asks a person to confirm; never share one
+  across clients.
+
+## 1.6.0 · 24 November 2026
+
+Production behaviour: every agent starter earns its way to acting alone (shadow, assist, auto), checks a tool's
+arguments before anyone is asked, keeps keys out of replies, refuses off-topic requests, sends only replies that fit
+their schema and holds back under load. The gateway marks the stable prefix for the prompt cache and keeps a canary one
+uncommented block away; the small model takes only what the gold set showed it passes; each agent's targets are
+checked from its audit log; every open-weight model's licence is checked; and a controls table maps each control to
+the EU AI Act, the OWASP Top 10 for LLM applications (2025) and the NIST AI RMF, with the test that proves it.
+
+### Added
+
+- **Trust before automation, in all seven agent starters.** `ROLLOUT` (or `AGENT_ROLLOUT`) is `shadow`, `assist` or
+  `auto`. In shadow the agent proposes and nothing runs: the run ends `proposed`, the proposal is kept in the state
+  database's new `decisions` table, and a person records what they did with `POST /runs/<thread>/decided`
+  (`{"approve": true}` or `false`, once, by an approver who did not ask). Assist, the default, waits for a person as
+  before, and each answer is also the person's decision on the agent's proposal. In auto an action runs without a person
+  only when the tool may act alone within its amount limit (`AUTO_LIMITS`, 50.00 for a refund), its order numbers and
+  amounts came from the person or a tool, neither filter found anything, the role may (`AUTO_ROLES`), and people agreed
+  with at least 95% of the agent's last proposals on that tool over at least 50 decisions; otherwise it waits and says
+  why. The rules' own answers (`answered_by: auto`) never count as a person agreeing.
+- **Tool arguments checked before anything runs.** Each tool has a schema (`TOOL_ARGS`, a JSON Schema subset). A call
+  that fails it is refused at the gate, before a person is asked to approve it (`invalid`, with the reason, and the
+  run ends `declined`), and the same check runs again inside the tool. A string argument that reads like an instruction
+  or holds a key is refused too, and a tool with no schema runs nothing.
+- **Keys never reach the model or a reply.** Provider API keys, cloud access keys, source-control and chat tokens,
+  signed tokens and private keys are masked in what a person sends, like card and ID numbers, and a reply that holds one
+  is withheld whole.
+- **An off-topic filter**: a request outside the agent's job (a poem, stock tips, the weather, medical or legal advice)
+  gets a fixed reply before the model sees it, unless it also names something the agent handles.
+- **Replies checked against their schema.** The HTTP interface sends a result only when it fits `REPLY_SCHEMA`
+  (OWASP LLM05); one that does not is a 500 and an audit line.
+- **Backpressure.** A cap on runs at once (`AGENT_MAX_RUNS`, 4), a short queue (`AGENT_QUEUE`, 8, waiting up to
+  `AGENT_QUEUE_WAIT_S`, 10 s) and a rate per person (`AGENT_RATE_PER_MINUTE`, 30). Past any of them the answer is 429
+  with `Retry-After`, before a run starts, so a refused request leaves no thread and changes nothing. A slow client is
+  dropped within 30 s.
+- **The context window.** Past `AGENT_CONTEXT_BUDGET` tokens (12,000, estimated at four characters a token), the
+  middle of the conversation is dropped; the instructions, the person's first message and the latest whole turns stay,
+  and a tool call is never kept without its result. Where the Claude Agent SDK owns the conversation it compacts on its
+  own. Every result's usage now reports `cache_read_tokens`, and `qz eval run` reports how much of the input the
+  provider's cache served.
+- **`qz eval route`**: the gold set run once on the main model and once on the small one (`AGENT_ROUTE_FORCE`); a kind
+  of request (lookup, knowledge, other) goes into `evals/route.json` only when the gold set has at least three cases of
+  it and the small model passed every one. Money never moves to the small model, and with no route file nothing does.
+  A run against the offline stub leaves the route file alone. Each result now carries its `route` and `model`.
+- **`qz eval monitor --slo`**: each agent's targets in `evals/monitor.json` (`slo`), read from its audit log: the
+  error rate, p95 latency, the grounded rate, how long an action waits for a person (an unanswered one counted at its
+  age) and the cost per run (the gateway's cost, else tokens at the prices set there). A missed target is an alert; a
+  target with no data says so and never counts as met. The run line now records its duration, tokens, who answered a
+  waiting run, the model and the rollout mode, and `proposed` is an outcome the monitor counts.
+- **The gateway.** Each Claude deployment in `gateway/litellm.yaml` marks the stable prefix for the provider's prompt
+  cache (`cache_control_injection_points`); a canary (a second deployment under the same name, by weight) is written
+  out commented, ready to uncomment; and the exact-match cache is on with `mode: default_off`, so only a request that
+  asks is cached and the agent never asks. The gateway CI check now also checks that every call to a Claude deployment
+  carried the cache marker, that a canary weighted 1 to 3 takes its share of 40 calls, and that a repeated request is
+  answered from the cache without reaching the provider (`qz gateway config --canary`, `--cache`).
+- **Model licences in open source first.** Every open-weight model a project names is checked against its licence:
+  Qwen3, Gemma 4, gpt-oss, Granite, DeepSeek, Phi, OLMo and Mistral's Apache models are open; Llama, Gemma 1 to 3,
+  NVIDIA's Nemotron, Codestral, Mistral's research models and Cohere's CC BY-NC weights fail `qz stack --gate` until a
+  live team decision names them. llama.cpp, LlamaIndex, LlamaParse and llamafile are tools, not models.
+- **Controls, an eighth standard.** `docs/controls.md` in every agent starter (and the MCP server and agent memory
+  starters) maps each control to the EU AI Act (Articles 9 to 15 and 50), the OWASP Top 10 for LLM applications (2025)
+  and the NIST AI RMF, and names the gold case, file or check that proves it. `qz controls --gate` fails when any of it
+  is missing, or when a risk, an article or a NIST function has no row; it is required wherever the code defines tools.
+- Eight new gold cases in the agent starters' shared set, now 24: each rollout mode, a bad argument refused before
+  anyone is asked, an off-topic request, and a leaked key that never reaches the model or the reply.
+
+### Changed
+
+- The small model is chosen by evidence (`evals/route.json`) instead of a keyword rule; with no route file every
+  request goes to the main model.
+- `qz cost` fails a semantic cache in the gateway's configuration in front of an agent with tools: a look-alike request
+  would get another request's tool calls.
+- The gateway stand-in refunds an amount the person named, as the starters' offline stubs do.
 
 ## 1.5.0 · 24 November 2026
 

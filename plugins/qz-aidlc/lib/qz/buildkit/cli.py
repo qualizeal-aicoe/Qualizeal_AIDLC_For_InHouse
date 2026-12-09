@@ -59,6 +59,18 @@ def gateway_models(meta: dict) -> str:
         if budget:
             out += [f"      max_budget: {budget}                  # USD per budget_duration; once spent, calls go to the fallback",
                     "      budget_duration: 30d"]
+        if model.startswith(("anthropic/", "bedrock/", "vertex_ai/")) and "claude" in model:
+            out += ["      cache_control_injection_points:      # the stable prefix (instructions, tools) cached at the provider",
+                    "        - location: message",
+                    "          role: system"]
+    first = next(iter((meta.get("gateway") or {}).get("models", [])), None)
+    if first:
+        name, model, key, _ = first
+        out += ["  # A canary: a second deployment under the same name takes a share of the calls by weight, for example a new",
+                "  # model version on 10% (weight: 1 here, weight: 9 on the deployment above) while the gold set and",
+                "  # `qz eval monitor --slo` watch it. Uncomment, set the new model, and roll back by commenting it out again.",
+                f"  # - model_name: {name}", "  #   litellm_params:", f"  #     model: {model}   # the new version",
+                *([f"  #     api_key: os.environ/{key}"] if key else []), "  #     weight: 1"]
     return "\n".join(out)
 
 
@@ -272,15 +284,15 @@ Nothing is rebuilt: the previous image is exactly what ran before. Record why in
 """
 
 
-AGENT_COST = ("prompt caching on the fixed prefix, easy turns routed to `AGENT_MODEL_SMALL` when it is set, and capped "
-              "turns, tokens and output.")
+AGENT_COST = ("prompt caching on the fixed prefix, a smaller model (`AGENT_MODEL_SMALL`) only for the kinds of request `qz eval route` "
+              "showed it passes, a context window, and capped turns, tokens and output.")
 
 
 def house_sections(name: str, m: dict) -> str:
     """The two sections every project's README carries: the QualiZeal standards and how its image is released."""
     kit = m.get("kit", True)
     qz = "python3 .claude/qz/scripts/qz.py" if kit else "qz"
-    lead = (f"CI checks every change against seven standards; `{qz} standards` shows the scorecard here." if kit else
+    lead = (f"CI checks every change against eight standards; `{qz} standards` shows the scorecard here." if kit else
             "Seven standards apply to every change: the Studio's `qz standards` shows the scorecard, and the Deliver lane "
             "runs it before a change is called done.")
     golive = f"`{qz} golive`" if kit else "`qz golive`"
@@ -383,7 +395,7 @@ def readme(name: str, m: dict) -> str:
 - One read-only tool and one tool that moves money, which waits for a person's approval.
 - Limits in one file: `{m['policy']}` (model, turn limit, token cap, approval list).
 - An offline stub model, so tests and the gold set run with no key and no spend.
-- A gold set of 16 cases in `evals/gold.jsonl`, each checked at the tool, response and outcome levels: lookups, the approval gate, a made-up tracking number, injection attempts, the input filter, a refund approved from a new process after a restart, and a crash right after the refund that still refunds once. `evals/monitor.json` scores live traffic at the same three levels.{durable}
+- A gold set of 24 cases in `evals/gold.jsonl`, each checked at the tool, response and outcome levels: lookups, the approval gate, a made-up tracking number, injection attempts, the input filter, a refund approved from a new process after a restart, a crash right after the refund that still refunds once, each rollout mode (shadow, assist, auto), an argument refused before anyone is asked, an off-topic request and a leaked key. `docs/controls.md` ties each control to the EU AI Act, OWASP and NIST, and to its test. `evals/monitor.json` scores live traffic at the same three levels.{durable}
 - Tracing with OpenTelemetry, a CI workflow, a runbook and rules for coding agents (`CLAUDE.md`).
 
 {house_sections(name, m)}## Run it

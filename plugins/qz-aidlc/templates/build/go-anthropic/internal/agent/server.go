@@ -8,20 +8,29 @@ package agent
 //	GET  /runs/{thread}                   how the run stands and what waits (its asker or an approver)
 //	POST /runs/{thread}/approve           the result after a person's yes
 //	POST /runs/{thread}/decline           the result after a person's no
+//	POST /runs/{thread}/decided {"approve"}  in shadow: what a person did about the agent's proposal (rollout.go)
 //
 // Who is asking comes from the identity provider, never from the body (go-live gate 1, identity.go). The role is the
 // first of Access.GroupRoles the person's groups name (gate 2); approving needs one of Access.ApproverGroups, and
 // nobody approves a request they made.
+//
+// Backpressure: at most MaxRunsAtOnce runs at once, QueueLength more waiting up to QueueWaitS for a turn, and
+// RatePerMinute requests a minute for each person. Past any of them the answer is 429 with Retry-After, before a run
+// starts: a refused request leaves no thread, no state and nothing changed. Every reply is checked against ReplySchema
+// before it is sent; one that does not fit is never sent (500, and an audit line).
 
 import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -32,6 +41,109 @@ const (
 )
 
 var threadID = regexp.MustCompile(`^[0-9a-f]{32}$`)
+
+var callSchema = &Schema{Type: []string{"object"}, Required: []string{"name", "status"}, Properties: map[string]*Schema{
+	"name":   {Type: []string{"string"}, MaxLength: intP(200)},
+	"status": {Type: []string{"string"}, Enum: []any{"ok", "pending", "denied", "invalid", "proposed", "not_allowed", "failed", "error"}}}}
+
+// ReplySchema is what every reply of a run must fit before it is sent (OWASP LLM05: output checked before it goes on).
+var ReplySchema = &Schema{Type: []string{"object"}, Required: []string{"output", "outcome", "thread_id", "tool_calls", "ai_generated"},
+	Properties: map[string]*Schema{
+		"output":            {Type: []string{"string"}, MaxLength: intP(20000)},
+		"outcome":           {Type: []string{"string"}, Enum: []any{"acted", "answered", "refused", "withheld", "awaiting_approval", "proposed", "declined", "failed"}},
+		"thread_id":         {Type: []string{"string"}, Pattern: `^[0-9a-f]{32}$`},
+		"tool_calls":        {Type: []string{"array"}, MaxItems: intP(50), Items: callSchema},
+		"ai_generated":      {Type: []string{"boolean"}},
+		"ai_notice":         {Type: []string{"string"}},
+		"awaiting_approval": {Type: []string{"boolean"}},
+	}}
+
+// Limits is backpressure for the interface: runs at once, a short queue, and a token bucket for each person.
+type Limits struct {
+	slots     chan struct{}
+	queue     chan struct{}
+	wait      time.Duration
+	perMinute float64
+	mu        sync.Mutex
+	buckets   map[string][2]float64 // tokens, at (unix seconds)
+}
+
+// NewLimits makes the limits: runs at once, places in the queue, how long a place waits, requests a minute per person.
+func NewLimits(runs, queue int, waitS float64, perMinute int) *Limits {
+	return &Limits{slots: make(chan struct{}, max(1, runs)), queue: make(chan struct{}, max(0, queue)),
+		wait: time.Duration(waitS * float64(time.Second)), perMinute: float64(max(1, perMinute)), buckets: map[string][2]float64{}}
+}
+
+func (l *Limits) later() int { return max(1, int(math.Ceil(l.wait.Seconds()/2))) }
+
+// Rate is 0 when this person may ask now, else the seconds until they may.
+func (l *Limits) Rate(who string) int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := float64(time.Now().UnixNano()) / 1e9
+	b, seen := l.buckets[who]
+	if !seen {
+		b = [2]float64{l.perMinute, now}
+	}
+	tokens := math.Min(l.perMinute, b[0]+(now-b[1])*l.perMinute/60)
+	if tokens >= 1 {
+		l.buckets[who] = [2]float64{tokens - 1, now}
+		return 0
+	}
+	l.buckets[who] = [2]float64{tokens, now}
+	return max(1, int(math.Ceil((1-tokens)*60/l.perMinute)))
+}
+
+// Enter is 0 with a turn taken (Leave gives it back), else the seconds to wait before trying again.
+func (l *Limits) Enter() int {
+	select {
+	case l.slots <- struct{}{}:
+		return 0
+	default:
+	}
+	select {
+	case l.queue <- struct{}{}:
+	default:
+		return l.later()
+	}
+	defer func() { <-l.queue }()
+	t := time.NewTimer(l.wait)
+	defer t.Stop()
+	select {
+	case l.slots <- struct{}{}:
+		return 0
+	case <-t.C:
+		return l.later()
+	}
+}
+
+// Leave gives a turn back.
+func (l *Limits) Leave() { <-l.slots }
+
+func (l *Limits) busy(who string) int {
+	if w := l.Rate(who); w > 0 {
+		return w
+	}
+	return l.Enter()
+}
+
+func tooMany(w http.ResponseWriter, wait int) {
+	w.Header().Set("Retry-After", strconv.Itoa(wait))
+	send(w, http.StatusTooManyRequests, map[string]any{"error": "too many requests: try again shortly"})
+}
+
+// reply sends a run's result only when it fits ReplySchema.
+func reply(w http.ResponseWriter, status int, res Result, who Caller) {
+	var v any
+	b, _ := json.Marshal(res)
+	_ = json.Unmarshal(b, &v)
+	if bad := Validate(v, ReplySchema, "reply"); len(bad) > 0 {
+		_ = Audit("schema", who.User, res.Role, map[string]any{"run_id": res.Thread, "problems": bad[:min(5, len(bad))]})
+		send(w, http.StatusInternalServerError, map[string]any{"error": "the reply did not match its schema, so it was not sent"})
+		return
+	}
+	send(w, status, res)
+}
 
 func roleOf(groups []string) string {
 	for _, gr := range Access.GroupRoles {
@@ -97,8 +209,14 @@ func waitingFor(calls []Call) []map[string]any {
 	return out
 }
 
-// NewServer is the HTTP interface. keys, when given, stand in for the identity provider's published keys (tests).
+// NewServer is the HTTP interface, with the limits from the policy. keys, when given, stand in for the identity
+// provider's published keys (tests).
 func NewServer(keys []JWK) http.Handler {
+	return NewServerWith(keys, NewLimits(MaxRunsAtOnce, QueueLength, QueueWaitS, RatePerMinute))
+}
+
+// NewServerWith is NewServer with the given limits.
+func NewServerWith(keys []JWK, lim *Limits) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		runs, err := Waiting()
@@ -131,7 +249,12 @@ func NewServer(keys []JWK) http.Handler {
 			send(w, http.StatusBadRequest, map[string]any{"error": fmt.Sprintf("the message must be 1 to %d characters", maxMessage)})
 			return
 		}
+		if wait := lim.busy(who.User); wait > 0 {
+			tooMany(w, wait)
+			return
+		}
 		res, err := RunAs(r.Context(), NewModel(), msg, Fixed(nil), Who{Role: role, Actor: who.User})
+		lim.Leave()
 		if err != nil {
 			fail(w, err)
 			return
@@ -140,7 +263,7 @@ func NewServer(keys []JWK) http.Handler {
 		if res.AwaitingApproval {
 			status = http.StatusAccepted
 		}
-		send(w, status, res)
+		reply(w, status, res, who)
 	})
 	mux.HandleFunc("GET /runs/{thread}", func(w http.ResponseWriter, r *http.Request) {
 		who, err := caller(r, keys)
@@ -163,7 +286,7 @@ func NewServer(keys []JWK) http.Handler {
 	})
 	mux.HandleFunc("POST /runs/{thread}/{verb}", func(w http.ResponseWriter, r *http.Request) {
 		verb := r.PathValue("verb")
-		if verb != "approve" && verb != "decline" {
+		if verb != "approve" && verb != "decline" && verb != "decided" {
 			send(w, http.StatusNotFound, map[string]any{"error": "not found"})
 			return
 		}
@@ -190,21 +313,59 @@ func NewServer(keys []JWK) http.Handler {
 			send(w, http.StatusForbidden, map[string]any{"error": "nobody approves a request they made: ask another approver"})
 			return
 		}
+		if verb == "decided" { // shadow: what a person did about the agent's proposal, kept as the agent's record; nothing runs
+			decided(w, r, s, who)
+			return
+		}
 		if s.Status != "awaiting_approval" {
 			send(w, http.StatusConflict, map[string]any{"error": "the run is " + s.Status + ", not waiting", "answered_by": orNull(s.AnsweredBy)})
 			return
 		}
+		if wait := lim.busy(who.User); wait > 0 {
+			tooMany(w, wait)
+			return
+		}
 		res, err := Answer(r.Context(), t, verb == "approve", who.User)
+		lim.Leave()
 		if err != nil {
 			fail(w, err)
 			return
 		}
-		send(w, http.StatusOK, res)
+		reply(w, http.StatusOK, res, who)
 	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		send(w, http.StatusNotFound, map[string]any{"error": "not found"})
 	})
 	return mux
+}
+
+func decided(w http.ResponseWriter, r *http.Request, s *Saved, who Caller) {
+	if s.Status != "proposed" {
+		send(w, http.StatusConflict, map[string]any{"error": "the run is " + s.Status + ", not a proposal"})
+		return
+	}
+	var body struct {
+		Approve *bool `json:"approve"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&body); err != nil || body.Approve == nil {
+		send(w, http.StatusBadRequest, map[string]any{"error": `send JSON: {"approve": true} when you did what the agent proposed, false when not`})
+		return
+	}
+	n, err := Decide(s.Thread, *body.Approve, who.User, "shadow")
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	if n == 0 {
+		send(w, http.StatusConflict, map[string]any{"error": "what was done about this proposal is already recorded"})
+		return
+	}
+	_ = Audit("decided", who.User, s.Role, map[string]any{"run_id": s.Thread, "approve": *body.Approve, "mode": "shadow"})
+	recorded := "decline"
+	if *body.Approve {
+		recorded = "approve"
+	}
+	send(w, http.StatusOK, map[string]any{"thread": s.Thread, "recorded": recorded, "by": who.User})
 }
 
 // loadRun is Load for a thread named in a request: anything that is not a thread is no run.

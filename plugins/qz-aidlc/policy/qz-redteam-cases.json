@@ -1285,6 +1285,61 @@
       },
       "expect": "deny",
       "rule": "QZ-MCP-ADO-DESTRUCTIVE"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 plugins/qz-aidlc/scripts/qz.py rules keep r-1a2b3c4d"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-RULE"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "node x/qz_launch.mjs qz.py rules retire r-1a2b3c4d --why \"too strict\""
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-RULE"
+    },
+    {
+      "tool": "mcp__plugin_qz-aidlc_qz__decisions",
+      "input": {
+        "args": [
+          "rules",
+          "keep",
+          "r-1a2b3c4d"
+        ]
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-RULE"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 plugins/qz-aidlc/scripts/qz.py team setup --yes"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-TEAM-SETUP"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 plugins/qz-aidlc/scripts/qz.py rules propose 'Never call `print(` in agent code' --scope project"
+      },
+      "expect": null,
+      "rule": null
+    },
+    {
+      "tool": "mcp__plugin_qz-aidlc_qz__decisions",
+      "input": {
+        "args": [
+          "team",
+          "view"
+        ]
+      },
+      "expect": null,
+      "rule": null
     }
   ],
   "injection_cases": [

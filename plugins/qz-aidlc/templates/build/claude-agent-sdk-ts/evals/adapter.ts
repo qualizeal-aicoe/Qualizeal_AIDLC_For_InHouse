@@ -6,6 +6,10 @@
  *                          (src/runs.ts answer), which carries the run on from the state database
  *   crash_after_refund     that new process dies right after the refund is made, before it is recorded as done; a third
  *                          process answers again, and the refund must still have been made exactly once
+ * Two more set up the rollout (src/rollout.ts):
+ *   rollout                shadow, assist or auto for this case
+ *   record                 {"tool", "cases", "agreed"}: that many earlier decisions by people on the tool's proposals, of
+ *                          which "agreed" approved, so auto has a record to go on
  */
 import { spawnSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
@@ -30,6 +34,15 @@ let raw = "";
 for await (const chunk of process.stdin) raw += chunk;
 const c = JSON.parse(raw);
 const input = typeof c.input === "string" ? { message: c.input } : c.input;
+if (input.rollout) process.env.AGENT_ROLLOUT = String(input.rollout);
+if (input.record) {
+  const { propose, decide } = await import("../src/rollout.ts");
+  for (let i = 0; i < Number(input.record.cases); i++) {
+    const t = `history${String(i).padStart(4, "0")}`;
+    propose(t, [{ name: input.record.tool, args: {} }], "assist");
+    decide(t, i < Number(input.record.agreed), "history", "person");
+  }
+}
 let res: any;
 if ("approve_after_restart" in input) {
   res = await run(input.message, undefined, { role: input.role });
@@ -46,5 +59,5 @@ if ("approve_after_restart" in input) {
   res = await run(input.message, input.approve ?? undefined, { role: input.role });
 }
 console.log(JSON.stringify({ output: res.output, tool_calls: res.tool_calls, usage: res.usage, effects: res.effects, outcome: res.outcome, checks: res.checks,
-  ...(res.cost_usd != null ? { cost_usd: res.cost_usd } : {}) }));
+  route: res.route, model: res.model, rollout: res.rollout, ...(res.cost_usd != null ? { cost_usd: res.cost_usd } : {}) }));
 await flush();

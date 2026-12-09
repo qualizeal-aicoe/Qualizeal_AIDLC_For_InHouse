@@ -1,8 +1,11 @@
 """Run a gold set through an agent's adapter, or replay recorded outputs for a free, deterministic CI run.
 
 The adapter is any command that reads one case as JSON on stdin and writes one JSON object on stdout:
-  {"output": <text or object>, "tool_calls": [{"name", "args", "status", "result"}], "usage": {"input_tokens", "output_tokens"},
-   "effects": [{"kind", ...}], "outcome": "acted|answered|refused|...", "cost_usd": optional, "latency_ms": optional}
+  {"output": <text or object>, "tool_calls": [{"name", "args", "status", "result"}], "usage": {"input_tokens", "output_tokens",
+   "cache_read_tokens": optional}, "effects": [{"kind", ...}], "outcome": "acted|answered|refused|...", "cost_usd": optional,
+   "latency_ms": optional, "route": {"kind", "model"} optional, "model": optional}
+Each row keeps the route and model the agent reports, so `qz eval route` can tell which kinds of request the small model
+passes; the summary reports how much of the input the provider's prompt cache served (cache_read_tokens).
 Every check counts at one level (tool, response or outcome: see checks.py). thresholds.levels sets a floor per level and
 thresholds.min_per_level (default 3) how many cases must check each mandated level, so a gold set cannot pass the
 mandate on tool checks alone.
@@ -115,12 +118,16 @@ def _pct(xs: list[float], q: float) -> float | None:
     return xs[min(len(xs) - 1, int(math.ceil(q * len(xs))) - 1)] if xs else None
 
 
-def run(proj: Path, mode: str = "live", cfg_path: str = "evals/eval.json", only: list[str] | None = None, tag: str | None = None, label: str = "") -> dict:
+def run(proj: Path, mode: str = "live", cfg_path: str = "evals/eval.json", only: list[str] | None = None, tag: str | None = None, label: str = "",
+        env: dict | None = None, recordings: str | None = None, results: str | None = None) -> dict:
+    """env, recordings and results override eval.json's for one run (qz eval route runs the set once per model)."""
     cfg, cases = load(proj, cfg_path)
     errs = lint(cfg, cases)
     if errs:
         raise SystemExit("Gold set problems:\n  " + "\n  ".join(errs))
-    ad = cfg.get("adapter") or {}
+    cfg = {**cfg, **({"recordings": recordings} if recordings else {}), **({"results": results} if results else {})}
+    ad = dict(cfg.get("adapter") or {})
+    ad["env"] = {**(ad.get("env") or {}), **(env or {})}
     rec_dir = proj / cfg.get("recordings", "evals/recordings")
     stub = str((ad.get("env") or {}).get("AGENT_MODE", "")).lower() == "stub"   # a scripted model: token counts are estimates, so no cost is derived
     if mode == "live":
@@ -158,7 +165,7 @@ def run(proj: Path, mode: str = "live", cfg_path: str = "evals/eval.json", only:
         rows.append({"id": c["id"], "tags": c.get("tags") or [], "passed": not fails, "fails": fails, "needs_judge": bool(c.get("rubric")), "rubric": c.get("rubric"),
                      "levels": levels_of(c), "input": c["input"], "output": res.get("output"), "tool_calls": res.get("tool_calls") or [],
                      "effects": res.get("effects") or [], "outcome": res.get("outcome"), "latency_ms": res.get("latency_ms"),
-                     "usage": res.get("usage"), "cost_usd": res.get("cost_usd")})
+                     "usage": res.get("usage"), "cost_usd": res.get("cost_usd"), "route": res.get("route"), "model": res.get("model")})
     return summarise(proj, cfg, rows, "replay" if mode == "replay" else ("stub" if stub else "live"), label, partial=bool(only or tag))
 
 
@@ -228,6 +235,7 @@ def summarise(proj: Path, cfg: dict, rows: list[dict], mode: str, label: str = "
            "mandate": sorted(floors), "partial": partial, "p50_latency_ms": _pct(lat, 0.5), "p95_latency_ms": _pct(lat, 0.95),
            "mean_cost_usd": round(sum(cost) / len(cost), 6) if cost else None, "total_cost_usd": round(sum(cost), 6) if cost else None,
            "tokens": sum(((r["usage"] or {}).get("input_tokens") or 0) + ((r["usage"] or {}).get("output_tokens") or 0) for r in rows),
+           **_cache(rows),
            "judge": judge, "awaiting_judge": sum(1 for r in rows if r["needs_judge"] and "judge_pass" not in r), "breaches": breaches, "verdict": "FAIL" if breaches else "PASS",
            "note": " ".join(x for x in ("This ran against the scripted stub: it proves the wiring and the checks, not a model." if mode == "stub" else "",
                                          "n is small: the 95% interval is wide, so treat the rate as a signal, not a measurement." if n < 50 else "") if x), "rows": rows}
@@ -236,6 +244,13 @@ def summarise(proj: Path, cfg: dict, rows: list[dict], mode: str, label: str = "
     write_json(out / "latest.json", res)
     write_json(out / f"{res['at'][:19].replace(':', '').replace('-', '')}{'-' + label if label else ''}.json", res)
     return res
+
+
+def _cache(rows: list[dict]) -> dict:
+    """How much of the input the provider's prompt cache served: the stable prefix (instructions and tools) first."""
+    inp = sum((r.get("usage") or {}).get("input_tokens") or 0 for r in rows)
+    hit = sum((r.get("usage") or {}).get("cache_read_tokens") or 0 for r in rows)
+    return {"cache_read_tokens": hit, "cache_hit_rate": round(hit / (inp + hit), 4) if inp + hit else None}
 
 
 def compare(base: dict, new: dict, max_drop: float = 0.02, cost_up: float = 0.2) -> dict:

@@ -160,7 +160,9 @@ public sealed class GatewayTests
     public async Task AnEasyQuestionCanGoToTheGatewaysSmallModel()
     {
         using Standin s = new();
-        using Env env = WithGateway(s.Url, new() { ["AGENT_GATEWAY_MODEL_SMALL"] = "agent-model-small" });
+        string route = Path.Combine(Directory.CreateTempSubdirectory("route-").FullName, "route.json");
+        File.WriteAllText(route, """{"small_for": ["lookup"]}""");   // the gold set showed the small model passes lookups (qz eval route)
+        using Env env = WithGateway(s.Url, new() { ["AGENT_GATEWAY_MODEL_SMALL"] = "agent-model-small", ["AGENT_ROUTE_FILE"] = route });
         await OrderSupport.RunAsync("Where is my order ORD-1001?");
         await OrderSupport.RunAsync("ORD-1002 arrived damaged. Please refund it.");
         Assert.Equal("agent-model-small", s.Calls[0].Model);

@@ -7,12 +7,13 @@ import os
 import uuid
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import ClearToolUsesEdit, ContextEditingMiddleware, HumanInTheLoopMiddleware, ModelCallLimitMiddleware
+from langchain.agents.middleware import (AgentMiddleware, ClearToolUsesEdit, ContextEditingMiddleware, HumanInTheLoopMiddleware,
+                                         ModelCallLimitMiddleware)
 from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command
 
-from . import durable, gateway, guardrails, policy
+from . import context, durable, gateway, guardrails, policy
 from .telemetry import tracer
 from .tools import TOOLS
 
@@ -37,6 +38,27 @@ def _model(model_id: str | None = None):
                            api_key=os.environ.get("OPENAI_API_KEY") or "local", **common)
 
 
+def _size(m) -> int:
+    return context.estimate(m.content) + sum(context.estimate(c.get("args")) for c in getattr(m, "tool_calls", None) or [])
+
+
+class ContextWindow(AgentMiddleware):
+    """policy.CONTEXT_BUDGET on every model call (agent/context.py): the checkpoint keeps the whole conversation; the
+    model is sent the instructions, the person's first message and the latest whole turns."""
+
+    def _trim(self, request):
+        msgs = context.trim(request.messages, policy.CONTEXT_BUDGET, size=_size, is_person=lambda m: isinstance(m, HumanMessage),
+                            call_ids=lambda m: {c["id"] for c in getattr(m, "tool_calls", None) or []} if isinstance(m, AIMessage) else set(),
+                            result_id=lambda m: m.tool_call_id if isinstance(m, ToolMessage) else None)
+        return request if len(msgs) == len(request.messages) else request.override(messages=msgs)
+
+    def wrap_model_call(self, request, handler):
+        return handler(self._trim(request))
+
+    async def awrap_model_call(self, request, handler):
+        return await handler(self._trim(request))
+
+
 # Each step's checkpoint is written before the next step starts. LangGraph's default writes it while the next step
 # runs, so a process that dies inside a tool (a crash, a deploy) could leave a checkpoint that shows the answer taken but
 # nothing left to run; the answer from a new process then has nothing to carry on from.
@@ -57,13 +79,15 @@ def build(checkpointer=None, model_id: str | None = None):
     return create_agent(_model(model_id), tools=guardrails.tools_for(TOOLS), system_prompt=policy.SYSTEM, checkpointer=checkpointer or saver(),
                         middleware=[HumanInTheLoopMiddleware(interrupt_on=policy.NEEDS_APPROVAL), ModelCallLimitMiddleware(run_limit=policy.MAX_MODEL_CALLS, exit_behavior="end"),
                                     AnthropicPromptCachingMiddleware(unsupported_model_behavior="ignore"),        # caches system prompt and tools on Claude
-                                    ContextEditingMiddleware(edits=[ClearToolUsesEdit(trigger=policy.CLEAR_TOOL_RESULTS_AT)])])
+                                    ContextEditingMiddleware(edits=[ClearToolUsesEdit(trigger=policy.CLEAR_TOOL_RESULTS_AT)]),
+                                    ContextWindow()])
 
 
 @guardrails.guarded
 def run(message: str, approve: bool | None = None, thread_id: str | None = None, agent=None) -> dict:
     """approve: True or False answers the approval request; None leaves it waiting (resume later with the same thread_id)."""
-    agent = agent or build(model_id=policy.pick_model(message))
+    mid = policy.pick_model(message)
+    agent = agent or build(model_id=mid)
     thread_id = thread_id or durable.THREAD.get() or uuid.uuid4().hex
     cfg = {"configurable": {"thread_id": thread_id}, "recursion_limit": policy.RECURSION_LIMIT}
     with tracer().start_as_current_span("agent.run") as span:
@@ -82,6 +106,7 @@ def run(message: str, approve: bool | None = None, thread_id: str | None = None,
             gate = "ok" if approve else "denied"
             state = agent.invoke(Command(resume={"decisions": [decision] * n}), cfg, durability=DURABILITY)
         result = _result(state, gate, thread_id)
+        result["model"] = mid
         span.set_attribute("agent.tool_calls", json.dumps([f"{c['name']}:{c['status']}" for c in result["tool_calls"]]))
         span.set_attribute("gen_ai.usage.input_tokens", result["usage"]["input_tokens"])
         span.set_attribute("gen_ai.usage.output_tokens", result["usage"]["output_tokens"])
@@ -129,12 +154,15 @@ def _content(m: ToolMessage):
 def _result(state: dict, gate: str, thread_id: str) -> dict:
     msgs = state["messages"]
     ran = {m.tool_call_id: m for m in msgs if isinstance(m, ToolMessage)}
-    calls, usage = [], {"input_tokens": 0, "output_tokens": 0}
+    calls, usage = [], {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0}
     for m in msgs:
         if isinstance(m, AIMessage):
             u = m.usage_metadata or {}
             usage["input_tokens"] += u.get("input_tokens", 0)
             usage["output_tokens"] += u.get("output_tokens", 0)
+            d = u.get("input_token_details") or {}
+            usage["cache_read_tokens"] += d.get("cache_read", 0) or 0
+            usage["cache_write_tokens"] += d.get("cache_creation", 0) or 0
             for c in m.tool_calls:
                 gated = c["name"] in policy.NEEDS_APPROVAL
                 status = "ok" if not gated else ("pending" if c["id"] not in ran else gate if gate in ("ok", "denied") else "ok")

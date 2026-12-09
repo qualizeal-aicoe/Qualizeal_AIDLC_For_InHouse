@@ -618,6 +618,20 @@
       "message": "Approving a spec is the person's decision, and ending one lifts its file boundary. Confirm the spec, its resolution and its boundary list."
     },
     {
+      "id": "QZ-ASK-RULE",
+      "tool": "shell",
+      "beforeAllow": true,
+      "match": "\\bqz(?:\\.py)?['\\\"]?\\s+rules\\s+(?:keep|retire)\\b",
+      "message": "Keeping or retiring a rule changes what every later stage and session follows, and a kept rule's check or gold case can fail the build. Confirm the rule's exact text and its scope (project or team) from `qz rules list`."
+    },
+    {
+      "id": "QZ-ASK-TEAM-SETUP",
+      "tool": "shell",
+      "beforeAllow": true,
+      "match": "\\bqz(?:\\.py)?['\\\"]?\\s+team\\s+setup\\b[^\\n;&|]*\\s--yes\\b",
+      "message": "This adds a merge driver to this clone's git config (.git/config) and a line to .gitattributes, so git merges .qz/records/ entry by entry. Read the plan the same command prints without --yes, then confirm."
+    },
+    {
       "id": "QZ-ASK-PS-RUN-TEXT",
       "tool": "powershell",
       "match": "\\b(?:iex|Invoke-Expression|Invoke-Command|icm|Start-Job|Start-ThreadJob|Add-Type|New-PSSession|Enter-PSSession)\\b|\\[scriptblock\\]::Create",

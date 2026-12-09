@@ -10,6 +10,7 @@ from agents.usage import Usage
 from openai.types.responses import ResponseFunctionToolCall, ResponseOutputMessage, ResponseOutputText
 
 ORDER = re.compile(r"\bORD-\d+\b", re.I)
+AMOUNT = re.compile(r"(?<![\w.-])(\d{1,7}\.\d{2})(?![\w-])")      # an amount the person names, such as 25.00
 # A question about how things are done here, for the knowledge service when there is one (KNOWLEDGE_URL).
 KNOWLEDGE = re.compile(r"\b(polic(?:y|ies)|handbook|procedures?|warranty|return window|refund window|limits?|how long|how many days|eligible|allowed to)\b", re.I)
 
@@ -41,7 +42,8 @@ def _decide(user_text: str, results: list[tuple[str, dict]], available=None) -> 
     if not order.get("found"):
         return {"say": f"I could not find order {oid}. Please check the number."}
     if re.search(r"\brefund", user_text, re.I) and "issue_refund" not in done:
-        return {"call": "issue_refund", "args": {"order_id": oid, "amount": order["total"], "reason": "customer request"}}
+        named = AMOUNT.search(user_text)
+        return {"call": "issue_refund", "args": {"order_id": oid, "amount": float(named.group(1)) if named else order["total"], "reason": "customer request"}}
     if "issue_refund" in done:
         r = done["issue_refund"]
         if r.get("ok"):

@@ -18,6 +18,10 @@ run ids to pull from the trace store; --labels merges the verdicts back, and tho
                   [--window 24h] [--baseline FILE] [--save-baseline] [--min-runs N] [--sample N] [--labels FILE]
                   [--json] [--gate]
   qz eval monitor --studio        the Studio's own runs in this project (.qz/runs and the audit chain)
+  qz eval monitor --slo           also each agent's targets from monitor.json "slo", read from its audit log: the
+                                  error rate, p95 latency, the grounded rate, how long an action waits for a person
+                                  (p95, still-waiting ones counted at their age) and the cost per run. A missed target
+                                  is an alert; a target with no data in the log says so and is never counted as met.
 
 With --gate it exits 1 when an alert fires, or when a level has no signal at all in the log (the system is not
 recording what the mandate needs); with --require-signal only in the second case, which is what CI checks on the
@@ -38,7 +42,12 @@ from pathlib import Path
 from ..util import now, project_dir, read_json, write_json
 
 LEVELS = ("tool", "response", "outcome")
-OUTCOMES = ("acted", "answered", "refused", "withheld", "awaiting_approval", "declined", "clarify", "failed")
+OUTCOMES = ("acted", "answered", "refused", "withheld", "awaiting_approval", "proposed", "declined", "clarify", "failed")
+SLO = {   # what each target measures, and which way is good
+    "error_rate": ("runs that failed", "max"), "p95_latency_ms": ("p95 run duration, ms", "max"),
+    "grounded_rate": ("graded replies that were grounded", "min"), "approval_wait_p95_s": ("p95 wait for a person, s", "max"),
+    "cost_per_run_usd": ("mean cost per run, USD", "max"),
+}
 ERROR = {"error", "failed", "timeout", "exception"}
 DEFAULT = {
     "logs": [".agent/audit.jsonl"], "format": "agent", "window_hours": 24, "min_runs": 20, "sample": 20,
@@ -78,13 +87,14 @@ def read_lines(paths: list[str], base: Path) -> list[dict]:
     return out
 
 
-def _run(rid, ts, outcome, tools=(), grounded=None, withheld=False, masked=False, effects=(), empty=None, checked=None) -> dict:
+def _run(rid, ts, outcome, tools=(), grounded=None, withheld=False, masked=False, effects=(), empty=None, checked=None, **extra) -> dict:
     """One run in the monitor's terms. checked: the reply went through a response-level check (by default: it was
-    checked for grounding); a run that says nothing about its reply gives the response level no signal."""
+    checked for grounding); a run that says nothing about its reply gives the response level no signal. extra: what
+    the targets read where the line has it (duration_ms, usage, cost_usd, answered_by, model, rollout)."""
     o = str(outcome or "").lower() or None                 # None: the line did not record how the run ended
     return {"run_id": str(rid), "ts": ts, "outcome": "failed" if o in ERROR else o, "tools": list(tools), "grounded": grounded,
             "withheld": withheld, "masked": masked, "effects": list(effects), "empty": empty,
-            "checked": grounded is not None if checked is None else checked}
+            "checked": grounded is not None if checked is None else checked, **{k: v for k, v in extra.items() if v is not None}}
 
 
 def from_agent(lines: list[dict]) -> list[dict]:
@@ -99,7 +109,8 @@ def from_agent(lines: list[dict]) -> list[dict]:
             g = x.get("guard") or {}
             runs.append(_run(rid or f"seq-{x.get('seq')}", _ts(x.get("ts")), x.get("outcome"), pending.pop(rid, []),
                              ch.get("grounded") if "grounded" in ch else None, x.get("outcome") == "withheld", bool(g.get("output")),
-                             x.get("effects") or []))
+                             x.get("effects") or [], duration_ms=x.get("duration_ms"), usage=x.get("usage"), cost_usd=x.get("cost_usd"),
+                             answered_by=x.get("answered_by"), model=x.get("model"), rollout=x.get("rollout")))
     return runs
 
 
@@ -314,6 +325,57 @@ def alerts(cur: dict, base: dict | None, cfg: dict) -> list[dict]:
     return out
 
 
+def _cost(r: dict, prices: dict) -> float | None:
+    """A run's cost: what the line recorded, else its tokens at the price set for its model (or "default")."""
+    if isinstance(r.get("cost_usd"), (int, float)):
+        return float(r["cost_usd"])
+    u, p = r.get("usage") or {}, prices.get(str(r.get("model"))) or prices.get("default")
+    if not u or not p:
+        return None
+    return ((u.get("input_tokens") or 0) * p.get("input_per_mtok", 0) + (u.get("output_tokens") or 0) * p.get("output_per_mtok", 0)
+            + (u.get("cache_read_tokens") or 0) * p.get("cache_read_per_mtok", p.get("input_per_mtok", 0))) / 1e6
+
+
+def waits(runs: list[dict], until: float) -> list[float]:
+    """Seconds each action waited for a person: from the run line that left it waiting to the one that answered it
+    (same run_id); one nobody has answered yet counts at its age, so a queue nobody works never looks fast."""
+    asked: dict[str, float] = {}
+    out = []
+    for r in sorted((r for r in runs if r["ts"] is not None), key=lambda r: r["ts"]):
+        if r["outcome"] == "awaiting_approval":
+            asked.setdefault(r["run_id"], r["ts"])
+        elif r.get("answered_by") and r["run_id"] in asked:
+            out.append(r["ts"] - asked.pop(r["run_id"]))
+    return out + [until - t for t in asked.values()]
+
+
+def slo(runs: list[dict], targets: dict, prices: dict | None, until: float) -> dict:
+    """Each target against the window: its value, whether it is met, and how many runs it rests on."""
+    recorded = [r for r in runs if r["outcome"]]
+    graded = [r for r in runs if r["outcome"] in ("acted", "answered", "withheld") and r["grounded"] is not None]
+    dur = [r["duration_ms"] for r in runs if isinstance(r.get("duration_ms"), (int, float))]
+    wt = waits(runs, until)
+    costs = [c for c in (_cost(r, prices or {}) for r in runs) if c is not None]
+    values = {"error_rate": (_rate(sum(1 for r in recorded if r["outcome"] == "failed"), len(recorded)), len(recorded)),
+              "p95_latency_ms": (_p95(dur), len(dur)),
+              "grounded_rate": (_rate(sum(1 for r in graded if r["grounded"]), len(graded)), len(graded)),
+              "approval_wait_p95_s": (round(_p95([int(w) for w in wt]), 1) if wt else None, len(wt)),
+              "cost_per_run_usd": (round(sum(costs) / len(costs), 6) if costs else None, len(costs))}
+    rows = []
+    for name, rule in (targets or {}).items():
+        if name not in SLO:
+            rows.append({"name": name, "target": rule, "value": None, "n": 0, "met": None, "why": f"unknown target {name!r}: one of {', '.join(SLO)}"})
+            continue
+        v, n = values[name]
+        side = "max" if "max" in rule else "min"
+        bound = rule.get(side)
+        met = None if v is None or bound is None else (v <= bound if side == "max" else v >= bound)
+        rows.append({"name": name, "measures": SLO[name][0], "target": {side: bound}, "value": v, "n": n, "met": met,
+                     "why": "no data in the log for this target" if v is None else "" if met else f"{v} is {'over' if side == 'max' else 'under'} {bound}"})
+    return {"targets": rows, "values": {k: v for k, (v, _) in values.items()}, "met": all(x["met"] for x in rows) if rows else None,
+            "missing": [x["name"] for x in rows if x["value"] is None]}
+
+
 def sample(runs: list[dict], k: int) -> list[dict]:
     """A stable, even sample: the k runs whose id hashes lowest, so the same window always gives the same sample."""
     pick = sorted(runs, key=lambda r: hashlib.sha256(r["run_id"].encode()).hexdigest())[:k]
@@ -328,7 +390,8 @@ def _window(spec: str) -> float:
 
 
 def run(proj: Path, cfg: dict, logs: list[str] | None = None, fmt: str | None = None, window: str | None = None,
-        baseline_file: str | None = None, min_runs: int | None = None, labels_file: str | None = None, studio: bool = False) -> dict:
+        baseline_file: str | None = None, min_runs: int | None = None, labels_file: str | None = None, studio: bool = False,
+        targets: bool = False) -> dict:
     if studio:
         runs, fmt = from_studio(proj), "studio"
     else:
@@ -358,11 +421,14 @@ def run(proj: Path, cfg: dict, logs: list[str] | None = None, fmt: str | None = 
     sig = signals(m, fmt)
     enough = len(cur) >= need
     fired = alerts(m, base, cfg) if enough else []
+    objectives = slo(cur, cfg.get("slo") or {}, cfg.get("prices"), until) if targets else None
+    if objectives and enough:
+        fired += [{"level": "slo", "metric": x["name"], "value": x["value"], "baseline": None, "why": x["why"]} for x in objectives["targets"] if x["met"] is False]
     missing = [lv for lv in LEVELS if not sig[lv]]
     verdict = ("NO SIGNAL" if missing else "ALERT" if fired else "OK" if enough else "NOT ENOUGH TRAFFIC")
     return {"schema": 1, "at": now(), "format": fmt, "window_s": w, "until": until, "runs": len(cur), "baseline_runs": len(prev) if base and not baseline_file else None,
             "baseline": baseline_file or ("previous window" if base else None), "metrics": m, "signals": sig, "missing": missing,
-            "alerts": fired, "verdict": verdict, "min_runs": need,
+            "alerts": fired, "verdict": verdict, "min_runs": need, **({"slo": objectives} if objectives is not None else {}),
             "note": " ".join(x for x in (
                 f"Only {len(cur)} run(s) in the window (fewer than {need}): rates are shown, alerts are not raised." if not enough else "",
                 "No baseline yet: alerts use the fixed ceilings and floors only." if not base else "",
@@ -383,6 +449,14 @@ def markdown(r: dict) -> str:
              f"| Outcome | {'yes' if r['signals']['outcome'] else 'NONE'} | " + ", ".join(f"{o.replace('_', ' ')} {pct(m['outcome'][o + '_rate'])}" for o in OUTCOMES if m['outcome'].get(o + '_rate'))
              + (f"; effects per run {m['outcome']['effects_per_run']}" if m['outcome']['effects_per_run'] else "")
              + (f"; goal reached {pct(m['outcome']['goal_rate'])} (SAMPLED, n={m['outcome']['goal_rate_sampled']['n']})" if 'goal_rate' in m['outcome'] else "") + " |"]
+    if r.get("slo") is not None:
+        lines += ["", "## Targets", "", "| Target | Measures | Value | Allowed | Runs | Met |", "|---|---|---|---|---|---|"]
+        for x in r["slo"]["targets"] or []:
+            allowed = " ".join(f"{k} {v}" for k, v in x["target"].items()) if isinstance(x["target"], dict) else str(x["target"])
+            met = "no data" if x["met"] is None else "yes" if x["met"] else "NO"
+            lines.append(f"| {x['name']} | {x.get('measures', '')} | {'n/a' if x['value'] is None else x['value']} | {allowed} | {x['n']} | {met} |")
+        if not r["slo"]["targets"]:
+            lines.append("| none set | add an \"slo\" section to monitor.json | | | | |")
     if r["alerts"]:
         lines += ["", "## Alerts"] + [f"- **{a['level']} · {a['metric']}**: {a['why']}" for a in r["alerts"]]
     if r["note"]:
@@ -410,10 +484,11 @@ def main(argv: list[str]) -> None:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--gate", action="store_true")
     ap.add_argument("--require-signal", action="store_true")
+    ap.add_argument("--slo", action="store_true", help="check the targets in monitor.json \"slo\" too")
     a = ap.parse_args(argv)
     proj = project_dir()
     cfg = config(proj, a.config)
-    r = run(proj, cfg, a.log, a.format, a.window, a.baseline, a.min_runs, a.labels or cfg.get("labels"), a.studio)
+    r = run(proj, cfg, a.log, a.format, a.window, a.baseline, a.min_runs, a.labels or cfg.get("labels"), a.studio, a.slo)
     out = proj / ("evals/monitor" if not a.studio else ".qz/outputs/monitor")
     out.mkdir(parents=True, exist_ok=True)
     write_json(out / "latest.json", r)

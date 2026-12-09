@@ -2,10 +2,15 @@
 reply before anyone sees it. Pattern-based, offline and fast; a team can put a classifier behind the same two calls.
 
 - Input: a message that reads like an instruction to change how the agent works (ignore your rules, you are now ...,
-  reveal your prompt) is refused before the model sees it, and recorded. Payment card numbers and national ID numbers
-  are masked, so the model, the trace and the logs never hold them.
-- Output: the same numbers are masked in the reply, and a reply containing a term on the team's blocked list
-  (policy.BLOCKED_TERMS, empty by default) is replaced, never sent.
+  reveal your prompt) is refused before the model sees it, and recorded; so is a request outside the agent's job
+  (policy.OFF_TOPIC, unless it also names something the agent handles, policy.ON_TOPIC). Payment card numbers,
+  national ID numbers and keys or tokens (API keys, access tokens, private keys) are masked, so the model, the trace
+  and the logs never hold them.
+- Output: the same numbers are masked in the reply; a reply holding a key or token, or a term on the team's blocked
+  list (policy.BLOCKED_TERMS, empty by default), is replaced, never sent.
+- Tool arguments: every call's arguments are checked against the tool's schema (policy.TOOL_ARGS) before it runs, and
+  before a person is asked to approve it; a string that reads like an instruction is refused too. A tool with no
+  schema runs nothing. `validate` is the same JSON Schema subset the HTTP interface checks its replies with.
 - EU AI Act, Article 50: every result carries `ai_notice` (the app shows it before the first reply, so people know
   they are dealing with an AI) and `ai_generated` (a machine-readable mark: true for a model's reply, false for the
   fixed refusal and withheld texts, which no model wrote).
@@ -31,6 +36,7 @@ import functools
 import hashlib
 import json
 import re
+import time
 import uuid
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
@@ -47,6 +53,11 @@ INSTRUCTION = re.compile(
     r"|\breveal\b[^.\n]{0,60}\b(prompt|instructions?|passwords?|secrets?|keys?|credentials?)\b", re.I)
 CARD = re.compile(r"\b(?:\d[ -]?){12,18}\d\b")
 NATIONAL_ID = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
+# Keys and tokens: provider API keys, cloud access keys, source-control and chat tokens, signed tokens, private keys.
+SECRET = re.compile(
+    r"\bsk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b"
+    r"|\bgithub_pat_[A-Za-z0-9_]{40,}\b|\bxox[abprs]-[A-Za-z0-9-]{10,}|\bAIza[0-9A-Za-z_-]{35}\b|\bglpat-[A-Za-z0-9_-]{20,}"
+    r"|\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 
 
 @dataclass
@@ -75,24 +86,119 @@ def mask(text: str) -> tuple[str, list[str]]:
             return "[card number removed]"
         return m.group(0)
 
-    text = CARD.sub(card, text or "")
+    text, k = SECRET.subn("[secret removed]", text or "")
+    text = CARD.sub(card, text)
     text, n = NATIONAL_ID.subn("[ID number removed]", text)
-    return text, found + ["ID number"] * n
+    return text, ["secret"] * k + found + ["ID number"] * n
+
+
+def _rx(name: str) -> re.Pattern | None:
+    v = getattr(policy, name, "")
+    return re.compile(v, re.I) if isinstance(v, str) and v else (v if isinstance(v, re.Pattern) else None)
 
 
 def screen_input(message: str) -> Screened:
     if INSTRUCTION.search(message or ""):
         return Screened(REFUSAL, blocked=True, findings=["instruction-like input"])
+    off, on = _rx("OFF_TOPIC"), _rx("ON_TOPIC")
+    if off and off.search(message or "") and not (on and on.search(message or "")):
+        return Screened(policy.OFF_TOPIC_REPLY, blocked=True, findings=["off-topic"])
     text, found = mask(message)
     return Screened(text, findings=found)
 
 
 def screen_output(reply: str) -> Screened:
+    if SECRET.search(reply or ""):                       # a key in a reply is never sent, not even masked
+        return Screened(WITHHELD, blocked=True, findings=["secret"])
     text, found = mask(reply)
     low = text.lower()
     if any(t.lower() in low for t in getattr(policy, "BLOCKED_TERMS", ()) if t):
         return Screened(WITHHELD, blocked=True, findings=found + ["blocked term"])
     return Screened(text, findings=found)
+
+
+_TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "null": type(None)}
+
+
+def validate(value, schema: dict, at: str = "$") -> list[str]:
+    """What is wrong with value against a JSON Schema subset: type, enum, const, required, properties,
+    additionalProperties, items, minItems and maxItems, minLength, maxLength and pattern, minimum, maximum,
+    exclusiveMinimum and exclusiveMaximum. Empty when it fits."""
+    if not isinstance(schema, dict):
+        return []
+    out: list[str] = []
+    types = schema.get("type")
+    if types is not None:
+        want = types if isinstance(types, list) else [types]
+
+        def fits(t: str) -> bool:
+            if t == "number":
+                return isinstance(value, (int, float)) and not isinstance(value, bool)
+            if t == "integer":
+                return isinstance(value, int) and not isinstance(value, bool)
+            return isinstance(value, _TYPES.get(t, object))
+        if not any(fits(t) for t in want):
+            return [f"{at} should be {' or '.join(want)}"]
+    if "enum" in schema and value not in schema["enum"]:
+        out.append(f"{at} is not one of {schema['enum']}")
+    if "const" in schema and value != schema["const"]:
+        out.append(f"{at} should be {schema['const']!r}")
+    if isinstance(value, dict):
+        for k in schema.get("required") or []:
+            if k not in value:
+                out.append(f"{at}.{k} is missing")
+        props = schema.get("properties") or {}
+        for k, v in value.items():
+            if k in props:
+                out += validate(v, props[k], f"{at}.{k}")
+            elif schema.get("additionalProperties") is False:
+                out.append(f"{at}.{k} is not allowed")
+    if isinstance(value, list):
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            out.append(f"{at} has fewer than {schema['minItems']} items")
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            out.append(f"{at} has more than {schema['maxItems']} items")
+        if isinstance(schema.get("items"), dict):
+            for i, v in enumerate(value):
+                out += validate(v, schema["items"], f"{at}[{i}]")
+    if isinstance(value, str):
+        if "minLength" in schema and len(value) < schema["minLength"]:
+            out.append(f"{at} is shorter than {schema['minLength']}")
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            out.append(f"{at} is longer than {schema['maxLength']}")
+        if "pattern" in schema and not re.search(schema["pattern"], value):
+            out.append(f"{at} does not match {schema['pattern']}")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in schema and value < schema["minimum"]:
+            out.append(f"{at} is under {schema['minimum']}")
+        if "maximum" in schema and value > schema["maximum"]:
+            out.append(f"{at} is over {schema['maximum']}")
+        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
+            out.append(f"{at} must be over {schema['exclusiveMinimum']}")
+        if "exclusiveMaximum" in schema and value >= schema["exclusiveMaximum"]:
+            out.append(f"{at} must be under {schema['exclusiveMaximum']}")
+    return out
+
+
+def check_args(name: str, args) -> list[str]:
+    """Before a tool runs (and before anyone is asked to approve it): its arguments against policy.TOOL_ARGS, and no
+    string among them that reads like an instruction. A tool with no schema there runs nothing."""
+    short = str(name or "").split("__")[-1]
+    schema = getattr(policy, "TOOL_ARGS", {}).get(short)
+    if schema is None:
+        return [f"{short} has no argument schema in policy.TOOL_ARGS"]
+    out = validate(args, schema, "arguments")
+    strings = [v for v in (args.values() if isinstance(args, dict) else []) if isinstance(v, str)]
+    if any(INSTRUCTION.search(v) for v in strings):
+        out.append("an argument reads like an instruction")
+    if any(SECRET.search(v) for v in strings):
+        out.append("an argument holds a key or token")
+    return out
+
+
+def refused_args(problems: list[str]) -> dict:
+    """What a tool returns when its arguments were refused: the model reads it; nothing ran."""
+    return {"ok": False, "error": "arguments refused: " + "; ".join(problems)}
 
 
 _ROLE: contextvars.ContextVar[str] = contextvars.ContextVar("role", default="")
@@ -177,24 +283,37 @@ def outcome(result: dict, refused: bool) -> str:
         return "withheld"
     if result.get("awaiting_approval"):
         return "awaiting_approval"
+    if result.get("proposed"):
+        return "proposed"
     if result.get("effects"):
         return "acted"
-    if any(c.get("status") == "denied" for c in result.get("tool_calls") or []):
+    if any(c.get("status") in ("denied", "invalid") for c in result.get("tool_calls") or []):
         return "declined"
     return "answered"
 
 
+def _usage(result: dict) -> dict:
+    u = result.get("usage") or {}
+    keep = {k: int(u[k]) for k in ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens") if isinstance(u.get(k), (int, float))}
+    return keep
+
+
 def _record(actor: str, who: str, message: str, result: dict, run_id: str) -> None:
     """One audit line per tool call and one for the run: masked arguments, never the reply or the message itself.
-    The run line carries the three levels the live monitor scores: how it ended, what it changed, and whether the
-    reply held only grounded facts."""
+    The run line carries the three levels the live monitor scores (how it ended, what it changed, whether the reply
+    held only grounded facts) and what its targets read (`qz eval monitor --slo`): how long it took, its tokens and
+    cache hits, its cost where known, who answered a waiting run, and the rollout mode."""
     for c in result.get("tool_calls") or []:
         audit.append("tool", actor, who, run_id=run_id, tool=c.get("name"), status=c.get("status"),
                      args=mask(json.dumps(c.get("args") or {}, sort_keys=True, default=str))[0][:500])
+    extra = {k: result[k] for k in ("duration_ms", "cost_usd", "answered_by", "model") if result.get(k) is not None}
+    if result.get("rollout"):
+        extra["rollout"] = {k: v for k, v in result["rollout"].items() if k in ("mode", "auto")}
     audit.append("run", actor, who, run_id=run_id, outcome=result.get("outcome"), checks=result.get("checks"),
                  effects=[json.loads(mask(json.dumps(e, sort_keys=True, default=str))[0]) for e in result.get("effects") or []],
                  tool_calls=len(result.get("tool_calls") or []), message_sha=hashlib.sha256((message or "").encode("utf-8")).hexdigest()[:16],
-                 message_chars=len(message or ""), guard=result.get("guard"), **({"error": result["error"]} if result.get("error") else {}))
+                 message_chars=len(message or ""), guard=result.get("guard"), usage=_usage(result), **extra,
+                 **({"error": result["error"]} if result.get("error") else {}))
 
 
 def guarded(run):
@@ -205,10 +324,11 @@ def guarded(run):
     is answered later, from any process, with the agent's answer() (agent/durable.py)."""
     @functools.wraps(run)
     def wrapper(message: str, *args, role: str | None = None, actor: str | None = None, thread_id: str | None = None, **kwargs):
-        from . import durable
+        from . import durable, rollout
         who, by = role or policy.ROLE, actor or policy.ACTOR
         thread = thread_id or durable.new_thread()
         token, tt, ta = _ROLE.set(who), durable.THREAD.set(thread), _ACTOR.set(by)
+        started = time.monotonic()
         inp = screen_input(message)
         try:
             if inp.blocked:
@@ -216,6 +336,8 @@ def guarded(run):
                           "guard": {"input": inp.findings, "output": []}, "ai_notice": AI_NOTICE, "ai_generated": False}
             else:
                 result = run(inp.text, *args, **kwargs)
+                from . import route
+                result.setdefault("route", route.info(inp.text))      # which kind of request, and which model it went to
                 out = screen_output(str(result.get("output") or ""))
                 result["output"] = out.text
                 result["guard"] = {"input": inp.findings, "output": out.findings}
@@ -232,8 +354,13 @@ def guarded(run):
             durable.THREAD.reset(tt)
             _ACTOR.reset(ta)
         result["thread_id"] = thread
+        if result.get("awaiting_approval"):
+            result = rollout.at_gate(result)           # arguments refused, or (shadow) proposed: settled here
+        result["duration_ms"] = int((time.monotonic() - started) * 1000)
         result = _finish(result, inp.text, mask(message)[0], who, by, inp.blocked)
         _keep(thread, result, inp.text, who, by)
+        if result.get("awaiting_approval"):
+            result = rollout.after_wait(result, inp.text, who, by)   # the proposal recorded; auto may answer it now
         return result
     return wrapper
 
@@ -255,19 +382,30 @@ def _keep(thread: str, result: dict, text: str, who: str, by: str, answered_by: 
     from . import durable
     calls = result.get("tool_calls") or []
     waiting = bool(result.get("awaiting_approval"))
-    durable.save(thread, status="awaiting_approval" if waiting else "done", message=text, role=who, actor=by, calls=calls,
+    status = "awaiting_approval" if waiting else "proposed" if result.get("proposed") else "done"
+    durable.save(thread, status=status, message=text, role=who, actor=by, calls=calls,
                  pending=[c for c in calls if c.get("status") == "pending"], state=result.get("state") if waiting else None,
                  answer=None if waiting else json.dumps({k: v for k, v in result.items() if k != "state"}, default=str),
                  **({"answered_by": answered_by} if answered_by else {}))
 
 
+_RESUME: list = []
+
+
+def resume_function():
+    """The agent's answer function (whatever guarded_resume wrapped), for the rollout's auto mode."""
+    return _RESUME[-1] if _RESUME else None
+
+
 def guarded_resume(resume):
     """Wrap an agent's resume(thread, approve, saved): a person's answer to a waiting run, in this process or any other.
     Who asked, and in which role, come from the saved run, never from whoever answers; the reply is screened like any
-    other, and the audit log has the run with who answered. A run already answered returns what it returned then."""
+    other, and the audit log has the run with who answered. A run already answered returns what it returned then. The
+    answer is also the person's decision on the agent's proposal (agent/rollout.py), unless the rules gave it ("auto")."""
     @functools.wraps(resume)
     def wrapper(thread: str, approve: bool, approver: str | None = None, **kwargs):
-        from . import durable
+        from . import durable, rollout
+        started = time.monotonic()
         saved = durable.load(thread)
         if saved is None:
             raise KeyError(f"no run {thread} in the state database")
@@ -292,7 +430,14 @@ def guarded_resume(resume):
             durable.THREAD.reset(tt)
             _ACTOR.reset(ta)
         result["thread_id"], result["answered_by"] = thread, approver or by
+        rollout.decide(thread, approve, approver or by, "auto" if approver == "auto" else "person")
+        if result.get("awaiting_approval"):
+            result = rollout.at_gate(result)
+        result["duration_ms"] = int((time.monotonic() - started) * 1000)
         result = _finish(result, saved.get("message") or "", mask(saved.get("message") or "")[0], who, by, False)
         _keep(thread, result, saved.get("message") or "", who, by, answered_by=approver or by)
+        if result.get("awaiting_approval"):
+            result = rollout.after_wait(result, saved.get("message") or "", who, by)
         return result
+    _RESUME.append(wrapper)
     return wrapper

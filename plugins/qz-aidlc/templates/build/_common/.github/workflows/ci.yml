@@ -21,7 +21,7 @@ __SETUP_STEPS__
         run: python3 .claude/qz/scripts/qz.py eval monitor --log .agent/eval-audit.jsonl --min-runs 1 --require-signal
       - name: Agentic project audit
         run: python3 .claude/qz/scripts/qz.py audit-project scan
-      - name: QualiZeal standards (six guardrails, EU AI Act, open source first, cost levers, solution shape, go-live readiness, agent evals)
+      - name: QualiZeal standards (six guardrails, EU AI Act, open source first, cost levers, solution shape, go-live readiness, agent evals, controls)
         run: python3 .claude/qz/scripts/qz.py standards --gate
       - name: Team decisions (docs/decisions/) against this pull request
         if: github.event_name == 'pull_request'

@@ -85,7 +85,7 @@ def audit(root: Path) -> dict:
     names = _matched(root, ids, S.MODEL_ID)
     small_only = bool(names) and all(re.search(SMALL, n) for n in names)
     if route:
-        rows.append(_row("routing", "pass", route, "easy turns go to a smaller model, hard ones to the main model"))
+        rows.append(_row("routing", "pass", route, "a kind of request goes to a smaller model only where the evidence allows, hard ones to the main model"))
     elif small_only:
         rows.append(_row("routing", "n/a", ids[:1], "every call is one narrow task, already on a small model"))
     else:
@@ -94,7 +94,12 @@ def audit(root: Path) -> dict:
     rows.append(_row("batch", "pass" if batch else "n/a", batch,
                      "bulk work goes through a batch API" if batch else "no bulk single-shot jobs found; a live turn cannot wait for a batch"))
     shared, personal, cache = g(SHARED, flags=re.I), g(PERSONAL), g(ANSWER_CACHE)
-    if cache:
+    risky = _semantic_gateway(root) if g(S.TOOLDEF) else []
+    if risky:   # a look-alike request would get another request's tool calls: never in front of an agent with tools
+        rows.append(_row("semantic", "missing", risky, "the gateway answers look-alike requests from a semantic cache, in front of an "
+                         "agent with tools: a similar request would get another request's tool calls. Use the exact-match cache, off "
+                         "by default, or none"))
+    elif cache:
         rows.append(_row("semantic", "pass", cache, "repeat questions are answered from a cache"))
     elif shared and not personal:
         rows.append(_row("semantic", "missing", shared[:1], "answers come from shared knowledge, and repeat questions call the model again"))
@@ -119,6 +124,19 @@ def audit(root: Path) -> dict:
     notes.append("Batch APIs cost about half for work that can wait a day: nightly evaluations with a model judge, re-indexing, bulk classification.")
     notes.append("Measure before and after: tokens per run are in the traces (gen_ai.usage), and `qz eval` keeps the quality bar while you cut.")
     return finish(str(root), rows, notes)
+
+
+SEMANTIC_GATEWAY = r"type:\s*[\"']?(redis-semantic|qdrant-semantic|valkey-semantic|[a-z]+-semantic)"
+
+
+def _semantic_gateway(root: Path) -> list[str]:
+    """file:line of a semantic cache in the model gateway's config (gateway/*.yaml), a comment excepted."""
+    out = []
+    for f in sorted((root / "gateway").glob("*.y*ml")) if (root / "gateway").is_dir() else []:
+        for i, line in enumerate(f.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            if not line.lstrip().startswith("#") and re.search(SEMANTIC_GATEWAY, line):
+                out.append(f"{f.relative_to(root).as_posix()}:{i}")
+    return out
 
 
 def finish(where: str, rows: list[dict], notes: list[str]) -> dict:

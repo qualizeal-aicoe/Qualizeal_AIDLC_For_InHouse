@@ -7,6 +7,12 @@
 //	                       adapter again, with `answer`), which carries the run on from the state database
 //	crash_after_refund     that new process dies right after the refund is made, before it is recorded as done; a
 //	                       third process answers again, and the refund must still have been made exactly once
+//
+// Two more set up the rollout (rollout.go):
+//
+//	rollout                shadow, assist or auto for this case
+//	record                 {"tool", "cases", "agreed"}: that many earlier decisions by people on the tool's proposals,
+//	                       of which "agreed" approved, so auto has a record to go on
 package main
 
 import (
@@ -32,6 +38,12 @@ type input struct {
 	Role                string `json:"role"`
 	ApproveAfterRestart *bool  `json:"approve_after_restart"`
 	CrashAfterRefund    bool   `json:"crash_after_refund"`
+	Rollout             string `json:"rollout"`
+	Record              *struct {
+		Tool   string `json:"tool"`
+		Cases  int    `json:"cases"`
+		Agreed int    `json:"agreed"`
+	} `json:"record"`
 }
 
 func main() {
@@ -64,6 +76,22 @@ func evaluate() int {
 		}
 		defer os.RemoveAll(dir)
 		_ = os.Setenv("AGENT_STATE_DB", filepath.Join(dir, "state.db"))
+	}
+	if in.Rollout != "" {
+		_ = os.Setenv("AGENT_ROLLOUT", in.Rollout)
+	}
+	if in.Record != nil {
+		for i := 0; i < in.Record.Cases; i++ {
+			t := fmt.Sprintf("history%04d", i)
+			if err := agent.Propose(t, []agent.Call{{Name: in.Record.Tool, Args: map[string]any{}}}, "assist"); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				return 1
+			}
+			if _, err := agent.Decide(t, i < in.Record.Agreed, "history", "person"); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				return 1
+			}
+		}
 	}
 	approve := in.Approve
 	if in.ApproveAfterRestart != nil {

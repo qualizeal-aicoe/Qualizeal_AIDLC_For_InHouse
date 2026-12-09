@@ -7,6 +7,8 @@
     5 Solution shape        the same fourteen parts in every solution, each named where it lives or why it does not apply
     6 Go-live readiness     the nine gates before an enterprise go-live, built into the code (the sign-offs are qz golive)
     7 Agent evals           tool, response and outcome levels, each with a floor and 3+ cases, run in CI, watched live
+    8 Controls              docs/controls.md: every control mapped to the EU AI Act, OWASP LLM Top 10 (2025) and NIST AI RMF,
+                            each naming the test that proves it, all ten risks and the articles covered
 
     qz standards [PATH] [--json] [--gate]     with --gate, exit 1 when any standard fails
     qz standards --studio                     the Studio's own scorecard
@@ -20,10 +22,11 @@ import os
 import sys
 from pathlib import Path
 
-from . import aiact, cost, evals, gates, golive, oss, shape
+from . import aiact, controls, cost, evals, gates, golive, oss, shape
 
 PARTS = [("guardrails", "Six guardrails", gates), ("aiact", "EU AI Act", aiact), ("stack", "Open source first", oss), ("cost", "Cost levers", cost),
-         ("shape", "Solution shape", shape), ("golive", "Go-live readiness", golive), ("evals", "Agent evals", evals)]
+         ("shape", "Solution shape", shape), ("golive", "Go-live readiness", golive), ("evals", "Agent evals", evals),
+         ("controls", "Controls", controls)]
 
 
 def run(root: Path | None = None, studio: bool = False) -> dict:

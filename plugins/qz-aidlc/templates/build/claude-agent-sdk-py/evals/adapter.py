@@ -4,7 +4,11 @@ Each case starts from its own empty state database unless AGENT_STATE_DB is set.
   approve_after_restart  the run waits for a person in this process; the answer comes from a new process
                          (python -m agent.durable answer), which carries the run on from the state database
   crash_after_refund     that new process dies right after the refund is made, before it is recorded as done; a
-                         third process answers again, and the refund must still have been made exactly once"""
+                         third process answers again, and the refund must still have been made exactly once
+Two more set up the rollout (agent/rollout.py):
+  rollout                shadow, assist or auto for this case
+  record                 {"tool", "cases", "agreed"}: that many earlier decisions by people on the tool's proposals,
+                         of which "agreed" approved, so auto has a record to go on"""
 import json
 import os
 import subprocess
@@ -16,7 +20,7 @@ sys.path.insert(0, ROOT)
 os.environ.setdefault("AGENT_STATE_DB", os.path.join(tempfile.mkdtemp(prefix="agent-case-"), "state.db"))
 from agent.app import run  # noqa: E402
 
-KEEP = ("output", "tool_calls", "usage", "effects", "outcome", "checks", "cost_usd")
+KEEP = ("output", "tool_calls", "usage", "effects", "outcome", "checks", "cost_usd", "route", "model", "rollout")
 
 
 def answer_in_a_new_process(thread: str, approve: bool, crash: bool = False) -> subprocess.CompletedProcess:
@@ -29,6 +33,14 @@ def answer_in_a_new_process(thread: str, approve: bool, crash: bool = False) -> 
 
 case = json.load(sys.stdin)
 inp = case["input"] if isinstance(case["input"], dict) else {"message": case["input"]}
+if inp.get("rollout"):
+    os.environ["AGENT_ROLLOUT"] = str(inp["rollout"])
+if inp.get("record"):
+    from agent import rollout
+    rec = inp["record"]
+    for i in range(int(rec["cases"])):
+        rollout.propose(f"history{i:04d}", [{"name": rec["tool"], "args": {}}], "assist")
+        rollout.decide(f"history{i:04d}", i < int(rec["agreed"]), "history", "person")
 if "approve_after_restart" in inp:
     res = run(inp["message"], role=inp.get("role"))
     if res.get("awaiting_approval"):

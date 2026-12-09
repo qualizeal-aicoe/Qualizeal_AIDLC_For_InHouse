@@ -1,0 +1,115 @@
+{
+  "$comment": "Mid-run messages: cues for the five labels, the answers and approvals that pass through, and the stage moves. Each cue is a case-insensitive regular expression; a strong cue counts 0.9, a weak one 0.55, and the label's score is 1 - the product of (1 - each matched cue). Confidence is the top score times (1 - 0.6 x the runner-up's score). Below floor the Studio asks the person instead of guessing. The AI CoE tunes these from the gold set (qz midrun check), never from a single run.",
+  "floor": 0.8,
+  "weights": {"strong": 0.9, "weak": 0.55},
+  "labels": {
+    "addition": {
+      "name": "an addition",
+      "ask": "add it to the work in progress",
+      "strong": [
+        "\\b(also|additionally|in addition|as well as)\\b",
+        "\\b(one more thing|another (thing|requirement|field|case|column|check)|and (also|make sure))\\b",
+        "\\bmake sure (it|that|you|we|the [\\w -]{1,30}?) (also|handles?|covers?|supports?|includes?)\\b",
+        "\\bwhile you'?re (at it|there|in there)\\b",
+        "\\bdon'?t forget (to|about|the)\\b",
+        "\\b(too|as well)\\s*[.!]?\\s*$"
+      ],
+      "weak": [
+        "\\b(add|include|plus|support|handle|cover)\\b",
+        "\\b(it|this) (needs|should have|must have) (a|an|the)\\b"
+      ]
+    },
+    "correction": {
+      "name": "a correction",
+      "ask": "change something already done",
+      "strong": [
+        "\\b(actually|correction|scratch that|on second thought|i meant|what i meant|i mean)\\b",
+        "\\b(instead of|rather than)\\b",
+        "\\b(that'?s|this is|it'?s) (wrong|not right|incorrect)\\b",
+        "\\bnot what i (asked|meant|wanted|said)\\b",
+        "\\bshould (be|have been|say|read|use|equal|go)\\b[^.?!]*\\bnot\\b",
+        "\\b(change|switch|set|move|rename) (it|that|this|them|the [\\w -]{1,30}?) (to|back to|into)\\b",
+        "\\b(replace|swap) [\\w .-]{1,30}? (with|for)\\b",
+        "^\\s*(no|nope|wait,? no)[,.!:]\\s",
+        "\\b(is|are|was|were) wrong\\b",
+        "\\bnot [\\w .-]{1,30}?,? but\\b",
+        "\\b(it|this|that) (is|should be) [\\w .-]{1,25}?, not\\b"
+      ],
+      "weak": [
+        "\\bshould (be|say|read|use)\\b",
+        "\\b(fix|correct|update) (the|that|this)\\b",
+        "\\b(wrong|incorrect|mistake|typo)\\b",
+        ",\\s*not\\s+\\w+",
+        "\\bdon'?t use\\b"
+      ]
+    },
+    "separate": {
+      "name": "a separate request",
+      "ask": "treat it as a separate request",
+      "strong": [
+        "\\b(separately|unrelated|on another note|side question|off[- ]topic)\\b",
+        "\\b(different|another|new) (question|topic|story|ticket|task|request)\\b",
+        "\\b(after (this|that)|when you'?re done|once (this|that|you'?re|it'?s) (is )?(done|finished|merged)|later on|next up)\\b[^.?!]{0,60}\\b(can|could|would|will) you\\b",
+        "\\b(start|begin|pick up)( work)? on (the|a|an|another)\\b[^.?!]{0,40}\\b(story|ticket|task|feature)\\b"
+      ],
+      "weak": [
+        "\\b(by the way|btw|quick question)\\b",
+        "\\bcan you (also )?(look at|check|explain|tell me)\\b"
+      ]
+    },
+    "cancel": {
+      "name": "a cancel",
+      "ask": "stop the work in progress",
+      "strong": [
+        "\\b(stop|cancel|abort|halt)\\b(?![- ](button|sign|word|loss|watch))",
+        "\\b(never ?mind|forget (it|that|about (it|that|the)|the)|drop (it|this|that|the)|scrap (it|this|that|the))\\b",
+        "\\b(hold off|put (it|this|that) on hold|pause (the|this|it|work))\\b",
+        "\\bdon'?t (bother|continue|proceed|go ahead)\\b",
+        "\\b(no longer|don'?t|do not) need (this|it|that|the)\\b"
+      ],
+      "weak": [
+        "\\b(wait|hang on|hold on)\\b",
+        "\\bnot needed\\b"
+      ]
+    },
+    "progress": {
+      "name": "a progress question",
+      "ask": "answer how the work is going",
+      "strong": [
+        "^\\s*(so,? )?how'?s (it|everything|the [\\w -]{1,30}?) going\\b",
+        "\\bhow (far|long|close)\\b",
+        "\\bwhere are (we|you)( (on|with|at))?\\b",
+        "\\b(status|progress|eta|any update|update me)\\b",
+        "\\bwhat'?s (left|remaining|next on your list)\\b",
+        "\\bwhat are you (doing|working on|up to)\\b",
+        "\\bare (you|we) (done|finished|nearly there|close)\\b",
+        "^\\s*(is|are|did|has|have) (it|you|they|the [\\w -]{1,30}?) (done|finished|ready|passing|green|working|merged|deployed|complete|failing)( yet)?\\b"
+      ],
+      "weak": [
+        "\\byet\\s*\\?\\s*$"
+      ]
+    }
+  },
+  "answers": {
+    "$comment": "A reply to the agent's own question or an approval: not a change to the work, so nothing is said.",
+    "full": "^\\s*(yes|yeah|yep|yup|y|no|nope|n|ok|okay|k|sure|go|go ahead|proceed|continue|carry on|keep going|sounds good|looks good|lgtm|approve|approved|agree|agreed|correct|right|exactly|thanks|thank you|great|perfect|fine|do it|ship it|both|neither|option [\\w-]+|the (first|second|third|last|other) (one|option)|\\d{1,2})\\s*[.!]*\\s*$",
+    "strong": [
+      "\\b(looks good|sounds good|lgtm|go ahead|approved?|ship it|that works|that'?s fine|perfect|great work|nice work)\\b",
+      "^\\s*(yes|yeah|yep|ok|okay|sure)\\b[,.!]"
+    ]
+  },
+  "moves": {
+    "back": ["\\b(go|going|come|move|step|head) back to (the )?(?P<t>[\\w -]{3,40})", "\\b(return to|revisit|reopen) (the )?(?P<t>[\\w -]{3,40})", "\\bback to (the )?(?P<t>[\\w -]{3,40}?) (stage|step)\\b"],
+    "redo": ["\\b(redo|re-do|regenerate|rewrite|rerun|re-run|start over on|do over) (the )?(?P<t>[\\w -]{3,40})", "\\bdo (the )?(?P<t>[\\w -]{3,40}?) (again|over)\\b"],
+    "skip": ["\\b(skip|leave out|bypass) (the )?(?P<t>[\\w -]{3,40})", "\\bwe don'?t need (the |a )?(?P<t>[\\w -]{3,40}?) (stage|step)\\b"],
+    "jump": ["\\b(jump|skip ahead|go straight|fast[- ]forward|move on|go ahead|proceed) (straight )?to (the )?(?P<t>[\\w -]{3,40})"]
+  },
+  "stage_words": {
+    "$comment": "Words a person uses for a stage, mapped to the words in the stage's own name.",
+    "reqs": "requirements", "requirement": "requirements", "spec": "requirements", "stories": "user-stories", "story": "user-stories",
+    "nfr": "nfr", "nfrs": "nfr", "non-functional": "nfr", "tests": "test", "testing": "test", "test cases": "test", "qa": "test",
+    "code": "code-generation", "coding": "code-generation", "implementation": "code-generation", "build": "build",
+    "deploy": "deployment", "deployment": "deployment", "release": "deployment", "infra": "infrastructure", "architecture": "design",
+    "mockups": "mockups", "ui": "mockups", "screens": "mockups", "price": "pricing", "deck": "draft", "slides": "draft"
+  }
+}
