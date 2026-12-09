@@ -80,8 +80,15 @@ def lint(cfg: dict, cases: list[dict]) -> list[str]:
     return errs
 
 
+def _runner(first: str) -> str:
+    """The program's name as RUNNERS knows it: the last part of a path, on Windows without .exe or .cmd (python.exe,
+    npx.cmd), so the interpreter running the Studio is allowed there as it is everywhere else."""
+    name = first.replace("\\", "/").rsplit("/", 1)[-1]
+    return name[:-4].lower() if name.lower().endswith((".exe", ".cmd")) else name
+
+
 def _adapter_ok(cmd: list[str], proj: Path) -> None:
-    if not cmd or Path(cmd[0]).name not in RUNNERS:
+    if not cmd or _runner(cmd[0]) not in RUNNERS:
         raise SystemExit(f"The adapter must start with one of: {', '.join(RUNNERS)}. Got: {cmd[:1]}")
     d = guard.decide("Bash", {"command": " ".join(cmd)}, proj)
     if d.action:
