@@ -55,16 +55,46 @@ def fingerprint(files: dict[str, str | None]) -> str:
     return hashlib.sha256("".join(f"{p}\0{s or '-'}\n" for p, s in sorted(files.items())).encode("utf-8")).hexdigest()
 
 
+def as_stored(top: Path, paths: list[str]) -> dict[str, bytes]:
+    """Each file's bytes as `git add` would store them. Git can keep LF in the repository and write CRLF to the work
+    tree (core.autocrlf, as Git for Windows sets it, or .gitattributes), so a receipt hashes the stored form: an
+    approval made on any machine then matches the commit on every machine. If git cannot say, the bytes on disk."""
+    raw = {p: (top / p).read_bytes() for p in paths}
+    if not paths:
+        return raw
+    try:
+        h = subprocess.run(["git", "hash-object", "-w", "--stdin-paths"], cwd=str(top), input="\n".join(paths) + "\n",
+                           capture_output=True, text=True, encoding="utf-8", timeout=120)
+        oids = h.stdout.split() if h.returncode == 0 else []
+        if len(oids) != len(paths):
+            return raw
+        c = subprocess.run(["git", "cat-file", "--batch"], cwd=str(top), input=("\n".join(oids) + "\n").encode("ascii"),
+                           capture_output=True, timeout=120)
+        if c.returncode != 0:
+            return raw
+        out, buf, i = {}, c.stdout, 0
+        for p in paths:                                                # each: "<oid> blob <size>\n<bytes>\n"
+            nl = buf.index(b"\n", i)
+            head = buf[i:nl].split()
+            if len(head) != 3 or head[1] != b"blob":
+                return raw
+            size = int(head[2])
+            out[p] = buf[nl + 1:nl + 1 + size]
+            i = nl + 2 + size
+        return out
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return raw
+
+
 def covered(proj: Path, base: str = "") -> dict[str, str | None]:
-    """The files an approval covers: each changed since BASE (or every file, with no base), committed or not."""
+    """The files an approval covers: each changed since BASE (or every file, with no base), committed or not, hashed as
+    git stores it."""
     top = _top(proj)
     changed = _lines(git(top, "diff", "--name-only", base, timeout=60)) if base else _lines(git(top, "ls-files", timeout=60))
     changed += _lines(git(top, "ls-files", "--others", "--exclude-standard", timeout=60))
-    out = {}
-    for p in sorted({p for p in changed if _ours(p)}):
-        f = top / p
-        out[p] = _sha(f.read_bytes()) if f.is_file() else None
-    return out
+    paths = sorted({p for p in changed if _ours(p)})
+    stored = as_stored(top, [p for p in paths if (top / p).is_file()])
+    return {p: _sha(stored[p]) if p in stored else None for p in paths}
 
 
 def receipt(proj: Path, led: dict, gate: str, by: str) -> dict:

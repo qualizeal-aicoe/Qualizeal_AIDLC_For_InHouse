@@ -79,8 +79,9 @@ example) and leaves the gating to AWS's engine.
 ## Proof of what was approved
 
 Each approval also records a receipt: the commit the work stood on, and the SHA-256 of each file the approval covers,
-which is every file changed since the run began, committed or not (a deleted file is recorded as deleted). The
-receipt goes to the audit chain on this machine and to `docs/reviews/receipts.jsonl`, which is committed with the
+which is every file changed since the run began, committed or not (a deleted file is recorded as deleted). Each file
+is hashed as git stores it, so an approval made where git writes CRLF to disk (Git for Windows) matches the commit
+on any machine. The receipt goes to the audit chain on this machine and to `docs/reviews/receipts.jsonl`, which is committed with the
 work. The guard refuses an agent's edit to that file.
 
     qz attest                         the last commit: each file it changed, approved as it landed or not

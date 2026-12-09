@@ -15,8 +15,9 @@ ahead; it now shows AWS ahead on two of 22.
 
 - **Review receipts.** `qz gate approve` records, beside the approval, the commit the work stood on and the SHA-256
   of each file changed since the run began, committed or not (a deletion as a deletion), on the audit chain and in
-  `docs/reviews/receipts.jsonl`, one line per receipt with its own digest. The guard refuses an agent's write, edit or
-  shell redirection into that file (QZ-WR-PATH, QZ-RECORDS-WRITE); `git add` of it passes.
+  `docs/reviews/receipts.jsonl`, one line per receipt with its own digest. Each file is hashed as git stores it, so an
+  approval made where git writes CRLF to disk (Git for Windows) matches the commit on any machine. The guard refuses
+  an agent's write, edit or shell redirection into that file (QZ-WR-PATH, QZ-RECORDS-WRITE); `git add` of it passes.
 - **`qz attest [COMMIT] [--base REV] [--gate]`**: each file the commit changed is approved as it landed, changed after
   approval, not reviewed, or untrusted (named only by an altered receipt), with the gate, who approved, when, and
   whether the receipt came from this machine's chain or the repository. A fresh clone, or CI, attests from the

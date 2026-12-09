@@ -64,6 +64,16 @@ def test_a_reviewed_change_lands_as_approved(proj):
     assert events[-2:] == ["GATE_APPROVED", "REVIEW_RECEIPT"]
 
 
+def test_an_approval_where_git_writes_crlf_matches_the_commit(proj):
+    git(proj, "config", "core.autocrlf", "true")                       # as Git for Windows sets it: CRLF on disk, LF stored
+    led = run(proj)
+    (proj / "README.md").write_bytes(b"# Refunds\r\n\r\nExports the day's refunds.\r\n")
+    assert W.approve(proj, led, "requirements", "Approved as written")["ok"]
+    commit(proj)
+    assert A.attest(proj)["ok"], A.attest(proj)["files"]
+    assert A.as_stored(proj, ["README.md"])["README.md"] == b"# Refunds\n\nExports the day's refunds.\n"
+
+
 def test_a_file_edited_after_approval_and_one_nobody_reviewed_are_named(proj):
     led = run(proj)
     (proj / "README.md").write_text("# Refunds\n\nExports the day's refunds.\n", encoding="utf-8")
