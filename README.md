@@ -419,11 +419,15 @@ a playbook, with this video and the others.
 
 Run on 10 December 2026 for 1.15.0, here in a Linux sandbox before its pull request; CI runs all of it again on
 Windows, Linux and macOS:
-- **The Studio's tests**: 801 passed and 7 skipped (the two that need the internal pricing workbook, the tuning run that
-  needs DSPy, one that needs onnxruntime, and the guide's three, which ran on their own: 8 of 8). 35 are new, in one file: personal
-  accounts refused in setup, the doctor and the guard, a message trailer that names someone else not taken for the
-  author, the admin pack's deny and its new step, the daily plan's rules and its scheduled prompt, and a deck built in
-  a folder holding only the office skill's files.
+- **The Studio's tests**: 812 passed and 7 skipped (the two that need the internal pricing workbook, the tuning run that
+  needs DSPy, one that needs onnxruntime, and the guide's three, which ran on their own: 8 of 8). 46 are new, in two files.
+  35 cover personal accounts refused in setup, the doctor and the guard, a message trailer that names someone else not
+  taken for the author, the admin pack's deny and its new step, the daily plan's rules and its scheduled prompt, and a
+  deck built in a folder holding only the office skill's files. 11 build a SOW for an invented build-and-run client: the
+  client's name spaced, the escalation lines, the milestone bars, the loading totals, fixed fees with a monthly line,
+  sections added and added into, no repeated link targets or paragraph ids, the contents list matching the headings,
+  page numbers read from a rendered copy, and settings in the order Word checks. That SOW also passed the Word schema
+  check against the template with no new errors, and the client-voice check.
 - **The guard's red-team**, 216 of 216, 9 cases new. The Studio's own evals: tool 320 of 320, response 9 of 9, outcome
   13 of 13. The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context,
   7,975 tokens.

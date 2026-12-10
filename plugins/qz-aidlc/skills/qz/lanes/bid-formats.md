@@ -24,3 +24,11 @@ Keys: `client`, `title`, `prepared_by`, `date`, `term`, `effective_date`, `msa_d
 `in_scope` [], `out_of_scope` [], `approach_heading`, `approach` [], `phases` [{phase, activities, deliverables}],
 `milestones` {rows: [{phase, months: [1, 2]}]}, `team` [{role, responsibilities}], `escalation` [{level, name, designation, contact}],
 `commercial_model` ("T&M" or "Fixed"), `fixed_services` [{service, location, total}], `platform_clause` ("omit" by default).
+For work that is not a testing service, priced by phase without a pricing run: `loading` [{role, location, months: [0.5, 1]}]
+fills the resource plan and its monthly totals; a `fixed_services` total may be text ("$5,000 per month") with `fixed_total`
+as the written total; `escalation_text`, `payment_terms`, `cost_escalation` and `dependencies` [] replace the template's
+lines; `assumptions` [{title, items}] replaces its groups; `extra_sections` [{title, bullets, table: {columns, rows}}]
+adds sections before the commercials, and `into: "<existing Heading 2>"` adds that content to an existing section with no
+heading of its own; `replace` {old: new} fixes any other template wording; `client_logo` is a path to the client's own
+logo (ask for it; never draw one). The contents list is rewritten from the finished headings; `toc_pages` {heading:
+page} sets its page numbers, which Word also refreshes on opening. Milestones are drawn as shaded bars, as in the template.

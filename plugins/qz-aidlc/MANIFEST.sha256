@@ -1,7 +1,7 @@
 d49600c7993acc118e8eb11f42f96f7fc39c993bbc34322c47aab1986086a514  skills/qz/SKILL.md
 6ae93ac11727f3fd66f756cab6b99bbb8f7c9e4754b58226f36efcfcfa9f1760  skills/qz/lanes/architect.md
 ed173078841315036ef32f1a6f1529d05dfb3bad16e7c7e9c0e320a2ac1bc0ed  skills/qz/lanes/audit.md
-1aabf3692d417c33618765f7775762835ae8666368a755945aa12ea6c4d0fa14  skills/qz/lanes/bid-formats.md
+fe071f9fd119d26e8682c12dad4fd51fafb9cc68c965440dbed17f6b1261ce5b  skills/qz/lanes/bid-formats.md
 9086306554a7977cbf947d9c606efb7b6b0eaeaf3af59a6d1e6d0d97ed0541ae  skills/qz/lanes/bid.md
 f57247907181b49c4a79a79598c21df1170369bb17d6466a5d8a774c3083543e  skills/qz/lanes/build.md
 f62a7d96b7c9ed914793cfc3976c34ff24a6a87cb7dcf37b6fc1e30952a50caf  skills/qz/lanes/deck.md
@@ -193,7 +193,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  lib/qz/bid/__i
 9a9195331ca8e02f3661bf62ac646d27283022d38f54ec8cc8c48cbaa414ff4f  lib/qz/bid/cli.py
 396ce0270143e54b62ff3f088a76f3aea18cec95f488bd4087cfb556da74dce5  lib/qz/bid/deck.py
 13545507caccc99b0cc3122ec7342f1ccb230715955f26d43aff47e96b89d345  lib/qz/bid/pricing.py
-9e8c568775c4514359760028eb8a16dc85e5e64109d47980cde496442c04d31c  lib/qz/bid/sow.py
+b61dd22527f396beb0a5ec9c8c30440a4432ac494febdcb9d95d60bad6892a20  lib/qz/bid/sow.py
 9a0958c9afc942409217b3c4caf538e72aea2de8889658676f88a802ffa78e67  lib/qz/bid/voice.py
 f3bf65205c273182ad7a8a1f7d28010ee1ba58252a1fc1b02d0eed62d7b02ae6  lib/qz/bid/xlsm_patch.py
 bf6f206edeb8b945d8c70130b1ea4044a1eec485e58be1fa6d1f01cd3717ff85  lib/qz/board.py

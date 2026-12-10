@@ -30,6 +30,21 @@ works with QualiZeal accounts only.
   Code, where no one's own settings can undo it, and its rollout has a new step: keep Gmail and Google Calendar off for
   the Claude organisation, add Microsoft 365, and turn off forking of private repositories in QualiZeal's GitHub
   organisations. The copy everyone installs has no exception switch.
+- **A SOW for any engagement, not only testing.** The SOW template was written for testing services. A build-and-run
+  job priced by phase is now described by its content alone: the resource plan without a pricing run, fixed fees with
+  a monthly line, the escalation lines, payment terms, cost escalation, assumption groups, dependencies, and new
+  sections before the commercials or added to an existing one (`skills/qz/lanes/bid-formats.md` lists the keys).
+
+### Fixed
+
+- In the SOW, the contents list kept the template's own headings ("Testing Approach") until Word refreshed it: it is
+  now written from the finished headings, each linked to its section. The client's name ran into the next word where
+  the template left no space ("Clientto resolve"). Copied headings, rows and month columns repeated their original's
+  link targets and paragraph ids. The milestone plan marked every phase in month 1 and used dots; it now draws each
+  phase as a shaded bar over its own months, as the template does. Cells filled from an empty template cell lost the
+  template's font. Added sections took the look of the first heading in the file, not their neighbours'; a heading
+  could be left alone at the foot of a page and a short table split across two. Settings the builder added to a
+  paragraph, a cell or the document were out of the order Word checks.
 
 ### Changed
 
