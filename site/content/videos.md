@@ -5,7 +5,7 @@ a real browser on the pages they built. Nothing in them is drawn, mocked or repl
 so it works in a meeting room and on a phone. The overview first is the exception, and says so: an animation. The
 real-run videos and the release video are made another way, and say so too: from pictures of the real pages as they
 are, with the cuts between pages, the zoom on a part of a page and the scroll between two points of it added in the
-edit.
+edit. Those five are narrated by a person, and their captions carry the same lines.
 
 ## AI-DLC in two minutes
 
@@ -55,6 +55,9 @@ and on Windows; 9 of 9 acceptance cases, with 20 of 20 steps evidenced.
 !!! note "What these are not"
     They are not live screen recordings: a page is shown as a picture, and nothing on it is redrawn. The run's Jira
     project and repository are QualiZeal's own demo ones and are private, so the videos are the record others can see.
+    The narration was recorded afterwards, read line by line, and tidied: false starts and repeated words are cut,
+    long pauses are shortened, the room's steady background noise is filtered out and the loudness is evened. No word
+    is synthesised or moved. Where the voice and a caption differ by a word, the caption is the line as written.
 
 ## How the Studio releases itself
 

@@ -70,6 +70,10 @@ def test_the_guide_builds_strictly(tmp_path):
         assert f'media/{name}.mp4' in video and f'media/{name}.vtt' in video
         assert (out / "media" / f"{name}.mp4").stat().st_size > 100_000
         assert (out / "media" / f"{name}.vtt").read_text(encoding="utf-8").startswith("WEBVTT")
+    # The real-run videos and the release video are narrated: each carries a sound track, and says so in its record.
+    for name in ("studio-release", "real-run-design", "real-run-build", "real-run-tests", "real-run-record"):
+        assert b"mp4a" in (out / "media" / f"{name}.mp4").read_bytes(), f"{name}: no sound track"
+        assert json.loads((out / "media" / f"{name}.json").read_text(encoding="utf-8")).get("narrated") is True, name
     page = (out / "playbooks" / "fullstack-demo.html").read_text(encoding="utf-8")
     assert "<title>A full-stack demo, with its tests" in page
     assert 'aria-label="On this page"' in page and 'href="#on-github"' in page
