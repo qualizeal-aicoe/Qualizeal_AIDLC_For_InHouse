@@ -16,6 +16,14 @@ reads it before asking anything, so nobody is asked twice for the same standard 
 - travel: billed at actuals when the client asks for travel
 - currency: US dollars, excluding taxes
 
+## Legal positions
+Read by the legal screen. A certification listed here may be claimed in a SOW; any other is flagged RED.
+- certification: <ISO/IEC 27001> | <certificate number> | <valid to>
+- legal_decider: <name> | <role>
+- governing_law: <as in the MSA, for example the State of Texas>
+- claim_line: on
+- claim_text: <leave out to use the standard "reviewed against" line>
+
 ## People
 | Name | Role | E-mail | Phone |
 |---|---|---|---|

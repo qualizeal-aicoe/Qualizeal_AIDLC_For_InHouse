@@ -5,9 +5,12 @@
 Builds the SOW on the template, sets the contents list's page numbers from a rendered copy (when LibreOffice is
 there), and checks it: Word's schema order, every "section N" reference, template leftovers, the client's name
 run into the next word, mixed US and UK spelling, and the client-voice check (no rate card, cost, pay, margin,
-secret, or a figure from the pricing workbook that the client has not seen). Writes W/out/<name>.docx and .pdf,
-and W/out/preview-N.jpg (four pages each) to look at once. Prints a short summary with the open items for the
-team's note. Exit code 1 when a check fails: fix content.json and build again, never the .docx by hand.
+secret, or a figure from the pricing workbook that the client has not seen). Then the legal screen (legal.py)
+runs on the result: while a RED item is open the SOW is not ready to send, and only a named person decides one.
+When the work includes AI, no RED is open and the team's positions allow it, a one-line "reviewed against" note goes
+into the Work Compliance assumptions. Writes W/out/<name>.docx and .pdf, W/out/preview-N.jpg (four pages each) to
+look at once, and W/legal/legal-review.md. Exit code 1 when a check fails (fix content.json and build again, never
+the .docx by hand), 2 when built but a RED legal item is open.
 """
 from __future__ import annotations
 
@@ -21,10 +24,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import legal  # noqa: E402
 import sow  # noqa: E402
 import voice  # noqa: E402
 
 BUNDLED_TEMPLATE = HERE.parent / "assets" / "QZ_SOW_Template.docx"
+CLAIM_LINE = ("Before signature, QualiZeal reviewed this engagement against applicable AI laws, including the European Union "
+              "Artificial Intelligence Act (EU AI Act), and against recognized AI standards: the National Institute of Standards and "
+              "Technology (NIST) AI Risk Management Framework and ISO/IEC 42001. This review is not a certification.")
 UK_US = [("licence", "license"), ("organis", "organiz"), ("authoris", "authoriz"), ("prioritis", "prioritiz"), ("minimis", "minimiz"),
          ("optimis", "optimiz"), ("fulfilment", "fulfillment"), ("artefact", "artifact"), ("behaviour", "behavior"), ("catalogue", "catalog"),
          ("utilis", "utiliz"), ("recognis", "recogniz"), ("summaris", "summariz"), ("centre", "center"), ("programme", "program")]
@@ -98,6 +105,19 @@ def checks(docx: Path, content: dict, forbidden: set[str]) -> tuple[list[str], l
     return fails, warns, list(dict.fromkeys(open_items))
 
 
+def claim_line(content: dict, line: str) -> bool:
+    """Add the 'reviewed against' line to the Work Compliance assumptions; False where the content has no assumptions."""
+    groups = content.get("assumptions")
+    if not groups:
+        return False
+    g = next((x for x in groups if re.search(r"work compliance", x.get("title", ""), re.I)), None)
+    if g is None:
+        groups.append({"title": "Work Compliance:", "items": [line]})
+    elif line not in g["items"]:
+        g["items"].append(line)
+    return True
+
+
 def preview(pdf: Path, out_dir: Path) -> list[Path]:
     if not shutil.which("pdftoppm"):
         return []
@@ -160,6 +180,16 @@ def main(argv=None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     docx = out_dir / f"{name}.docx"
     sow.build(tpl, content, None, docx)
+    std = legal.standards_text(work, None)
+    pre = legal.apply(legal.screen(docx, "sow", std), legal.decisions(legal.legal_dir(work, docx)))
+    pos = pre["positions"]
+    line_note = ""
+    if pre["ai"] and pos.get("claim_line", "on").lower() != "off":
+        if pre["open_red"]:
+            line_note = "the 'reviewed against' line waits until every RED item is decided"
+        elif claim_line(content, pos.get("claim_text") or CLAIM_LINE):
+            sow.build(tpl, content, None, docx)
+            line_note = "the 'reviewed against' line is in Work Compliance"
     pages = None if a.no_render else _render(docx)
     if pages is not None:
         for _ in range(2):                                   # the second pass settles a page that moved
@@ -185,7 +215,17 @@ def main(argv=None) -> int:
             print(f"  - {o}")
     if sheets:
         print("Look once at: " + ", ".join(str(s) for s in sheets))
-    return 1 if fails else 0
+    res = legal.run(docx, work, "sow", std)
+    print("\n".join(legal.summary(res)))
+    if line_note:
+        print(f"  {line_note}")
+    if fails:
+        return 1
+    if res["open_red"]:
+        print(f"NOT READY TO SEND: {len(res['open_red'])} RED open. Ask the person; a named person decides each one "
+              "(legal.py --decide ID --by NAME --said WORDS), or fix the text, then build again.")
+        return 2
+    return 0
 
 
 if __name__ == "__main__":

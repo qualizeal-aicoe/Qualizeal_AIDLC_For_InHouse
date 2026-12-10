@@ -178,7 +178,8 @@ def test_a_release_builds_from_the_repository_with_its_own_notes(tmp_path):
         sk = z.namelist()
         md = z.read("qz-sow/SKILL.md").decode("utf-8")
     assert {"qz-sow/SKILL.md", "qz-sow/scripts/prep.py", "qz-sow/scripts/build.py", "qz-sow/assets/QZ_SOW_Template.docx",
-            "qz-sow/examples/kestrel/Kestrel_RFP_Response.docx"} <= set(sk)
+            "qz-sow/examples/kestrel/Kestrel_RFP_Response.docx", "qz-sow/scripts/legal.py", "qz-sow/scripts/law-register.json",
+            "qz-sow/references/legal-screen.md"} <= set(sk)
     assert "disable-model-invocation" not in md and md.startswith("---\nname: qz-sow\n")
     assert not [n for n in sk if "__pycache__" in n or n.endswith(".pyc")]
 

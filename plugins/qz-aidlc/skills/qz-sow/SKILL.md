@@ -1,7 +1,7 @@
 ---
 name: qz-sow
-description: Make or revise a QualiZeal statement of work (SOW) from an RFP response and a proposal or defence deck, on the SOW template. Checks every input first and asks for all that is missing in one message, then builds once. Use when asked for a SOW.
-argument-hint: "[files or folder] | revise <what> | check"
+description: Make or revise a QualiZeal statement of work (SOW) from an RFP response and a proposal or defence deck, on the SOW template, then screen it for contract and AI-law risk. Checks every input first and asks for all that is missing in one message, then builds once. Use when asked for a SOW, or to screen a SOW, proposal or RFP answer before it goes out.
+argument-hint: "[files or folder] | revise <what> | check | legal <file>"
 disable-model-invocation: true
 ---
 # SOW from a proposal and a deck · ready first, then one build
@@ -67,16 +67,33 @@ nowhere, a template leftover, or Word-schema disorder. Fix `content.json` and bu
 Look at the `preview-*.jpg` images once (four pages each); fix layout through the content (shorter cell text, `into`
 an existing section instead of a new one).
 
+**The legal screen runs last, by itself** (`legal.py`, no model; what it checks: `references/legal-screen.md`). It
+prints RED, AMBER and one list of questions. Exit code 2 means built but **not ready to send**: a RED item is open.
+- Fix what the text should not say (a guarantee, an accuracy promise, a claim nobody can prove) in `content.json`.
+- Ask the rest in one message, with the AMBER questions. A RED item that stays is a **named person's decision**: record
+  it only after the person answers, with their name and their own words:
+  `python scripts/legal.py W/out/<file>.docx --work W --decide RED-... --by "<their name>" --said "<their words>"`.
+  You never decide a RED item, never put your own name or words there, and never reword theirs. AMBER answers are
+  recorded the same way. Then build again.
+- When the work includes AI and no RED is open, build adds one "reviewed against" line to Work Compliance (the team
+  can turn it off in its standards file). It never says "compliant" or "certified".
+
 ## 6. Hand over
-Give the person the .docx (and the .pdf) and, in the reply, a short note for the team: the sources used, the
-decisions taken (and who took them), and the open items build listed. It goes to the team for review; never send
+Give the person the .docx (and the .pdf), `W/legal/legal-review.md`, and, in the reply, a short note for the team: the
+sources used, the decisions taken (and who took them), the open items build listed, and the legal screen's result
+(RED and AMBER open, each decision with its person). A SOW with a RED open goes as a draft, said so in the first line. It goes to the team for review; never send
 it to the client or anyone else.
 
 **Revise** (`revise <what>`): edit `content.json`, run `build.py`. Run prep again only when an input file changed.
 **Check** (`check`): run prep on what is there and report the checklist; build nothing.
+**Legal** (`legal <file>`): screen any SOW, proposal or RFP answer on its own:
+`python scripts/legal.py FILE [--kind proposal] [--standards <the team's standards file>]`. Read its screen and ask its
+questions in one message; read the document only through `--find`.
 
 ## Never
 - Draw, fetch or remake a logo: ask for the client's own file, or "no logo" (the cover then shows the name).
 - Guess a figure, a date, a name or a contact: ask, in the one message.
 - Put a rate card, cost, pay rate or margin in the SOW; the pricing workbook only feeds the check.
 - Open or paste whole source files into the conversation; prep and `--find` read them.
+- Decide a legal RED item, or call the screen legal advice. It is a basic screen; RED goes to a named person, and to
+  counsel when in doubt.

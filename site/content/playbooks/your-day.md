@@ -68,7 +68,7 @@ Reply with a number and Claude drafts an answer for you to send yourself.
 - **It works with your QualiZeal account only.** If the connected account is not @qualizeal.com, it stops before
   reading anything. It never uses Gmail, Google Calendar or any other personal account, even when one is connected.
 
-## Turn it off, any time
+## Stop it or turn it off, any time
 
 `/qz-aidlc:qz-day off` deletes the scheduled task. You can also delete it yourself: **Scheduled** > **QualiZeal daily
 plan** > **Delete**, or **Pause** it to come back to later. Nobody asks why.

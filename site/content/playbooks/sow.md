@@ -23,8 +23,11 @@ included, then builds once.
 4. **Checked before you see it.** The build fails on a rate card, a cost, a pay rate or a margin in the text, a figure
    from the pricing workbook the client has not seen, a "section 3.6" that points nowhere, template wording left
    behind, or anything Word would report as damaged. Claude fixes the content and builds again.
-5. **For the team's review.** You get the Word file, a PDF and a short note: the sources, the decisions and who made
-   them, and what is still open. Nothing is sent to the client.
+5. **Screened for legal risk.** The [legal screen](legal.md) runs on the result: a guarantee, an accuracy promise, a
+   certification nobody listed or a missing MSA date is RED, and the SOW is not ready to send until the text is fixed
+   or a named person decides. Its questions join the one message.
+6. **For the team's review.** You get the Word file, a PDF, the legal record and a short note: the sources, the
+   decisions and who made them, and what is still open. Nothing is sent to the client.
 
 ![Prep on the sample bid: what it found, what is missing, and the one message](../media/sow-prep.jpg)
 
@@ -49,6 +52,8 @@ date, the standard terms, and which run fee to use: the document says $26,400 a 
 The skill carries an invented bid, Kestrel Freight, under `examples/kestrel`: an RFP response, a defence deck and a
 logo. Attach the two files without the logo and ask for a SOW. It stops and asks four things. Answer them (the
 logo, "MSA dated March 3, 2025", "use the standard terms", "the deck's $2,000 a month") and it builds a 10-page SOW.
+The legal screen then flags one RED item on purpose, an accuracy figure for the AI drafts, and asks two
+questions; a named person decides the RED item and the next build is ready to send.
 
 ## Limits
 

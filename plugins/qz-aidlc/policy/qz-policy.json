@@ -761,6 +761,13 @@
       "message": "Confirming the EU AI Act class is a named person's decision. A person runs it; an agent does not."
     },
     {
+      "id": "QZ-ASK-LEGAL",
+      "tool": "shell",
+      "flags": "i",
+      "match": "\\blegal\\.py\\b[^\\n]*--decide\\s+[\"']?RED-",
+      "message": "Clearing a RED item in the legal screen is a named person's decision: the person approves this, and --by and --said carry their name and their own words. An agent never decides one."
+    },
+    {
       "id": "QZ-ASK-AUTONOMY",
       "tool": "write",
       "flags": "i",

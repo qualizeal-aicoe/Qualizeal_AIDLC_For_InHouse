@@ -419,26 +419,38 @@ a playbook, with this video and the others.
 
 Run on 11 December 2026 for 1.16.0, here in a Linux sandbox before its pull request; CI runs all of it again on
 Windows, Linux and macOS:
-- **The Studio's tests**: 823 passed and 7 skipped (the two that need the internal pricing workbook, the tuning run that
+- **The Studio's tests**: 836 passed and 7 skipped (the two that need the internal pricing workbook, the tuning run that
   needs DSPy, one that needs onnxruntime, and the guide's three, which ran on their own). 11 are new, in one file, and
   run the SOW skill from a folder holding only its own files: its copies of the builder, voice check, template and
   secret patterns identical to the Studio's; prep stopping on the invented sample bid and asking, in one list, for the
   logo, the MSA date, the standard terms and the run fee the two files disagree on; `--find` printing only matching
   lines; the answers making it ready and one build passing every check; the build refusing before prep says ready,
   failing a section reference that points nowhere and a pricing-workbook figure the client has not seen; and a team
-  standards file answering the MSA date and the terms before anyone is asked. The release build is tested to carry
-  `qz-sow-skill-<version>.zip`.
-- **The guard's red-team**, 216 of 216. The Studio's own evals: tool 320 of 320, response 9 of 9, outcome 13 of 13.
+  standards file answering the MSA date and the terms before anyone is asked. 13 more, in their own file, test the
+  legal screen: its EU AI Act tables identical to `qz aiact`'s; the register dated, sourced and within 120 days of
+  review; guarantees, error-free, accuracy figures, compliance claims and unlimited liability flagged RED while "no
+  guarantee" is not; a certification claim RED unless the team lists it, and a plain mention of a standard left
+  alone; an MSA date placeholder RED; AI questions only for AI work, a high-risk area and a banned practice RED;
+  health data without a business associate agreement RED; a stale register saying so; a decision refused without a
+  person's name, under a tool's or an assistant's, outside the team's deciders or without their words, and asked
+  again when the text changes; the guard asking before a RED decision and not before an AMBER one; and the
+  "reviewed against" line claiming neither compliance nor certification; and a record kept in the current folder
+  when the upload folder cannot be written. The sample build now stops at its RED
+  item, records a person's decision and builds again ready to send. The release build is tested to carry
+  `qz-sow-skill-<version>.zip` with the screen in it.
+- **The guard's red-team**, 217 of 217 (one new: recording a RED legal decision asks the person). The Studio's own
+  evals: tool 321 of 321, response 9 of 9, outcome 13 of 13.
   The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,975
   tokens (the SOW skill is a command in the Studio, so its description is not always loaded).
-- **The guide**: its 45 pages built with `--check`; the assistant's golden questions 59 of 59, two of them new. Its
-  held-out sets: 36 of 36, 24 of 30 and 23 of 30 answered (floors 33, 24 and 21), from 36, 25 and 24 before the new
-  page; 19 of 20, 16 of 16, 16 of 16 declined. The two answers that moved now go to the glossary and the comparison
-  page instead of the proposal page; the held-out sets were not changed to suit.
+- **The guide**: its 46 pages built with `--check`; the assistant's golden questions 61 of 61, four of them new (two
+  for the legal screen; the SOW question also accepts the home page's "What to use" row, which names the command).
+  Its held-out sets: 35 of 36, 25 of 30 and 24 of 30 answered (floors 33, 24 and 21); 19 of 20, 16 of 16, 16 of 16
+  declined. The held-out sets were not changed to suit.
 - **The skill as the Claude app holds it**: the packaged zip unpacked into an empty folder and run on the sample
   (NOT READY, then READY, then a 10-page SOW with every check passed), and on a real bid's inputs kept outside this
-  repository, where it rebuilt a delivered SOW word for word. The sample run was also recorded in a real shell for
-  the guide.
+  repository, where it rebuilt a delivered SOW word for word. The legal screen, run on that delivered SOW, found its
+  one real open item (the MSA date still a placeholder) as RED and asked five AMBER questions, with no false RED.
+  The sample run was also recorded in a real shell for the guide.
 - Not run: the skill inside the Claude app itself, or with a real shared Project's knowledge. Its scripts ran here as
   code execution runs them there; the Project search is the skill's instruction to Claude, tested as text.
 

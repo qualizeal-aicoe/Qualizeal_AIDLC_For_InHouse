@@ -136,7 +136,7 @@ comes back.
 | Answer questions from documents | `/qz-aidlc:qz-rag adapt hybrid ./handbook` | An assistant that cites its source and refuses what it must. [Playbook](playbooks/knowledge-assistant.md) |
 | Decide an architecture | `/qz-aidlc:qz-architect` and the problem | Requirements with numbers, scored options, diagrams, a review. [Playbook](playbooks/architecture.md) |
 | Prepare a proposal or answer an RFP | `/qz-aidlc:qz-bid` and the prospect | A deck, answers, a statement of work, pricing kept internal. [Playbook](playbooks/bid.md) |
-| Make a SOW from the RFP response and the deck | `/qz-aidlc:qz-sow`, or "make a SOW" in the Claude app | Every input checked first, everything missing asked in one message, then one checked build. [Playbook](playbooks/sow.md) |
+| Make a SOW from the RFP response and the deck | `/qz-aidlc:qz-sow`, or "make a SOW" in the Claude app | Every input checked first, everything missing asked in one message, then one checked build and a [legal screen](playbooks/legal.md). [Playbook](playbooks/sow.md) |
 | Make a pitch, status or architecture deck | `/qz-aidlc:qz-office` and what you need | A deck on the QualiZeal template, in Claude Code or the Claude app. [Playbook](playbooks/office.md) |
 | Write a status mail or minutes | `/qz-aidlc:qz-office` and what you need | A draft shaped for its reader, saved, never sent. [Playbook](playbooks/office.md) |
 | Start each working day with a plan (optional) | `/qz-aidlc:qz-day on` | At 10:00, 11:00 or your own time: meetings and what is waiting on you, from your QualiZeal mail and Teams. Read-only; `off` stops it. [Playbook](playbooks/your-day.md) |
@@ -242,6 +242,10 @@ Each release is signed. [The SHA-256 list](release:sums) lets you check a zip yo
   on the company template and checks it. [A SOW in one ask](playbooks/sow.md).
 - **For teams on the Claude app.** The same workflow is a skill a Team owner adds for everyone; it reads the team's
   standards from a shared Project before asking anything. Every release carries it as `qz-sow-skill-<version>.zip`.
+- **A legal screen on everything that goes out.** Each SOW is screened for contract and AI-law risk before the team
+  sees it, and any proposal or RFP answer can be: guarantees, accuracy promises, unlisted certifications, data terms
+  and the EU AI Act among the checks. A named person decides each RED item, and every decision is recorded. A basic
+  screen, not legal advice. [The legal screen](playbooks/legal.md).
 - **A sample bid to try first.** Kestrel Freight, an invented client with invented people and figures, comes with
   the skill.
 

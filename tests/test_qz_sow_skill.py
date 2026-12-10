@@ -87,11 +87,22 @@ def test_answers_make_it_ready_and_one_build_passes_every_check(alone):
     assert r.returncode == 0 and "READY" in r.stdout, r.stdout
     shutil.copy(SAMPLE / "content.json", alone / "w" / "content.json")
     b = _run("build.py", "--work", "w", "--no-render", cwd=alone)
-    assert b.returncode == 0, b.stdout + b.stderr
+    assert b.returncode == 2, b.stdout + b.stderr                           # built, but the sample's accuracy figure is a RED item
     assert "SOW build · OK" in b.stdout and "logo yes" in b.stdout
     assert "Priya Nair" in b.stdout                                         # her contact is the open item for the team's note
+    assert "NOT READY TO SEND: 1 RED open" in b.stdout and "RED-accuracy-promise-" in b.stdout and "not legal advice" in b.stdout
     docx = alone / "w" / "out" / "Kestrel_Freight_Inc_SOW_12012027_v1.0.docx"
     assert docx.exists()
+    rid = re.search(r"RED-accuracy-promise-\w{4}", b.stdout).group(0)
+    agent = _run("legal.py", str(docx), "--work", "w", "--decide", rid, "--by", "Claude", "--said", "fine", cwd=alone)
+    assert "name of the person" in agent.stdout and agent.returncode == 2
+    d = _run("legal.py", str(docx), "--work", "w", "--decide", rid, "--by", "Maya Rao",
+             "--said", "Keep it: a UAT target on the agreed sample cases, not a promise.", cwd=alone)
+    assert d.returncode == 0 and "decided by Maya Rao" in d.stdout, d.stdout
+    b = _run("build.py", "--work", "w", "--no-render", cwd=alone)
+    assert b.returncode == 0 and "reviewed against' line is in Work Compliance" in b.stdout, b.stdout
+    review = (alone / "w" / "legal" / "legal-review.md").read_text(encoding="utf-8")
+    assert "Maya Rao" in review and "a UAT target on the agreed sample cases" in review and "not legal advice" in review
     sys.path.insert(0, str(PLUG / "lib"))
     from qz.bid import voice
     assert not [f for f in voice.check(docx) if f["severity"] == "FAIL"]

@@ -6,7 +6,7 @@ Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are des
 ## 1.16.0 · 11 December 2026
 
 A SOW from an RFP response and a defence deck, in one ask, for the sales engineering team in the Claude app and for
-anyone in Claude Code.
+anyone in Claude Code, and a legal screen on everything that goes to a client.
 
 ### Added
 
@@ -26,19 +26,40 @@ anyone in Claude Code.
   the Studio's own; tests keep them identical.
 - **A sample bid.** Kestrel Freight, an invented client with invented people and figures, under the skill's
   `examples/kestrel`, and a guide page, "A SOW in one ask".
+- **The legal screen.** Every SOW build ends with a basic contract and AI-law screen (`scripts/legal.py`, no model),
+  and `/qz-aidlc:qz-sow legal <file>` screens a proposal or RFP answer. RED: guarantees, error-free or 100% promises,
+  an AI accuracy figure, unlimited liability, penalties, "compliant with", a certification not on the team's list, the
+  MSA date left as a placeholder, health data without a business associate agreement, EU AI Act Article 5 practices
+  and Annex III areas. AMBER: acceptance windows, data agreements, transfers, retention, human review of AI output,
+  the AI provider contract, training on client data, ownership of output, EU use, disclosure and marking, Texas and
+  Colorado AI laws. While a RED item is open the build exits 2, "not ready to send"; only a named person decides one
+  (`--decide ID --by --said`, in their own words), and tool or assistant names are refused. Every run writes
+  `legal-review.md`. What the screen knows is `law-register.json`, dated 11 December 2026 with sources and a review
+  date; its EU AI Act tables are the Studio's own (`qz aiact`), kept identical by a test. A guide page, "The legal
+  screen".
+- **A "reviewed against" line.** When the work includes AI and no RED item is open, the SOW's Work Compliance
+  assumptions say QualiZeal reviewed the engagement against applicable AI laws and recognized AI standards before
+  signature; never "compliant" or "certified". The team turns it off, or rewords it, in its standards file.
+- **Legal positions in the standards file**: certifications held (with number and expiry), who may decide legal items,
+  governing law, the "reviewed against" line.
 
 ### Changed
 
 - The client-voice check runs inside the Studio and on its own, with the guard's secret patterns beside it.
-- The bid lane points a SOW-only request to the new command.
+- The bid lane points a SOW-only request to the new command, and to the legal screen for proposals.
+- A new guard rule, QZ-ASK-LEGAL: recording a decision on a RED legal item asks the person first.
+- The client-voice check no longer asks for "ISO" and "IEC" to be expanded.
+- The Kestrel sample carries one accuracy figure on purpose, so the screen has a RED item to show.
 
 ### Known limits
 
 - Fees are matched across the two files by their usual names (phase 1, 2, 3, run, managed operations, support);
   Claude also reads every figure, but a fee under an unusual name needs a person's look.
 - A newer template that exists only as Project text cannot be built on: the .docx itself must be attached.
-- Adding the page moved two answers of the guide's assistant on its held-out questions: 24 of 30 (floor 24) and 23 of
-  30 (floor 21), from 25 and 24.
+- The legal screen is a basic screen, not legal advice. It reads words, not meaning: a risk in unusual wording can
+  pass and a harmless sentence can be flagged. It does not review the MSA or a contract a client sends, and the
+  register lists what else it does not cover (other US states, sector regulators, export control, employment law,
+  tax). After 11 March 2027 it says the register is due for review.
 
 ## 1.15.0 · 10 December 2026
 

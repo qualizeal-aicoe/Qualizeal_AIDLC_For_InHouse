@@ -79,14 +79,18 @@
   "extra_sections": [
     {"title": "Service Levels", "bullets": [
       "From go-live, QualiZeal monitors the desk, fixes faults, makes small changes under Kestrel's approval and sends a monthly report.",
-      "The availability target is 99.5% or more in business hours."
+      "The availability target is 99.5% or more in business hours.",
+      "The assistant's drafts are expected to reach 95% accuracy on the agreed sample cases in UAT."
     ], "table": {"columns": ["Priority", "Description", "Response", "Resolution"], "rows": [
       ["P1 (Priority 1)", "Critical outage", "1 hour", "4 hours"],
       ["P2 (Priority 2)", "A failed workflow", "4 hours", "1 business day"]
     ]}},
     {"title": "Security and Ownership", "bullets": [
       "The desk runs in Kestrel's own cloud account.",
-      "Kestrel owns the code, workflows and documents QualiZeal builds for it."
+      "Kestrel owns the code, workflows and documents QualiZeal builds for it.",
+      "Tools and materials QualiZeal had before this SoW remain QualiZeal's; Kestrel may use them as part of the desk.",
+      "The assistant's drafts can be wrong: an agent reviews and approves every update before it is sent.",
+      "Kestrel's data is not used to train AI models."
     ]}
   ],
   "commercial_model": "Fixed",
