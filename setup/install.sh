@@ -10,4 +10,4 @@ fi
 claude plugin marketplace add "$REPO" || echo "The marketplace is already added; continuing."
 claude plugin install qz-aidlc@qualizeal
 claude plugin install qz-console@qualizeal
-echo "Installed. Open Claude Code in any folder and run /qz-aidlc:qz-setup to finish (plan, usage reading, projects folder)."
+echo "Installed. Open Claude Code in any folder and run /qz-setup to finish (plan, usage reading, projects folder)."

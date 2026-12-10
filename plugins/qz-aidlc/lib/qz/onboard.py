@@ -146,9 +146,9 @@ def advice(d: dict) -> list[str]:
         tips.append(f"Claude Code {d['claude']} is older than {'.'.join(map(str, MIN_CLAUDE))}, which organisation plugin sync needs. Update Claude Code.")
     missing = [k for k, v in d["packages"].items() if not v and k != "playwright"]
     if missing:
-        tips.append("Python packages missing for decks, workbooks and documents: " + ", ".join(missing) + ". /qz-aidlc:qz-setup install adds them.")
+        tips.append("Python packages missing for decks, workbooks and documents: " + ", ".join(missing) + ". /qz-setup install adds them.")
     if not d["workspace_exists"]:
-        tips.append(f"Create the projects folder: {d['workspace']} (/qz-aidlc:qz-setup projects).")
+        tips.append(f"Create the projects folder: {d['workspace']} (/qz-setup projects).")
     if not d["gh"]:
         tips.append("The GitHub CLI is not installed: publishing uses the GitHub connector instead, which works the same way.")
     return tips
@@ -285,13 +285,13 @@ Claude app's chat that refusal is an instruction to Claude, not a lock. The lock
   one (both are user accounts), so this setting is the control.
 
 ## 5. Check it
-Ask one person to run `/qz-aidlc:qz-setup` in Claude Code. The first line names the plan, how they are signed in
+Ask one person to run `/qz-setup` in Claude Code. The first line names the plan, how they are signed in
 and whether the usage reading is on; `/status` shows the managed source in its Setting sources line.
 
 ## 6. People on their own plan (Pro, Max, Ultra)
 No admin step: in Claude, Customize > Plugins > Add marketplace `{repo}`, then install qz-aidlc and qz-console.
 On a laptop with Claude Code, the setup script in the repository's `setup/` folder does the same in one step.
-Then `/qz-aidlc:qz-setup` turns on the usage reading with their agreement.
+Then `/qz-setup` turns on the usage reading with their agreement.
 """
 
 

@@ -6,7 +6,7 @@ The third-party notice these sections mention became [CREDITS.md](../CREDITS.md)
 
 ## A vectorless RAG kit, hillclimbing and ideas from pstack (new in 0.10.0)
 
-**Vectorless RAG kit.** `qz build new vectorless-rag <folder>` (or `/qz-aidlc:qz-rag`) starts a knowledge assistant that
+**Vectorless RAG kit.** `qz build new vectorless-rag <folder>` (or `/qz-rag`) starts a knowledge assistant that
 answers from documents with citations and no vector database. It reads Markdown, HTML, Word and PDF into a tree of
 sections that keeps headings and pages, and ranks sections with SQLite FTS5 (BM25). It answers with the sentences
 that answer the question, cites document, section and page, and refuses when the handbook does not say. Access
@@ -29,7 +29,7 @@ Every attempt is a row in a decision log, whose cells cannot become spreadsheet 
 hillclimb starts, because its commands then run by themselves.
 
 **From pstack.** The conductor now copies a lane's steps into the task list word for word, and a skipped step stays,
-marked with why. `/qz-aidlc:qz-catchup` tells you what changed while you were away and lists every decision waiting
+marked with why. `/qz-catchup` tells you what changed while you were away and lists every decision waiting
 on you. The kit carries a project-local `/verify-rag` skill. `skills/qz/references/principles.md` holds twelve short
 engineering principles that lanes read when a step names one.
 
@@ -101,7 +101,7 @@ Not run here:
   it fails.
 - Format on edit ran with a stand-in formatter, not a real prettier, ruff or gofmt install.
 - **Nothing was run on Windows.** Git Bash's `/c/...` paths are handled in code and untested there; the first run on a
-  Windows laptop is `/qz-aidlc:qz-setup`.
+  Windows laptop is `/qz-setup`.
 - No status line in a live Pro, Max or Ultra session; no organisation sync; no Confluence or Figma write, and no Jira
   write but the demo stories; no live model call on any scaffold or agent.
 - Everything listed for earlier releases was not re-run unless a test covers it; the full suite passed.
@@ -131,7 +131,7 @@ ask, by file tool or by command, and folders listed under `references` in `.qz/c
 
 **Undo for a turn, including what commands changed.** Before and after each turn the Studio records the project
 folder in a git store of its own under `.qz/snapshots`; your repository's history, index and branches are not
-touched. `/qz-aidlc:qz-undo` shows what the last turn changed and, after your yes, puts it back and removes what it
+touched. `/qz-undo` shows what the last turn changed and, after your yes, puts it back and removes what it
 created; `redo` reverses that. Claude Code's `/rewind` covers edits made with its file tools; this also covers
 `sed -i`, generators and installs. Not covered: files outside the project, files your `.gitignore` ignores,
 secret-looking files (never copied into the store), files over 2 MB, and a folder too large to record in three
@@ -140,7 +140,7 @@ seconds (snapshots stop there and say so).
 **Fewer runaway loops.** The same call three times in a row asks; a stage past its step cap (150 tool calls unless
 `.qz/config.json` says otherwise) asks; your approval clears the count.
 
-**Goal mode.** `/qz-aidlc:qz-goal "<objective>" --check "<command>"`: each time Claude stops, the Stop hook runs the
+**Goal mode.** `/qz-goal "<objective>" --check "<command>"`: each time Claude stops, the Stop hook runs the
 check. A failing check sends Claude back to work with its last lines, up to five times; a passing one ends the goal.
 The guard asks you to confirm the check, because it then runs by itself.
 
@@ -160,7 +160,7 @@ new reader hit cannot be contested; only nits can be declined; nothing is re-gra
 outside the spec's "Target Scope & File Boundary" ask. Where the original model leaves that boundary as a
 convention, the Studio's guard holds it.
 
-**A GitHub agent you can drive from a phone.** `/qz-aidlc:qz-setup github-agent` adds `.github/workflows/qz-agent.yml`:
+**A GitHub agent you can drive from a phone.** `/qz-setup github-agent` adds `.github/workflows/qz-agent.yml`:
 comment `/qz <request>` on an issue or pull request and Claude works on it in GitHub Actions with the Studio loaded,
 on a branch of its own, and opens a pull request. It never merges, and anything the guard would ask a person about is
 refused there, since nobody can answer. Setup is done on the GitHub website: `docs/GITHUB-AGENT.md`.
@@ -169,7 +169,7 @@ refused there, since nobody can answer. Setup is done on the GitHub website: `do
 
 | Repository | The idea | Where it is in the Studio |
 |---|---|---|
-| anomalyco/opencode (MIT) | Read a shell line command by command; snapshots per step with revert; limits on repeated calls and steps; the project's own formatters; read-only references; a goal loop; an agent driven by GitHub comments | `lib/qz/shellscan.py` and the guard; `qz undo`; QZ-ASK-LOOP and QZ-ASK-STEPS; format on edit; `references`; `/qz-aidlc:qz-goal`; `qz-agent.yml` |
+| anomalyco/opencode (MIT) | Read a shell line command by command; snapshots per step with revert; limits on repeated calls and steps; the project's own formatters; read-only references; a goal loop; an agent driven by GitHub comments | `lib/qz/shellscan.py` and the guard; `qz undo`; QZ-ASK-LOOP and QZ-ASK-STEPS; format on edit; `references`; `/qz-goal`; `qz-agent.yml` |
 | google/elephant-goldfish-model (Apache-2.0) | Draft with context, review with zero-context reviewers in stages; a paraphrase test; resolve with checkable contests; a file boundary for implementation; drift reports; a light path for small changes | the spec lane, `qz-goldfish`, `qz spec`, QZ-ASK-SCOPE |
 
 Ideas only: no code, prompt or rubric text was copied; the rubrics are our own words ([CREDITS.md](../CREDITS.md)).
@@ -187,7 +187,7 @@ the task, the context and the stage budget, and says that plainly. The rules are
 scored against 48 labelled requests (48 of 48 here); no model is called to route. The report card counts the
 routes, how often pressure lowered the tier, and how often the model in use was the one the work suited.
 
-**Office work for a named reader.** `/qz-aidlc:qz-office` writes five decks, a planning workbook (WBS with
+**Office work for a named reader.** `/qz-office` writes five decks, a planning workbook (WBS with
 three-point formulas, Gantt, team, RAID, status, burndown), estimates and e-mails. Estimates keep QualiZeal's rule:
 no project longer than 13 weeks and no team larger than 6 people; bigger work becomes phases, each its own project.
 E-mails are shaped for the reader (a CEO gets three lines and one ask; the PMO gets RAG by dimension and RAID
@@ -201,7 +201,7 @@ data migrations, errors, observability, performance, accessibility (WCAG 2.2 AA)
 each stack's own tests, lint, types and build and checks what changed for secrets, debug leftovers and untested
 source: READY, NOT READY or UNVERIFIED, never a claim.
 
-**Publishing that saves locally first.** `/qz-aidlc:qz-publish` will not publish while the copy on your computer
+**Publishing that saves locally first.** `/qz-publish` will not publish while the copy on your computer
 is pending. It screens every file (secrets and keys, rates and costs, names of clients from other projects), runs
 the ship check, then prepares the branch and commit locally. The push and the pull request are separate steps that
 ask you. A new repository is private and gets its first commit on main through one asked push; every later change,
@@ -209,9 +209,9 @@ and every change to an existing or team repository, goes on a `qz/` branch with 
 never merge, never force-push, and cannot write straight to a protected branch, by command or through the GitHub
 connector.
 
-**Easy set-up, for one person or an organisation.** `/qz-aidlc:qz-setup` finds what the machine and session have,
+**Easy set-up, for one person or an organisation.** `/qz-setup` finds what the machine and session have,
 records the plan, and turns on the usage reading only after you agree (a backup of your settings is kept).
-`/qz-aidlc:qz-setup org` writes an admin's pack: managed settings that allow Sonnet, Opus and Haiku with Sonnet as
+`/qz-setup org` writes an admin's pack: managed settings that allow Sonnet, Opus and Haiku with Sonnet as
 the default, leave Fable out until someone owns that spend, cap effort at high, and turn the Studio on for
 everyone; plus the rollout steps for organisation sync.
 
@@ -247,8 +247,8 @@ run map and reply length by voice. The console pane shows the same growth per st
 
 **Memory a person approved.** `project_memory` keeps a project's confirmed notes and gives them to every session
 that starts there. Each save shows the exact words for approval, keeps a history and can be undone.
-`/qz-aidlc:qz-remember` saves one note; `/qz-aidlc:qz-retro` turns this run's errors, takeovers and corrections into
-at most five rules and keeps only the ones you choose; `/qz-aidlc:qz-grill` questions a plan one question at a time,
+`/qz-remember` saves one note; `/qz-retro` turns this run's errors, takeovers and corrections into
+at most five rules and keeps only the ones you choose; `/qz-grill` questions a plan one question at a time,
 with a recommended answer each time, until it holds.
 
 **Reviews that rank risk.** `code_graph [pr, ..., --fail-on, high]` scores each changed symbol by its callers, its
@@ -278,7 +278,7 @@ outside with no egress control, a tool the agent runs with no sandbox named, sev
 provider), and the readiness audit adds SEC-9 to SEC-11 (keys outside the agent process, an outbound allow-list, an
 identity per agent).
 
-**Shorter replies, if you want them.** The Voice setting (`terse` or `grunt`) or `/qz-aidlc:qz-terse` asks for fewer
+**Shorter replies, if you want them.** The Voice setting (`terse` or `grunt`) or `/qz-terse` asks for fewer
 words in chat. Anything that needs your yes, warnings, steps whose order matters and anything a client reads stay in
 full sentences. The `QZ terse` output style does the same for people who prefer output styles.
 
@@ -296,11 +296,11 @@ each idea ourselves. No code, prompt or text from them is included. Licences and
 | headroomlabs-ai/headroom | Shorten tool output by what it is; keep the original retrievable | the context layer: automatic shortening, `ctx [get]` |
 | mksglu/context-mode | Run noisy work outside the conversation, index it, search it, resume after compaction | `ctx [run]`, `[batch]`, `[search]`, `[resume]`; the data-file peek |
 | rtk-ai/rtk | Output filters per command: tests, git, installs, lint, listings | the views behind the shortening |
-| JuliusBrussee/caveman | Fewer words, technical content exact, full sentences where clarity matters | Voice setting, `/qz-aidlc:qz-terse`, `QZ terse` output style |
+| JuliusBrussee/caveman | Fewer words, technical content exact, full sentences where clarity matters | Voice setting, `/qz-terse`, `QZ terse` output style |
 | alexeyw/lot-map | A live map of the session; context cost per station | the console's per-station context share; growth by station in the ledger |
 | continuousintelligence/ci | Quantile forecasts from history | turns left before the window fills; stage tokens as P50, P80, P90; history CSV |
-| EXXETA/exxperts | Memory saved only after a person confirms; changed skills held back until reviewed | `project_memory`, `/qz-aidlc:qz-remember`; the release manifest check |
-| mattpocock/skills | Grilling a plan, slices behind tests, a diagnosis loop, issue maps with blockers, retrospectives | `/qz-aidlc:qz-grill`, `/qz-aidlc:qz-retro`, `qz-engineering-loops`, the run map |
+| EXXETA/exxperts | Memory saved only after a person confirms; changed skills held back until reviewed | `project_memory`, `/qz-remember`; the release manifest check |
+| mattpocock/skills | Grilling a plan, slices behind tests, a diagnosis loop, issue maps with blockers, retrospectives | `/qz-grill`, `/qz-retro`, `qz-engineering-loops`, the run map |
 | tirth8205/code-review-graph | Risk-scored review with blast radius and a small review context; graph health | `code_graph [pr, --fail-on]`, `[health]`, the review slice and questions |
 | MinishLab/semble | Fast code search mixing word and meaning, fused ranks, a code-aware rerank | `code_graph [search]`, `[related]`, the `qz-scout` agent |
 | neuml/txtai | One index for word and meaning search; a semantic graph over the results | the Knowledge Fabric's chunk graph (neighbours, sections, entities, citations, similar wording) |
@@ -318,7 +318,7 @@ The same command reviews the diagram the way a review board would (ids M1 to M25
 trust boundary crossed with no control named, a box nothing reaches, an agent with no guard or human gate, nothing
 observing the system, too many boxes for the audience. The `qz-arch-illustrator` agent writes the spec, reading
 the code graph first when a repository exists so the drawing matches what was built. Icons are generic; product
-logos are not drawn. `/qz-aidlc:qz-architect motion <what, for whom>` does only this step.
+logos are not drawn. `/qz-architect motion <what, for whom>` does only this step.
 
 **Packaged test suites.** `test_design [pack, --name <suite>]` reads the approved cases, the Playwright and pytest
 results, and coverage, evaluation and pipeline results when present, and writes one folder and zip: an index by
@@ -337,14 +337,14 @@ refuses an id without it. Harness messages say which part wrote them: `[qz-guard
 AI-DLC agents keep the file names AWS ships, because the engine finds them by that name, and are shown as
 QZ Architect, QZ Developer and so on; the run ledger records them as `qz-architect`, `qz-developer`.
 
-**Tokens.** `qz tokens` (or `/qz-aidlc:qz-setup tokens`) prints what the Studio costs in context before any
+**Tokens.** `qz tokens` (or `/qz-setup tokens`) prints what the Studio costs in context before any
 work, the run by stage, the largest tool results and what to do next. The report card has the same in a new
 section, "What filled the context". The first time one tool result passes about 15,000 tokens the ledger says
 so once. A new session on a run that is still open now reads the hand-off note, so one piece of work per
 session costs a short note instead of the earlier conversation. `qz tools set lean|sales|delivery|all` chooses
 how many tools a session lists.
 
-**Quick guide.** `docs/QUICK-GUIDE.md`, and `/qz-aidlc:qz-help` inside Claude: every main command with what to
+**Quick guide.** `docs/QUICK-GUIDE.md`, and `/qz-help` inside Claude: every main command with what to
 type, the names above, and fifteen ways to spend fewer tokens, biggest first.
 
 ## Local workspace and code graph (new in 0.5.0)

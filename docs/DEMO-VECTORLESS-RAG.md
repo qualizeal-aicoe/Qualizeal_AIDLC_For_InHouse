@@ -21,8 +21,8 @@ say. Each story is one stage. Its tests exist before the code. Every claim on sc
 
 | Min | Story | Type or say | Show |
 |---|---|---|---|
-| 0-5 | Epic | open the epic in Jira, then `/qz-aidlc:qz-rag live ./handbook-assistant` | 13 documents in four formats, 40 golden questions, tests that skip |
-| 5-13 | S0 design | `/qz-aidlc:qz-spec review docs/designs/vectorless-rag.md` | reviewers that never saw the chat; the merged findings; your approval |
+| 0-5 | Epic | open the epic in Jira, then `/qz-rag live ./handbook-assistant` | 13 documents in four formats, 40 golden questions, tests that skip |
+| 5-13 | S0 design | `/qz-spec review docs/designs/vectorless-rag.md` | reviewers that never saw the chat; the merged findings; your approval |
 | 13-21 | S1 ingest | "build stage 1 to the contract" | `pytest tests/test_1_ingest.py` green; `uv run -m vrag map it/incident-response.pdf`: the bookmarks became sections, with pages |
 | 21-27 | S2 search | "build stage 2" | the salary file never appears for an employee; the People team sees it |
 | 27-35 | S3 answers | "build stage 3" | cited answers, refusals, and the planted supplier note repeated: why S4 exists |

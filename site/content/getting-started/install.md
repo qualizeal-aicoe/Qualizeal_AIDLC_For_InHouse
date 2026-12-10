@@ -2,7 +2,7 @@
 
 Every way to get the Studio: one person on a laptop, the Claude app on your own plan, a whole organisation that turns
 it on for everyone, and many laptops at once. Pick the part that fits; all of them end the same way, with
-`/qz-aidlc:qz-setup` inside Claude.
+`/qz-setup` inside Claude.
 
 !!! note "What runs where"
     In the Claude app's chat, on the web and the phone, only the skills run. Claude Code, in a terminal, the desktop

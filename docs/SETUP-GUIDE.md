@@ -1,7 +1,7 @@
 # QualiZeal AI-DLC Studio · setup guide
 
 The Studio lives in the public repository `qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse`. Pick the part
-that fits you; all of them end the same way, with `/qz-aidlc:qz-setup` inside Claude.
+that fits you; all of them end the same way, with `/qz-setup` inside Claude.
 
 | Part | Who | Time |
 |---|---|---|
@@ -87,7 +87,7 @@ Then go to part D.
 
 People get the Studio without installing anything.
 
-1. In Claude Code, run `/qz-aidlc:qz-setup org`. It asks four things (the repository, your plan, the default model,
+1. In Claude Code, run `/qz-setup org`. It asks four things (the repository, your plan, the default model,
    whether Fable is allowed) and writes two files to the projects folder's `_studio/org-rollout`:
    `managed-settings.json` (the policy) and `ROLLOUT.md` (these steps, filled in for you).
 2. Organization settings > Plugins & skills > Sync from GitHub. Choose `qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse`;
@@ -104,7 +104,7 @@ People get the Studio without installing anything.
 
 ## D. Finish in Claude
 
-Restart Claude Code, sign in with the Claude account you use for work, and type `/qz-aidlc:qz-setup`. In one pass it:
+Restart Claude Code, sign in with the Claude account you use for work, and type `/qz-setup`. In one pass it:
 
 1. Shows what this machine and session have: Claude Code version, how you are signed in, your plan, Python, uv, Git,
    the GitHub CLI and the projects folder.
@@ -118,9 +118,9 @@ Restart Claude Code, sign in with the Claude account you use for work, and type 
    when drive D exists, otherwise `New_Projects` in your home folder. To keep projects elsewhere, put
    `{"root": "E:\\Work"}` in `.qz\workspace.json` in your home folder.
 
-`/qz-aidlc:qz-setup doctor` checks everything again at any time. Two more, when you want them:
+`/qz-setup doctor` checks everything again at any time. Two more, when you want them:
 
-- `/qz-aidlc:qz-setup team` lays out a shared AI-DLC workspace for a team: one repository for the `aidlc/` records
+- `/qz-setup team` lays out a shared AI-DLC workspace for a team: one repository for the `aidlc/` records
   (intents, memory, code knowledge, team knowledge) with the service repositories beside it. `qz aidlc check` says
   where each output goes and whether git agrees.
 - `qz setup sandbox --yes` turns on Claude Code's own sandbox for this project (filesystem and network isolation for
@@ -154,7 +154,7 @@ main session's model: when the line says `/model opus`, you switch. Agents alrea
 
 ## E. Put work on GitHub
 
-`/qz-aidlc:qz-publish`, then choose where it goes:
+`/qz-publish`, then choose where it goes:
 
 | Choice | What happens |
 |---|---|
@@ -190,21 +190,21 @@ repository, a Claude sign-in secret, the Claude GitHub App and one workflow file
 
 | You want | Type |
 |---|---|
-| anything; it picks the lane | `/qz-aidlc:qz` and say what you need |
-| an agent project to start from | `/qz-aidlc:qz-build langgraph` (or `openai-agents-py`, `claude-agent-sdk-py`, `mcp-server-py`, `agent-memory-py`, `text-to-sql`, `cli-harness-py`, ...) |
-| a knowledge assistant over documents | `/qz-aidlc:qz-rag adapt hybrid ./handbook` |
-| a deck, workbook, estimate or status mail | `/qz-aidlc:qz-office status mail to the delivery head` |
+| anything; it picks the lane | `/qz` and say what you need |
+| an agent project to start from | `/qz-build langgraph` (or `openai-agents-py`, `claude-agent-sdk-py`, `mcp-server-py`, `agent-memory-py`, `text-to-sql`, `cli-harness-py`, ...) |
+| a knowledge assistant over documents | `/qz-rag adapt hybrid ./handbook` |
+| a deck, workbook, estimate or status mail | `/qz-office status mail to the delivery head` |
 | a feature built or a bug fixed | say it; the full-stack developer agent takes it, and `ship_check` decides done |
-| a Jira story to a reviewed pull request | `/qz-aidlc:qz-deliver AICOE-118` |
-| a proposal deck, RFP answers, a SOW, pricing | `/qz-aidlc:qz-bid <prospect>` |
-| knowledge: add a source, ask, check trust | `/qz-aidlc:qz-kf add confluence:AQ` |
-| the report card for the current run | `/qz-aidlc:qz-report` |
-| a design doc reviewed with fresh eyes, or drift between docs and code | `/qz-aidlc:qz-spec review docs/designs/<name>.md`, or `drift` |
-| the last turn's file changes undone | `/qz-aidlc:qz-undo` |
-| work that carries on until the tests pass | `/qz-aidlc:qz-goal "<objective>" --check "<test command>"` |
+| a Jira story to a reviewed pull request | `/qz-deliver AICOE-118` |
+| a proposal deck, RFP answers, a SOW, pricing | `/qz-bid <prospect>` |
+| knowledge: add a source, ask, check trust | `/qz-kf add confluence:AQ` |
+| the report card for the current run | `/qz-report` |
+| a design doc reviewed with fresh eyes, or drift between docs and code | `/qz-spec review docs/designs/<name>.md`, or `drift` |
+| the last turn's file changes undone | `/qz-undo` |
+| work that carries on until the tests pass | `/qz-goal "<objective>" --check "<test command>"` |
 
 Every command, the QualiZeal names and fifteen ways to spend fewer tokens are in [QUICK-GUIDE.md](QUICK-GUIDE.md);
-inside Claude, `/qz-aidlc:qz-help`.
+inside Claude, `/qz-help`.
 
 ## When Claude asks for your yes
 
@@ -231,7 +231,7 @@ When it blocks something, the message names the rule (for example `QZ-SH-GIT-PUS
   agents use them too. The doctor says when they are set in the terminal but not there.
 - **On Windows, `python` opens the Microsoft Store**: the Studio does not use it, but commands you type would.
   Settings > Apps > Advanced app settings > App execution aliases: turn off python.exe and python3.exe.
-- **No usage reading**: it appears only on Pro, Max and Ultra in Claude Code, after `/qz-aidlc:qz-setup usage`.
+- **No usage reading**: it appears only on Pro, Max and Ultra in Claude Code, after `/qz-setup usage`.
 - **qz tools missing in /mcp**: `/reload-plugins`, then the doctor.
 - **"The pricing workbook is not configured"**: set the path in `/plugin` > qz-aidlc > Configure.
 - **A publish says BLOCKED**: it lists each file and why; fix those and publish again.

@@ -20,7 +20,7 @@ from an empty folder, and every change is gated on golden questions.
 ### Create the project
 
 ```text
-/qz-aidlc:qz-rag adapt hybrid ./handbook
+/qz-rag adapt hybrid ./handbook
 ```
 
 or, from the folder you cloned: `qz build new advanced-rag ../handbook --name "Handbook Assistant"`. It comes with a

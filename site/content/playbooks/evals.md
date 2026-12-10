@@ -8,7 +8,7 @@ built with it: [Evals as a mandate](../governance/evals.md) has the standard.
 
 ### Connect the agent
 
-`/qz-aidlc:qz-eval`, then `eval [init]` if `evals/` is missing. The adapter is any command that reads one case as JSON
+`/qz-eval`, then `eval [init]` if `evals/` is missing. The adapter is any command that reads one case as JSON
 on stdin and prints `{output, tool_calls, effects, outcome, usage}`: each tool call with what it returned, `effects`
 what the run changed, `outcome` how it ended. Every starter ships its adapter already wired.
 

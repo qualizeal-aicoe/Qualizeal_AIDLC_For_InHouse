@@ -6,9 +6,9 @@ included, then builds once.
 
 | You want | In the Claude app | In Claude Code |
 |---|---|---|
-| A SOW | Attach the two files and say "make a SOW" | `/qz-aidlc:qz-sow` with the folder that holds them |
+| A SOW | Attach the two files and say "make a SOW" | `/qz-sow` with the folder that holds them |
 | A change to it | Say what to change | Say what to change |
-| Only to see what is missing | "check this bid for a SOW" | `/qz-aidlc:qz-sow check` |
+| Only to see what is missing | "check this bid for a SOW" | `/qz-sow check` |
 
 ## How it runs
 

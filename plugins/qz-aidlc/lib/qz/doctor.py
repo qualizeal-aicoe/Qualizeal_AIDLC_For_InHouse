@@ -427,7 +427,7 @@ def setup_workspace(proj: Path) -> int:
     from .names import ROSTER, apply_roster
     n = apply_roster(proj)
     print(f"Agents: {len(ROSTER)} AWS AI-DLC agents are shown under QualiZeal names (QZ Architect, QZ Developer, ...)" + (f"; {n} updated now." if n else "."))
-    print("Next: /aidlc starts the AWS AI-DLC workflow; /qz-aidlc:qz starts a QualiZeal lane.")
+    print("Next: /aidlc starts the AWS AI-DLC workflow; /qz starts a QualiZeal lane.")
     return 0
 
 

@@ -314,7 +314,7 @@
       "id": "QZ-RATECARD-READ",
       "tool": "shell",
       "match": "\\b(cat|head|tail|less|more|strings|unzip|7z|xxd|od|python[0-9.]*\\s+-c|openpyxl|pandas)\\b[^\\n]*Pricing[_ ]?Work[_ ]?Sheet[^\\n]*\\.xls[xm]?",
-      "message": "The pricing workbook holds cost and pay rates. Only /qz-aidlc:qz-price reads it, and it never prints cost, pay rate or margin into the conversation."
+      "message": "The pricing workbook holds cost and pay rates. Only /qz-price reads it, and it never prints cost, pay rate or margin into the conversation."
     },
     {
       "id": "QZ-AWS-S3-WRITE",

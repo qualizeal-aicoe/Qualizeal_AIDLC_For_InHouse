@@ -29,7 +29,7 @@ def _plan():
     try:
         from . import plan
     except ImportError:
-        sys.exit("The planning workbook needs the openpyxl package. /qz-aidlc:qz-setup install adds it.")
+        sys.exit("The planning workbook needs the openpyxl package. /qz-setup install adds it.")
     return plan
 
 

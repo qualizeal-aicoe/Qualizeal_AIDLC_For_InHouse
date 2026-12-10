@@ -90,7 +90,7 @@
   }
   function handOver(question) {                            // a question the guide cannot answer, made ready to paste into Claude
     var guide = new URL(root || "./", location.href).href;
-    var text = "/qz-aidlc:qz-help ask " + question + "\n\n(If that command is not available here, answer as a mentor on the QualiZeal AI-DLC Studio " +
+    var text = "/qz-help ask " + question + "\n\n(If that command is not available here, answer as a mentor on the QualiZeal AI-DLC Studio " +
       "from its guide at " + guide + ": name the pages you used, and say plainly what the Studio does not cover.)";
     var wrap = el("div", "to-claude"), b = el("button", "hand", "Copy the question for Claude"); b.type = "button";
     b.addEventListener("click", function () {

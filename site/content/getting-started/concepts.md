@@ -9,7 +9,7 @@ conversation. Everything they write stays in your project folder and in `.qz/` i
 <title>A request goes from you to the conductor, then a lane's stages call tools through the guard; the guard asks you when it must; every call leaves evidence</title>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead2"/></marker></defs>
 <g class="box"><rect x="20" y="70" width="120" height="70" rx="12"/><text x="80" y="101" class="t">You</text><text x="80" y="121" class="s">one line, or a</text><text x="80" y="135" class="s">lane command</text></g>
-<g class="box"><rect x="190" y="70" width="160" height="70" rx="12"/><text x="270" y="101" class="t">Conductor</text><text x="270" y="121" class="s">/qz-aidlc:qz picks the</text><text x="270" y="135" class="s">lane, model and effort</text></g>
+<g class="box"><rect x="190" y="70" width="160" height="70" rx="12"/><text x="270" y="101" class="t">Conductor</text><text x="270" y="121" class="s">/qz picks the</text><text x="270" y="135" class="s">lane, model and effort</text></g>
 <g class="box lane"><rect x="400" y="40" width="250" height="130" rx="12"/><text x="525" y="66" class="t">A lane, in stages</text>
 <rect x="418" y="84" width="62" height="34" rx="8" class="stage"/><text x="449" y="106" class="s">intake</text>
 <rect x="494" y="84" width="62" height="34" rx="8" class="stage"/><text x="525" y="106" class="s">design</text>
@@ -44,7 +44,7 @@ A **lane** is a way of working for one kind of job: [Architect](../playbooks/arc
 [Build](../playbooks/agent-from-starter.md), [Deliver](../playbooks/story-to-pr.md),
 [Test](../playbooks/test-lifecycle.md), [Bid](../playbooks/bid.md) and eleven more ([all lanes](../reference/lanes.md)).
 Each lane is a page of instructions that loads only when its command is typed, and each moves in **stages** with a
-gate where a person decides. `/qz-aidlc:qz` is the **conductor**: it reads what you asked, picks the lane, and says in
+gate where a person decides. `/qz` is the **conductor**: it reads what you asked, picks the lane, and says in
 one line which model and effort the work suits.
 
 ## Starters and kits
@@ -70,7 +70,7 @@ before the model sees them and flags text that tries to give the model instructi
 | Run ledger, `.qz/runs/<run>/ledger.json` | The lane, the stage, the gates, tokens and time per stage | The band above the prompt; the console pane |
 | Hand-off note, `.qz/runs/<run>/handoff.md` | Where an unfinished run stopped, in at most about 500 tokens | Read back automatically by the next session in that folder |
 | Records | Every file a stage wrote, with its story and what it was built from | `qz records`; a correction marks only what was built on it |
-| Report card | What ran, waited, was skipped, and what to do next | `/qz-aidlc:qz-report` |
+| Report card | What ran, waited, was skipped, and what to do next | `/qz-report` |
 
 ## Team decisions and rules
 

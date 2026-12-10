@@ -106,7 +106,7 @@ def agents() -> list[dict]:
 def rules_block() -> str:
     """The standing rules, for AGENTS.md: the same rules the Claude Code session starts with."""
     from ..hooks import RULES_BRIEF
-    brief = RULES_BRIEF.replace(" Start work with /qz-aidlc:qz.", "")
+    brief = RULES_BRIEF.replace(" Start work with /qz-aidlc:qz.", "").replace(" Start work with /qz.", "")
     rows = "\n".join(f"| {x['lane']} | {x['when']} | `{x['playbook']}` |" for x in lanes())
     return f"""{BEGIN}
 ## QualiZeal AI-DLC Studio

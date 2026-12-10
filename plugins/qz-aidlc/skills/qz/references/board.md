@@ -59,7 +59,7 @@ the rest carries on, or when what was decided must outlive this conversation. On
    `qz board wait work/<topic>/ --label "board.task=completed|blocked|failed" --since <cursor> --timeout 9m`.
 5. A decision only the person can make, while they are away: a task in `work/decisions` with the question in one
    sentence, your recommendation and why, what waits on it, and the options with their cost; then
-   `qz board tasks block <id> "waiting for the owner" --kind awaiting_approval`. `/qz-aidlc:qz-catchup` shows it.
+   `qz board tasks block <id> "waiting for the owner" --kind awaiting_approval`. `/qz-catchup` shows it.
 6. Report with `qz board tasks work/<topic> --state all`: done, waiting on the person, failed, each with its id.
    `qz board view` writes the board as a page the person can open.
 

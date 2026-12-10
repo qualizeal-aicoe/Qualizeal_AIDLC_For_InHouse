@@ -81,4 +81,4 @@ def changed_once(proj: Path, root: Path = PLUGIN_ROOT) -> str | None:
         pass
     names = (r["changed"] + r["extra"] + r["missing"])[:4]
     return (f"[qz-guard] {len(r['changed'])} changed, {len(r['extra'])} added and {len(r['missing'])} missing file(s) compared with the QualiZeal release "
-            f"({', '.join(names)}). Tell the person before relying on skills or rules from this install; /qz-aidlc:qz-setup doctor lists them.")
+            f"({', '.join(names)}). Tell the person before relying on skills or rules from this install; /qz-setup doctor lists them.")

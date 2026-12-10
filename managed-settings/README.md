@@ -20,7 +20,7 @@ People cannot override these settings. They:
   This is a second fence: the plugin's guard enforces the same rules from its hook.
 
 To make a version for your organisation (another repository, the plan name for routing, Opus as the default, or Fable
-allowed), run `/qz-aidlc:qz-setup org` in Claude Code: it writes this file and the admin's rollout steps.
+allowed), run `/qz-setup org` in Claude Code: it writes this file and the admin's rollout steps.
 
 Deliberately not set: `allowManagedHooksOnly`. It would also block the AWS AI-DLC engine's project hooks in
 `.claude/settings.json`, which the Deliver lane needs. Turn it on only once those hooks are moved into managed settings.

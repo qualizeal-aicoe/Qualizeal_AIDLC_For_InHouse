@@ -27,7 +27,7 @@ it is safe to show live.
 
 ### Create the project
 
-In Claude Code, `/qz-aidlc:qz-build crewai-a2a`, or from the folder you cloned:
+In Claude Code, `/qz-build crewai-a2a`, or from the folder you cloned:
 
 ```sh
 uv run -q --no-project --python ">=3.11,<3.14" python -I -X utf8 plugins/qz-aidlc/scripts/qz.py build new crewai-a2a ../refund-desk --name "Refund Desk"
@@ -139,7 +139,7 @@ To try the hosted console before Pages is on, serve `_site` and allow it:
 ## On GitHub
 ## On GitHub
 
-1. Put the project in a repository: `/qz-aidlc:qz-publish` (a new private repository, an existing one, or the team's).
+1. Put the project in a repository: `/qz-publish` (a new private repository, an existing one, or the team's).
    The push and the pull request each ask first.
 2. On the pull request: `ci` runs the unit tests, the gold set, the standards, the container and the vulnerability
    scan; `acceptance` runs the suite on its own and keeps the packaged suite with the run. Each has a Run workflow
@@ -157,8 +157,8 @@ To try the hosted console before Pages is on, serve `_site` and allow it:
 | Minutes | Who | What |
 |---|---|---|
 | 2 | Presenter | Create the project with one command; open the console; ask, wait, approve |
-| 4 | Developer, in Claude Code | A new story, for example "a refund needs a reason": `/qz-aidlc:qz-deliver RD-13`, built test-first on a branch |
-| 4, at the same time | Tester, in a second session | `/qz-aidlc:qz-test RD-13`: the cases designed with techniques, approved, the scripts written against the build |
+| 4 | Developer, in Claude Code | A new story, for example "a refund needs a reason": `/qz-deliver RD-13`, built test-first on a branch |
+| 4, at the same time | Tester, in a second session | `/qz-test RD-13`: the cases designed with techniques, approved, the scripts written against the build |
 | 3 | Either | The acceptance suite on its own, then the package: every step's evidence, the recordings |
 | 2 | Presenter | The pull request: `ci` and `acceptance` green; after the merge, the Pages site with the new run |
 

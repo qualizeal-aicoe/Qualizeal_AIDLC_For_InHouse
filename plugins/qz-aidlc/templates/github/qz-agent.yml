@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "What the agent should do, for example: /qz-aidlc:qz spec drift"
+        description: "What the agent should do, for example: /qz spec drift"
         required: true
 
 concurrency:

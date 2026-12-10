@@ -17,16 +17,20 @@ what it cannot answer to Claude instead of showing a page that does not answer i
   has its ways of asking, a short answer with what to type, the guide pages behind it (each checked to exist when the
   guide is built) and the questions to offer next. Still no model and no server.
 - **"Tell me more"** after a mentor's answer opens the part of the guide it came from.
-- **`/qz-aidlc:qz-help ask <question>`.** In Claude, a question answered from the Studio's own files and the guide,
+- **`/qz-help ask <question>`.** In Claude, a question answered from the Studio's own files and the guide,
   with what to type and the pages used, saying plainly when the Studio does not do something.
 - **A hand-off to Claude.** A question about the Studio the guide cannot answer well enough now says so and offers a
-  button that copies it as `/qz-aidlc:qz-help ask`, with the guide's link for a Claude without the Studio.
+  button that copies it as `/qz-help ask`, with the guide's link for a Claude without the Studio.
 - **Three more question sets, run in CI on every change:** 80 mentor questions and 40 stuck-user questions, both
   written before the answers and not tuned to afterwards except where noted below, and the questions people have
   really asked, which must all pass.
 
 ### Changed
 
+- **Every command is shown as `/qz-` and what it is for**, as in `/qz-sow`, across the guide, the skills, the
+  Studio's own messages and the console (qz-console 1.1.1). Claude Code takes the short form for a plugin's command
+  unless another command has the same name; then the long form, `/qz-aidlc:qz-sow`, still works. Checked in Claude
+  Code 2.1.345: `/qz-sow`, `/qz-test` and `/qz` open the Studio's own commands.
 - A question none of whose words name a part of the guide (a heading or a way of asking) is handed to Claude rather
   than answered from a paragraph that happens to share words. A pasted error message close to a heading of the
   troubleshooting page is answered even when its words are not the guide's own.
@@ -50,7 +54,7 @@ anyone in Claude Code, and a legal screen on everything that goes to a client.
 
 ### Added
 
-- **`/qz-aidlc:qz-sow`, a SOW in one ask.** Prep reads both files on the machine and prints one screen: what the SOW
+- **`/qz-sow`, a SOW in one ask.** Prep reads both files on the machine and prints one screen: what the SOW
   needs and has, what Claude fills in itself, and everything to ask, in one message: the client's logo (never drawn
   or downloaded), the MSA date, the standard terms, escalation contacts, and any fee the two files disagree on (a
   monthly figure in the deck against a yearly one in the document). Nothing is built until prep says READY; the build
@@ -67,7 +71,7 @@ anyone in Claude Code, and a legal screen on everything that goes to a client.
 - **A sample bid.** Kestrel Freight, an invented client with invented people and figures, under the skill's
   `examples/kestrel`, and a guide page, "A SOW in one ask".
 - **The legal screen.** Every SOW build ends with a basic contract and AI-law screen (`scripts/legal.py`, no model),
-  and `/qz-aidlc:qz-sow legal <file>` screens a proposal or RFP answer. RED: guarantees, error-free or 100% promises,
+  and `/qz-sow legal <file>` screens a proposal or RFP answer. RED: guarantees, error-free or 100% promises,
   an AI accuracy figure, unlimited liability, penalties, "compliant with", a certification not on the team's list, the
   MSA date left as a placeholder, health data without a business associate agreement, EU AI Act Article 5 practices
   and Annex III areas. AMBER: acceptance windows, data agreements, transfers, retention, human review of AI output,
@@ -109,7 +113,7 @@ works with QualiZeal accounts only.
 
 ### Added
 
-- **The daily plan**, `/qz-aidlc:qz-day`. Optional: nothing is scheduled until a person says `on`, and `off` stops it
+- **The daily plan**, `/qz-day`. Optional: nothing is scheduled until a person says `on`, and `off` stops it
   at any time. At the time they choose (10:00, 11:00 or another, on working days, in their own time zone) a scheduled
   task in their Claude reads their QualiZeal calendar, mail and Teams chats through the Microsoft 365 connector and
   writes today's meetings with what to prepare, up to seven things waiting on them (who, what, by when), a heads-up,
@@ -871,7 +875,7 @@ grill-me (MIT); the code is the Studio's own.
 ### Added
 
 - **`qz night`** (`status`, `ideas`, `pin`, `pins`, `sources`, `run`, `report`, `replay`, `github`) and
-  **`/qz-aidlc:qz-night`**. A night reads what is queued and what the project keeps putting off: pins, open tasks in
+  **`/qz-night`**. A night reads what is queued and what the project keeps putting off: pins, open tasks in
   the board's `night` channel, unchecked boxes and Idea/TODO/Next lines in the repository's idea files, TODO and FIXME
   comments in tracked code, Jira stories still to do (enhanced JQL search, read only, when the Atlassian settings are
   set) and, in GitHub Actions, issues labelled `qz-night`. The person's own Claude Code prompts from the last 21 days
@@ -890,7 +894,7 @@ grill-me (MIT); the code is the Studio's own.
   report card count one run at a time.
 - The morning `REPORT.md`, rewritten after every save: what was picked and why, where each result is, every
   decision marked ASSUMED, and what to do with each result; `events.jsonl` and `qz night replay` play the night back
-  in twenty seconds. `/qz-aidlc:qz-catchup` lists a night's ASSUMED decisions among those waiting on the person. The
+  in twenty seconds. `/qz-catchup` lists a night's ASSUMED decisions among those waiting on the person. The
   audit chain gets `NIGHT_START` and `NIGHT_END`, and the board's `night/reports` channel a summary, where they exist.
 - **The night in GitHub Actions** (`templates/github/qz-night.yml`, written by `qz night github --yes`; setup on the
   website in docs/NIGHT.md): a scheduled run of up to 5 h 40 min on the subscription token in
@@ -1349,7 +1353,7 @@ way on every laptop and to be taught in a live session.
   release; semantic-release wording (dev0 automatic, qa0 and prod0 through change requests).
 - **Team-practice defaults (`qz practices`).** Test-first, Jest with an 80% coverage floor, the SDK mocked in unit
   tests, a rejected conditional write returned as a named result; practices discovery overrides any of them per team.
-- **A shared AI-DLC workspace (`/qz-aidlc:qz-setup team`, `qz aidlc check`).** One repository for the `aidlc/`
+- **A shared AI-DLC workspace (`/qz-setup team`, `qz aidlc check`).** One repository for the `aidlc/`
   records with the service repositories beside it, per-user cursors and runtime files ignored, records delivered by
   merge request, and a check that says where each output goes.
 - **A container for every starter, and a release recipe.** Each of the 13 starters ships a container file, a health

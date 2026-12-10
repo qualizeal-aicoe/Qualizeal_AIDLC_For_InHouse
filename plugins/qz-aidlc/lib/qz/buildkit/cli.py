@@ -431,7 +431,7 @@ The stub follows fixed rules. A green offline run proves the wiring (tools, appr
 
 ## Before it goes anywhere near production
 
-Run the Architect lane (`/qz-aidlc:qz-architect`) for requirements, the option decision, feasibility and diagrams, and the project audit (`python3 .claude/qz/scripts/qz.py audit-project scan`). The sample data and the demo identities are placeholders, and one SQLite state database serves one machine: several instances share Postgres instead (the same two tables).
+Run the Architect lane (`/qz-architect`) for requirements, the option decision, feasibility and diagrams, and the project audit (`python3 .claude/qz/scripts/qz.py audit-project scan`). The sample data and the demo identities are placeholders, and one SQLite state database serves one machine: several instances share Postgres instead (the same two tables).
 """
 
 

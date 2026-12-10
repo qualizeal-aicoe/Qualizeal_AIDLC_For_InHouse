@@ -27,8 +27,8 @@ with no administrator rights, no GPU and no Docker. Each step is safe to run aga
    doctor.
 3. The doctor's last line should be `Result: ready for a live session`. Each FAIL line has its fix under it: do the
    fix, or tell the person what it needs from them, then run the bootstrap again.
-4. Tell the person to restart Claude Code once, so the plugins load, and then to type `/qz-aidlc:qz-setup`. It asks
-   for their plan and keeps any key in their system's keychain. From then on, `/qz-aidlc:qz` followed by what they want.
+4. Tell the person to restart Claude Code once, so the plugins load, and then to type `/qz-setup`. It asks
+   for their plan and keeps any key in their system's keychain. From then on, `/qz` followed by what they want.
 5. Go to 5.
 
 ## 3. The Claude app with code execution, or a cloud session
@@ -57,14 +57,14 @@ Ask the person one question: what do they want to build or change first? Then st
 
 | They want | Run (in Claude Code, as a slash command; elsewhere with `qz.py`) |
 |---|---|
-| A new agent or a RAG assistant | `/qz-aidlc:qz-build <starter>`, or `qz build new <starter> <folder>`; `qz build list` shows the starters |
+| A new agent or a RAG assistant | `/qz-build <starter>`, or `qz build new <starter> <folder>`; `qz build list` shows the starters |
 | An agent that answers from their documents, with a pipeline | `qz build solution <agent starter> <folder>` |
-| A change to code they already have | `/qz-aidlc:qz` with what they want, from inside that repository |
-| A proposal, a demo or an estimate | `/qz-aidlc:qz-help` lists those lanes |
+| A change to code they already have | `/qz` with what they want, from inside that repository |
+| A proposal, a demo or an estimate | `/qz-help` lists those lanes |
 
 ## What never happens
 
-- No key, token or password goes in the chat. The person types keys into `/qz-aidlc:qz-setup`, their system's keychain,
+- No key, token or password goes in the chat. The person types keys into `/qz-setup`, their system's keychain,
   or an environment variable.
 - Nothing is installed outside the person's user folder, and nothing needs administrator rights, a GPU or Docker.
   Docker is used only by the container checks, when it is there.

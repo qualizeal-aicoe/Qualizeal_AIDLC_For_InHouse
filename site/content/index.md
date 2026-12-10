@@ -103,15 +103,15 @@ with its fix.</figcaption>
 Then start Claude Code again and type this once. It asks which plan you are on and creates your projects folder.
 
 ```text
-/qz-aidlc:qz-setup
+/qz-setup
 ```
 
 ### Start your first piece of work
 
-Type `/qz-aidlc:qz` and say what you want in one line. It picks the right way of working and starts.
+Type `/qz` and say what you want in one line. It picks the right way of working and starts.
 
 ```text
-/qz-aidlc:qz a refund assistant for our support team that waits for a person before it pays
+/qz a refund assistant for our support team that waits for a person before it pays
 ```
 
 !!! success "What you should see"
@@ -124,31 +124,31 @@ Type `/qz-aidlc:qz` and say what you want in one line. It picks the right way of
 
 ## What to use, and when {#use}
 
-Not sure which command? Use `/qz-aidlc:qz` and describe the job. For the common jobs, this is what to type and what
+Not sure which command? Use `/qz` and describe the job. For the common jobs, this is what to type and what
 comes back.
 
 | When you want to | Type this in Claude | What comes back |
 |---|---|---|
-| Start, without choosing a command | `/qz-aidlc:qz` and one line about the job | The lane it picked, then the first stage |
-| Take a Jira story to a pull request | `/qz-aidlc:qz-deliver AICOE-118` | A design to approve, tested code, a pull request. [Playbook](playbooks/story-to-pr.md) |
-| Design and run tests for a story | `/qz-aidlc:qz-test RD-12` | Cases to approve, Playwright scripts, evidence for every step. [Playbook](playbooks/test-lifecycle.md) |
-| Build an agent from a tested starter | `/qz-aidlc:qz-build langgraph` | A project that runs on day one, with approvals, limits and tests. [Playbook](playbooks/agent-from-starter.md) |
-| Answer questions from documents | `/qz-aidlc:qz-rag adapt hybrid ./handbook` | An assistant that cites its source and refuses what it must. [Playbook](playbooks/knowledge-assistant.md) |
-| Decide an architecture | `/qz-aidlc:qz-architect` and the problem | Requirements with numbers, scored options, diagrams, a review. [Playbook](playbooks/architecture.md) |
-| Prepare a proposal or answer an RFP | `/qz-aidlc:qz-bid` and the prospect | A deck, answers, a statement of work, pricing kept internal. [Playbook](playbooks/bid.md) |
-| Make a SOW from the RFP response and the deck | `/qz-aidlc:qz-sow`, or "make a SOW" in the Claude app | Every input checked first, everything missing asked in one message, then one checked build and a [legal screen](playbooks/legal.md). [Playbook](playbooks/sow.md) |
-| Make a pitch, status or architecture deck | `/qz-aidlc:qz-office` and what you need | A deck on the QualiZeal template, in Claude Code or the Claude app. [Playbook](playbooks/office.md) |
-| Write a status mail or minutes | `/qz-aidlc:qz-office` and what you need | A draft shaped for its reader, saved, never sent. [Playbook](playbooks/office.md) |
-| Start each working day with a plan (optional) | `/qz-aidlc:qz-day on` | At 10:00, 11:00 or your own time: meetings and what is waiting on you, from your QualiZeal mail and Teams. Read-only; `off` stops it. [Playbook](playbooks/your-day.md) |
-| See what a run did | `/qz-aidlc:qz-report` | The report card: stages, approvals, tokens, what was skipped |
-| See every command | `/qz-aidlc:qz-help` | The full list. [Every command](reference/commands.md) |
+| Start, without choosing a command | `/qz` and one line about the job | The lane it picked, then the first stage |
+| Take a Jira story to a pull request | `/qz-deliver AICOE-118` | A design to approve, tested code, a pull request. [Playbook](playbooks/story-to-pr.md) |
+| Design and run tests for a story | `/qz-test RD-12` | Cases to approve, Playwright scripts, evidence for every step. [Playbook](playbooks/test-lifecycle.md) |
+| Build an agent from a tested starter | `/qz-build langgraph` | A project that runs on day one, with approvals, limits and tests. [Playbook](playbooks/agent-from-starter.md) |
+| Answer questions from documents | `/qz-rag adapt hybrid ./handbook` | An assistant that cites its source and refuses what it must. [Playbook](playbooks/knowledge-assistant.md) |
+| Decide an architecture | `/qz-architect` and the problem | Requirements with numbers, scored options, diagrams, a review. [Playbook](playbooks/architecture.md) |
+| Prepare a proposal or answer an RFP | `/qz-bid` and the prospect | A deck, answers, a statement of work, pricing kept internal. [Playbook](playbooks/bid.md) |
+| Make a SOW from the RFP response and the deck | `/qz-sow`, or "make a SOW" in the Claude app | Every input checked first, everything missing asked in one message, then one checked build and a [legal screen](playbooks/legal.md). [Playbook](playbooks/sow.md) |
+| Make a pitch, status or architecture deck | `/qz-office` and what you need | A deck on the QualiZeal template, in Claude Code or the Claude app. [Playbook](playbooks/office.md) |
+| Write a status mail or minutes | `/qz-office` and what you need | A draft shaped for its reader, saved, never sent. [Playbook](playbooks/office.md) |
+| Start each working day with a plan (optional) | `/qz-day on` | At 10:00, 11:00 or your own time: meetings and what is waiting on you, from your QualiZeal mail and Teams. Read-only; `off` stops it. [Playbook](playbooks/your-day.md) |
+| See what a run did | `/qz-report` | The report card: stages, approvals, tokens, what was skipped |
+| See every command | `/qz-help` | The full list. [Every command](reference/commands.md) |
 
 **A normal day, in order**
 
-1. **Start.** Type `/qz-aidlc:qz` and the job in one line.
+1. **Start.** Type `/qz` and the job in one line.
 2. **Answer.** Claude asks what it cannot know. Answer in a word or a sentence.
 3. **Decide at each gate.** Claude stops and shows what it has. Approve it, or say what to change.
-4. **Read the report.** `/qz-aidlc:qz-report` shows what ran, what waited and what was skipped.
+4. **Read the report.** `/qz-report` shows what ran, what waited and what was skipped.
 5. **Merge.** Claude opens the pull request. You read it and merge it yourself.
 
 ## Watch {#watch}
@@ -219,7 +219,7 @@ Each release is signed. [The SHA-256 list](release:sums) lets you check a zip yo
 
 <div class="cards two">
 <a class="card" href="reference/starters.html"><b>14 starters</b><span>Each runs on day one and already has what teams skip: a person approves side effects, limits in one file, traces, an offline stub model, a gold set, CI, a container and a runbook.</span></a>
-<a class="card" href="reference/lanes.html"><b>16 lanes</b><span>From architecture and specs to delivery, testing, demos, bids and office work. <code>/qz-aidlc:qz</code> picks the lane from what you ask.</span></a>
+<a class="card" href="reference/lanes.html"><b>16 lanes</b><span>From architecture and specs to delivery, testing, demos, bids and office work. <code>/qz</code> picks the lane from what you ask.</span></a>
 <a class="card" href="reference/harness.html"><b>A harness around it all</b><span>A guard on every tool call, writes made once, an audit chain, a run ledger, report cards, and decisions the team made that agents respect.</span></a>
 <a class="card" href="governance/standards.html"><b>Eight standards, checked</b><span>Six guardrails, the EU AI Act record, open source first, cost levers, the solution shape, go-live readiness, evals at three levels and mapped controls: one scorecard.</span></a>
 </div>
@@ -241,7 +241,7 @@ Each release is signed. [The SHA-256 list](release:sums) lets you check a zip yo
   first, how a tester writes cases before the build, how to link Azure DevOps, what an error means. Each answer is
   short, says what to type and links the pages behind it; "tell me more" opens them.
 - **Anything it cannot answer goes to Claude.** It says so, and a button copies the question as
-  `/qz-aidlc:qz-help ask`, which answers from the Studio's own files and this guide.
+  `/qz-help ask`, which answers from the Studio's own files and this guide.
 - **1.16.0 brought a SOW in one ask and a legal screen.** [A SOW in one ask](playbooks/sow.md) and
   [the legal screen](playbooks/legal.md).
 

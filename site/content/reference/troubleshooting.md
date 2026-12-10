@@ -1,6 +1,6 @@
 # When something goes wrong
 
-Start with the doctor: `/qz-aidlc:qz-setup doctor` in Claude, or `setup\bootstrap.cmd -CheckOnly` on Windows and
+Start with the doctor: `/qz-setup doctor` in Claude, or `setup\bootstrap.cmd -CheckOnly` on Windows and
 `sh setup/bootstrap.sh --check-only` elsewhere. Every FAIL line has its fix under it, and `doctor-report.json` (beside
 the bootstrap) is what to send the AI CoE when something will not pass.
 
@@ -14,7 +14,7 @@ the bootstrap) is what to send the AI CoE when something will not pass.
 | WARN: proxy variables set, not in `~/.claude/settings.json` | Background agents would not use the proxy | Copy `HTTPS_PROXY` and `NO_PROXY` into the `env` block of `~/.claude/settings.json` |
 | On Windows, `python` opens the Microsoft Store | Windows' app alias | Settings > Apps > Advanced app settings > App execution aliases: turn off python.exe and python3.exe |
 | qz tools missing in `/mcp` | The plugin's server did not load | `/reload-plugins`, then the doctor |
-| No usage reading under the prompt | It exists only on Pro, Max and Ultra in Claude Code | `/qz-aidlc:qz-setup usage`; on Team, Enterprise and API sign-ins routing goes by the task and says so |
+| No usage reading under the prompt | It exists only on Pro, Max and Ultra in Claude Code | `/qz-setup usage`; on Team, Enterprise and API sign-ins routing goes by the task and says so |
 
 ## Running
 

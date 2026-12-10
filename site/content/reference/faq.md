@@ -37,7 +37,7 @@ when Claude, git or a mail connector uses a personal account. [QualiZeal account
 
 **What does the daily plan read, and how do I stop it?**
 Your QualiZeal calendar, mail and Teams chats, through the Microsoft 365 connector, read-only, at the time you choose.
-It never sends, replies or deletes anything and keeps nothing. `/qz-aidlc:qz-day off` stops it at any time, and
+It never sends, replies or deletes anything and keeps nothing. `/qz-day off` stops it at any time, and
 Customize > Connectors > Microsoft 365 > Disconnect removes Claude's access altogether. [Your day](../playbooks/your-day.md).
 
 **Can I make QualiZeal decks in the Claude app, not only in Claude Code?**

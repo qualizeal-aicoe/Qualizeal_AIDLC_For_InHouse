@@ -140,7 +140,7 @@ def advise(route: dict | None, hand: dict) -> dict:
             notes.append("Fable bills usage credits on Pro")
     ctx = hand.get("context")
     if ctx is not None and ctx >= 70 and (not name or ladder.index(name) >= 2):
-        notes.append(f"context {ctx:.0f}% full: hand off (/qz-aidlc:qz-report) before a big step")
+        notes.append(f"context {ctx:.0f}% full: hand off (/qz-report) before a big step")
     st = hand.get("stage")
     if st and st["fraction"] >= 0.9:
         notes.append(f"stage budget {int(st['fraction'] * 100)}% used")

@@ -49,11 +49,11 @@ qz night status                  is everything ready, how much is left, what it 
 qz night ideas                   what tonight would choose from, ranked; nothing is sent
 qz night pin "a script that tidies the test data"
 qz night run --until 07:30       in a terminal of its own, left open
-qz night report                  in the morning (or /qz-aidlc:qz-night report in Claude Code)
+qz night report                  in the morning (or /qz-night report in Claude Code)
 qz night replay                  the whole night in twenty seconds, for a screen recording
 ```
 
-`qz` here is the line every Studio command runs through; `/qz-aidlc:qz-night run` in Claude Code writes it out in
+`qz` here is the line every Studio command runs through; `/qz-night run` in Claude Code writes it out in
 full. Leave the computer plugged in and awake. On macOS the night keeps it awake; on Windows the night asks Windows
 not to sleep, but closing the lid may still put it to sleep.
 

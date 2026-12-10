@@ -52,8 +52,8 @@ and run the bootstrap again, which is safe to repeat. The doctor writes `doctor-
 send that file to the AI CoE when something will not pass. `-CheckOnly` on Windows, `--check-only` elsewhere, checks
 without installing anything.
 
-Then restart Claude Code, sign in with the Claude account you use for work, type `/qz-aidlc:qz-setup` once, and from
-then on `/qz-aidlc:qz` followed by what you want to do. `/qz-aidlc:qz-help` lists every command; the same page is
+Then restart Claude Code, sign in with the Claude account you use for work, type `/qz-setup` once, and from
+then on `/qz` followed by what you want to do. `/qz-help` lists every command; the same page is
 [docs/QUICK-GUIDE.md](docs/QUICK-GUIDE.md).
 
 Other ways in (an organisation that turns the Studio on for everyone, the Claude app, many laptops at once,
@@ -61,7 +61,7 @@ continuous integration (CI)): [docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
 
 ## Starters
 
-`/qz-aidlc:qz-build <starter>` in Claude Code, or say what you want in plain words. Each starter is a small project
+`/qz-build <starter>` in Claude Code, or say what you want in plain words. Each starter is a small project
 that runs on the first day and already has the parts teams tend to skip: a person approves anything with side effects,
 limits sit in one policy file, every step is traced, an offline stub model lets the tests run with no key, a gold set
 of evaluation cases gates each change, and CI and a runbook come with it. Every agent starter also keeps a run that
@@ -206,25 +206,25 @@ All 15 starters meet all eight the moment they are created; `tests/test_standard
 
 | Lane | Start it with | What you get |
 |---|---|---|
-| Project | `/qz-aidlc:qz-project` | A home for the work on your own computer: one folder per project with `code`, `docs`, `ppts`, `guides` and `architecture`, every result filed as it is produced, and an index page that links it all |
-| Architect | `/qz-aidlc:qz-architect` | Testable requirements; options scored against a no-agent baseline on locked criteria; spikes with criteria fixed in advance; diagrams at enterprise, system and workflow level; an independent review; a gate before anything is called final. Motion diagrams from one reviewed spec: a page that plays, a looping GIF, an MP4 and an animated PowerPoint |
-| Spec | `/qz-aidlc:qz-spec` | A design document drafted section by section in `docs/designs/`, reviewed in stages by reviewers that see only the document and the files it links, never the conversation; findings merged; the author's resolution checked; your approval; then writes held to the spec's file boundary |
-| Build | `/qz-aidlc:qz-build` | A project from one of the starters above, with its approval gate, limits, tracing, offline stub, gold set, CI and runbook |
-| RAG | `/qz-aidlc:qz-rag` | A knowledge assistant over documents from a tested kit, vectorless or hybrid: cited answers, or a refusal that says what it looked for and who to ask; access control inside the search query, planted instructions quarantined, golden questions (40 in the vectorless kit, 43 in the hybrid) and a gate. The vectorless kit is built live one stage per story; the hybrid kit keeps a trace of every answer and packs its index into portable knowledge cores |
-| Eval | `/qz-aidlc:qz-eval` | Gold set runner with record and replay, pass rate with a 95% interval, regression gate, model judge calibrated against people |
-| Test | `/qz-aidlc:qz-test` | Test cases designed from a story with named techniques, coverage check, traceability, export to Xray, Gherkin or Playwright after approval; two-way with Azure DevOps and Jira (`qz test sync`): the story read, approved cases and results written back once each, unattended only under a signed envelope. UI scenarios that leave a screenshot per step, a captioned video and an evidence page; a packaged suite to hand over |
-| Design | `/qz-aidlc:qz-design` | A direction agreed before any styling; the rendered page measured at four widths for contrast, type, focus, touch targets, overflow and motion; an independent critique; named fix passes |
-| Deck | `/qz-aidlc:qz-deck` | Audience, decision and minutes first; titles that make the argument when read in order; story and slide-build checks; a rehearsal against the most sceptical person in the room |
-| Audit | `/qz-aidlc:qz-audit` | Readiness score for an agentic repository across six pillars, mapped to the OWASP (Open Worldwide Application Security Project) Top 10 lists for large language model (LLM) and agentic applications |
-| Deliver | `/qz-aidlc:qz-deliver` | A Jira story to a reviewed pull request through AWS AI-DLC stages, with the story, design, test evidence, code-impact report and pull request text kept in the project folder |
-| Demo | `/qz-aidlc:qz-demo` | Prospect demos and recorded walkthroughs from starters |
-| Bid | `/qz-aidlc:qz-bid` | Proposal decks, RFP (request for proposal) answers, SOW (statement of work) and pricing from the SEG workbook. Rates, cost and margin never reach the client view |
-| Knowledge | `/qz-aidlc:qz-kf` | Trust-scored, cited answers from Confluence, GitHub and files; client-facing work reads only documents cleared for clients; golden questions catch a drop in search quality |
-| Office | `/qz-aidlc:qz-office` | Five decks, planning and status workbooks, estimates within 13 weeks and 6 people, and status mail, minutes and reports shaped for each reader, from a lead to a CEO or a client |
-| Publish | `/qz-aidlc:qz-publish` | The work on GitHub after the local copy is saved: a new private repository, an existing one or the team's, through a branch and a pull request a person merges |
-| Night | `/qz-aidlc:qz-night` · `qz night run --until 07:30` | Work done overnight on the usage that would reset: Claude picks a few tasks from your pins, the project's idea files, TODO comments, Jira and the board (your own chats and notes too, once you turn them on), grills each into a spec, builds it in a folder or on a branch of its own and waits out each usage limit. A morning report lists every decision it made for you. On a laptop, or in GitHub Actions with draft pull requests: [docs/NIGHT.md](docs/NIGHT.md) |
+| Project | `/qz-project` | A home for the work on your own computer: one folder per project with `code`, `docs`, `ppts`, `guides` and `architecture`, every result filed as it is produced, and an index page that links it all |
+| Architect | `/qz-architect` | Testable requirements; options scored against a no-agent baseline on locked criteria; spikes with criteria fixed in advance; diagrams at enterprise, system and workflow level; an independent review; a gate before anything is called final. Motion diagrams from one reviewed spec: a page that plays, a looping GIF, an MP4 and an animated PowerPoint |
+| Spec | `/qz-spec` | A design document drafted section by section in `docs/designs/`, reviewed in stages by reviewers that see only the document and the files it links, never the conversation; findings merged; the author's resolution checked; your approval; then writes held to the spec's file boundary |
+| Build | `/qz-build` | A project from one of the starters above, with its approval gate, limits, tracing, offline stub, gold set, CI and runbook |
+| RAG | `/qz-rag` | A knowledge assistant over documents from a tested kit, vectorless or hybrid: cited answers, or a refusal that says what it looked for and who to ask; access control inside the search query, planted instructions quarantined, golden questions (40 in the vectorless kit, 43 in the hybrid) and a gate. The vectorless kit is built live one stage per story; the hybrid kit keeps a trace of every answer and packs its index into portable knowledge cores |
+| Eval | `/qz-eval` | Gold set runner with record and replay, pass rate with a 95% interval, regression gate, model judge calibrated against people |
+| Test | `/qz-test` | Test cases designed from a story with named techniques, coverage check, traceability, export to Xray, Gherkin or Playwright after approval; two-way with Azure DevOps and Jira (`qz test sync`): the story read, approved cases and results written back once each, unattended only under a signed envelope. UI scenarios that leave a screenshot per step, a captioned video and an evidence page; a packaged suite to hand over |
+| Design | `/qz-design` | A direction agreed before any styling; the rendered page measured at four widths for contrast, type, focus, touch targets, overflow and motion; an independent critique; named fix passes |
+| Deck | `/qz-deck` | Audience, decision and minutes first; titles that make the argument when read in order; story and slide-build checks; a rehearsal against the most sceptical person in the room |
+| Audit | `/qz-audit` | Readiness score for an agentic repository across six pillars, mapped to the OWASP (Open Worldwide Application Security Project) Top 10 lists for large language model (LLM) and agentic applications |
+| Deliver | `/qz-deliver` | A Jira story to a reviewed pull request through AWS AI-DLC stages, with the story, design, test evidence, code-impact report and pull request text kept in the project folder |
+| Demo | `/qz-demo` | Prospect demos and recorded walkthroughs from starters |
+| Bid | `/qz-bid` | Proposal decks, RFP (request for proposal) answers, SOW (statement of work) and pricing from the SEG workbook. Rates, cost and margin never reach the client view |
+| Knowledge | `/qz-kf` | Trust-scored, cited answers from Confluence, GitHub and files; client-facing work reads only documents cleared for clients; golden questions catch a drop in search quality |
+| Office | `/qz-office` | Five decks, planning and status workbooks, estimates within 13 weeks and 6 people, and status mail, minutes and reports shaped for each reader, from a lead to a CEO or a client |
+| Publish | `/qz-publish` | The work on GitHub after the local copy is saved: a new private repository, an existing one or the team's, through a branch and a pull request a person merges |
+| Night | `/qz-night` · `qz night run --until 07:30` | Work done overnight on the usage that would reset: Claude picks a few tasks from your pins, the project's idea files, TODO comments, Jira and the board (your own chats and notes too, once you turn them on), grills each into a spec, builds it in a folder or on a branch of its own and waits out each usage limit. A morning report lists every decision it made for you. On a laptop, or in GitHub Actions with draft pull requests: [docs/NIGHT.md](docs/NIGHT.md) |
 
-`/qz-aidlc:qz` picks the lane from what you ask.
+`/qz` picks the lane from what you ask.
 
 Several agents on one job keep in step through `qz board`: channels and threads for messages, and a task board where
 a worker claims a task with a lease, renews it while it works and marks it done, failed or blocked. One board per
@@ -419,12 +419,16 @@ a playbook, with this video and the others.
 
 Run on 11 December 2026 for 1.17.0, here in a Linux sandbox before its pull request; CI runs all of it again on
 Windows, Linux and macOS:
-- **The Studio's tests**: 837 passed and 7 skipped (the two that need the internal pricing workbook, the tuning run that
-  needs DSPy, one that needs onnxruntime, and the guide's three, which then ran on their own with its packages: 9 of 9).
-  One is new: every mentor answer has ways of asking, a body, a page in the guide and no client's name.
+- **The Studio's tests**: 840 passed and 4 skipped (the two that need the internal pricing workbook, the tuning run that
+  needs DSPy, and one that needs onnxruntime), the guide's own included. One is new: every mentor answer has ways of
+  asking, a body, a page in the guide and no client's name. The quick-guide test now reads commands in their short
+  form and allows the long form once, in the line that explains it.
 - **The guard's red-team**, 217 of 217. The Studio's own evals: tool 321 of 321, response 9 of 9, outcome 13 of 13.
-  The harness bench, 17 sessions and the same 2,635 harness tokens; the always-loaded context, 7,975 tokens (the
-  `ask` mode is read only when it is typed).
+  The harness bench, 17 sessions and 2,620 harness tokens (15 fewer: the short command names); the always-loaded
+  context, 7,973 tokens (the `ask` mode is read only when it is typed).
+- **The short command names**: in Claude Code 2.1.345, with this plugin loaded, `/qz-help`, `/qz-sow`, `/qz-test` and
+  `/qz` each opened the Studio's own command (the session records show the long name they resolved to), and an
+  unknown `/qz-nosuch` stayed plain text.
 - **The guide**: its 46 pages built with `--check`. The assistant, before and after, on every set:
 
   | Set | Before | After |
@@ -444,7 +448,7 @@ Windows, Linux and macOS:
   from 30 to 9, right ones from 11 to 7 and partly right from 19 to 14.
 - **In a browser**: the built guide, a mentor answer with its next questions, "tell me more", and a hand-off with its
   copy button, with no page errors.
-- Not run: `/qz-aidlc:qz-help ask` against a live model, and the copy button's clipboard on a phone.
+- Not run: `/qz-help ask` against a live model, and the copy button's clipboard on a phone.
 
 Run on 11 December 2026 for 1.16.0, here in a Linux sandbox before its pull request; CI runs all of it again on
 Windows, Linux and macOS:

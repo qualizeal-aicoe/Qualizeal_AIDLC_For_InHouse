@@ -5,7 +5,7 @@ options scored against a no-agent baseline on criteria locked before any score e
 move, diagrams at three levels, an independent review, and a gate. Everything lives in `arch/` in the project.
 
 ```text
-/qz-aidlc:qz-architect claims triage agent for a mid-size insurer
+/qz-architect claims triage agent for a mid-size insurer
 ```
 
 <div class="steps" markdown="1">
@@ -49,7 +49,7 @@ then the architecture is called a proposal, in the file names and in what the la
 ## Show it moving
 
 ```text
-/qz-aidlc:qz-architect motion how a claim is triaged, for the client's architects
+/qz-architect motion how a claim is triaged, for the client's architects
 ```
 
 One reviewed spec becomes a page that plays, a looping GIF, an MP4 and an animated PowerPoint, with the data moving

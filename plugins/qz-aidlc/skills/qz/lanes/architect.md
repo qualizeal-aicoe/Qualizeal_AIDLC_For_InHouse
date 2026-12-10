@@ -42,4 +42,4 @@ play). Everything lives in `arch/` and is driven by the `arch` tool. The order i
 7. **Show it moving.** To present it, or for an animated diagram, GIF, video or deck: hand it to
    `qz-arch-illustrator` with the audience and the decision they face. It runs `arch [motion, <spec>, --out
    arch/motion]`: a page that plays, a GIF, an MP4 and an animated PowerPoint, reviewed (M1 to M25). Asked only for the
-   picture (`/qz-aidlc:qz-architect motion <what>`), do this step alone.
+   picture (`/qz-architect motion <what>`), do this step alone.

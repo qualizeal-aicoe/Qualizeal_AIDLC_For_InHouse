@@ -14,4 +14,4 @@ foreach ($p in @("qz-aidlc@qualizeal", "qz-console@qualizeal")) {
     exit 1
   }
 }
-Write-Host "Installed. Open Claude Code in any folder and run /qz-aidlc:qz-setup to finish (plan, usage reading, projects folder)."
+Write-Host "Installed. Open Claude Code in any folder and run /qz-setup to finish (plan, usage reading, projects folder)."

@@ -44,6 +44,6 @@ is worked out again, and anything else waits for a person.
 
 ## A shared AI-DLC workspace
 
-`/qz-aidlc:qz-setup team` lays out one repository for the `aidlc/` records (intents, memory, code knowledge, team
+`/qz-setup team` lays out one repository for the `aidlc/` records (intents, memory, code knowledge, team
 knowledge) with the service repositories beside it; `qz aidlc check` says where each output goes and whether git
 agrees.

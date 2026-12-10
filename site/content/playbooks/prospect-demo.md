@@ -6,8 +6,8 @@ the rubric live in the demo-craft skill; a builder agent builds and a judge agen
 on decisions.
 
 ```text
-/qz-aidlc:qz-project Northwind demo
-/qz-aidlc:qz-demo for Northwind's support leads: how a refund agent waits for a person, live, 5 minutes
+/qz-project Northwind demo
+/qz-demo for Northwind's support leads: how a refund agent waits for a person, live, 5 minutes
 ```
 
 <div class="steps" markdown="1">

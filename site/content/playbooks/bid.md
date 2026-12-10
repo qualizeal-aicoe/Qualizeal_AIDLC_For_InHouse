@@ -8,7 +8,7 @@ never reach a client document: the builders check every client file before it le
     Use [A SOW in one ask](sow.md): it checks both files, asks for everything missing in one message, then builds once.
 
 ```text
-/qz-aidlc:qz-bid Northwind, RFP for an agentic customer-support platform, due Friday
+/qz-bid Northwind, RFP for an agentic customer-support platform, due Friday
 ```
 
 <div class="steps" markdown="1">
