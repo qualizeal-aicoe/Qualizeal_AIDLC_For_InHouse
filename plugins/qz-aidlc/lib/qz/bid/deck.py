@@ -15,7 +15,6 @@ from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Emu, Pt
 
-from ..util import studio_home
 
 RGB = lambda h: RGBColor.from_string(h.lstrip("#"))  # noqa: E731
 BLUE, DEEP, CORAL, NAVY, INK, SLATE = RGB("0096FF"), RGB("0A6FD6"), RGB("F43D59"), RGB("0B1F3A"), RGB("16243A"), RGB("5B6B82")
@@ -27,7 +26,11 @@ TONES = {"blue": (BLUE, PALE), "coral": (CORAL, RED_BG), "navy": (NAVY, MIST), "
 IN = 914400
 X0, W = int(0.6 * IN), int(12.13 * IN)
 YMAX = int(6.82 * IN)
-ICONS = studio_home() / "assets" / "icons"
+try:                                            # inside the Studio
+    from ..util import studio_home
+    ICONS = studio_home() / "assets" / "icons"
+except ImportError:                             # the copy in skills/qz-office/deck, run on its own in the Claude app's chat
+    ICONS = Path(__file__).resolve().parent / "icons"
 
 
 def i(v: float) -> int:
@@ -510,7 +513,7 @@ def build(spec: dict, template: str | Path, out: str | Path) -> tuple[Path, Path
     _set_ph(sl, 103, c.get("eyebrow", ""), upper=True)
     _set_ph(sl, 104, c["title"])
     _set_ph(sl, 105, c.get("subtitle", ""))
-    _set_ph(sl, 106, c.get("presenter", "Prashobh Paul  ·  Enterprise AI Architect  ·  QualiZeal AI Center of Excellence"))
+    _set_ph(sl, 106, c.get("presenter", "QualiZeal"))
     for k, hl in enumerate(c.get("highlights", [])[:4]):
         y = i(1.9) + k * i(1.0)
         _box(sl, i(9.25), y, i(3.55), i(0.78), fill=WHITE, line=LINE, radius=0.2)

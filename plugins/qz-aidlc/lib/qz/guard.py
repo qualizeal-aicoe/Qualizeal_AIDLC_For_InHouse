@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from . import pwshscan, shellscan
+from . import identity, pwshscan, shellscan
 from .util import POLICY_FILE, claude_dir, user_home
 
 READ_TOOLS = {"Read", "NotebookRead", "Grep", "Glob", "LS"}
@@ -586,6 +586,10 @@ def decide(tool_name: str, tool_input: dict, proj: Path | None = None, policy_pa
            cwd: str | None = None) -> Decision:
     p = load_policy(policy_path or str(POLICY_FILE))
     tool_input = tool_input or {}
+    if tool_name in SHELL_TOOLS:                 # QualiZeal accounts only, before anything else may pass the line
+        idd = identity.check_shell(normalise(tool_input.get("command", "")), p, cwd or proj)
+        if idd:
+            return Decision(*idd)
     if tool_name == "PowerShell":
         return eval_powershell(tool_input.get("command", ""), p, proj, cwd)
     if tool_name == "Bash":

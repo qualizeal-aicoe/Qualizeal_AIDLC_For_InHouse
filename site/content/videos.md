@@ -52,28 +52,6 @@ Made for QE Conclave 2026 by the AI Center of Excellence: an animation, drawn to
 captions in the picture. It shows the method, not the Studio running; the recordings below do that. To learn the
 Studio phase by phase: [Learn at your own pace](getting-started/learning-path.md).
 
-## Earlier recordings
-
-Two silent screen recordings from release 1.9.0, with captions: a real terminal, real commands, real output, and a
-real browser on the pages they built.
-
-### The full-stack demo, with its tests
-
-<!-- video: refund-desk | The Refund Desk: created from one command, its unit tests, story RD-12's test cases and their Playwright suite run on their own, the package and the Pages site, then the console: ask, wait for a person, approve once -->
-
-What it shows, in order: the backend and frontend created from the CrewAI starter; 98 unit tests; 11 test cases for
-5 acceptance criteria, READY; the TypeScript Playwright suite on its own in Chrome, 11 of 11; the run packaged with
-29 of 29 steps evidenced; the GitHub Pages site put together and served; one case opened to its steps, screenshots,
-recording and script; and the console on the site calling the desk: sam asks, a refund waits, ana approves it once.
-The playbook: [A full-stack demo, with its tests](playbooks/fullstack-demo.md).
-
-### The handbook demo
-
-<!-- video: handbook-demo | The handbook knowledge assistant: built with the hybrid kit and indexed on the CPU, a cited answer and its trace, access checked before search, the golden-question gate, the chat page, and a repeat question from the cache -->
-
-The use case of the [live session](playbooks/live-session.md): a knowledge assistant over a fictional company's
-handbook, built with the hybrid kit. The playbook: [A knowledge assistant](playbooks/knowledge-assistant.md).
-
 ## The test recordings
 
 Each browser test in the Refund Desk's acceptance suite records itself. The recordings are in the packaged suite,

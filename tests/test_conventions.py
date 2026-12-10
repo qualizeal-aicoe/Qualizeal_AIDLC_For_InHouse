@@ -31,7 +31,7 @@ def repo(tmp_path, monkeypatch):
     (p / "tests").mkdir()
     (p / "src" / "rate.py").write_text("def quote():\n    return 0\n", encoding="utf-8")
     g(p, "init", "-q", "-b", "master")
-    for k, v in (("user.name", "Maya Rao"), ("user.email", "maya@example.com"), ("commit.gpgsign", "false"), ("tag.gpgsign", "false")):
+    for k, v in (("user.name", "Maya Rao"), ("user.email", "maya@qualizeal.com"), ("commit.gpgsign", "false"), ("tag.gpgsign", "false")):
         g(p, "config", k, v)
     g(p, "add", ".")
     g(p, "commit", "-qm", "chore: QZ-0 the service skeleton")
@@ -186,7 +186,7 @@ def test_without_a_jira_key_nothing_is_checked_but_master(tmp_path, monkeypatch)
     p = tmp_path / "personal"
     p.mkdir()
     g(p, "init", "-q", "-b", "main")
-    g(p, "config", "user.email", "a@b.c")
+    g(p, "config", "user.email", "a@qualizeal.com")
     g(p, "config", "user.name", "A")
     g(p, "commit", "--allow-empty", "-qm", "start")
     g(p, "checkout", "-qb", "tidy")
@@ -247,7 +247,7 @@ def test_discovery_proposes_and_a_person_accepts_into_the_team_file_and_team_md(
     svc = ws / "services" / "quotes"
     svc.mkdir(parents=True)
     g(svc, "init", "-q", "-b", "master")
-    g(svc, "config", "user.email", "a@b.c")
+    g(svc, "config", "user.email", "a@qualizeal.com")
     g(svc, "config", "user.name", "A")
     (svc / "package.json").write_text(json.dumps({"scripts": {"test": "vitest"}, "devDependencies": {"vitest": "^2"}}), encoding="utf-8")
     g(svc, "add", ".")

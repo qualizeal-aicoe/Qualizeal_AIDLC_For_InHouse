@@ -1,6 +1,6 @@
 ---
 name: qz-fullstack
-description: Full-stack delivery playbook: contract-first slices across screen, API and data with a test at each level, stack recipes (Next.js, FastAPI, .NET, Spring, Go), production patterns and the definition of done. Use when building or fixing an app, API, screen or data change.
+description: Full-stack delivery: contract-first slices across screen, API and data with a test at each level, stack recipes (Next.js, FastAPI, .NET, Spring, Go) and the definition of done. Use to build or fix an app, API or screen.
 argument-hint: "[what to build or fix]"
 ---
 # Full-stack delivery · contract first, one slice at a time, done means checked

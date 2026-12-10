@@ -1,6 +1,6 @@
 ---
 name: qz-office
-description: Decks, planning and status workbooks, estimates and e-mails for a named reader - which of five decks, estimating within 13 weeks and 6 people, how a CXO mail differs from a lead's. Use for any deck, plan, estimate, status update or minutes.
+description: QualiZeal decks (pitch, status, architecture plan) on the company template, plan and status workbooks, estimates within 13 weeks and 6 people, and mails for a named reader. Use for any deck, plan, estimate or status update.
 argument-hint: "[deck|plan|estimate|mail] [for whom, about what]"
 ---
 # Office work · written for the reader, built from facts
@@ -28,9 +28,22 @@ sent by itself. Drafting goes to `qz-deck-writer` (decks, workbooks) or `qz-comm
 | A prospect, a new proposal | `pitch` | their situation → our approach → proof → delivery plan → how we work together (no prices) → next step |
 | Steering committee, weekly or monthly review | `status` | RAG at a glance → done and next → milestones → RAID changes → decisions needed |
 
+The three asked for most: **pitch** for sales, **status** for an internal or client project update, **arch-tech** or
+**arch-estimate** for an architecture plan. Every deck goes on the QualiZeal AI CoE template, and the cover names the
+person presenting it.
+
 Flow: `office [estimate, wbs.json]` when time or team is asked → `office [deck, new, <type>, --estimate wbs.json |
 --plan plan.xlsx | --status status.json, --project N, --client N]` → write every gap → `office [deck, check, spec]`
 → `office [deck, build, spec, --out F]` → `deck_review`. Internal decks add `--internal`.
+
+### In the Claude app's chat
+The `office` tool runs only in Claude Code and Cowork. In chat, use code execution with the files in this skill's
+`deck/` folder (the same deck code, the template and the icons): `python deck/make.py new <type> --client N --project
+N --presenter "Name, role" > deck.spec.json`; write every `<fill: ...>` from the person's facts, asking for any that
+are missing, with slide kinds and keys from `deck/slide-kinds.md`; then `python deck/make.py build deck.spec.json
+--out <name>.pptx` (`--internal` for a QualiZeal-only deck). The build refuses a gap left and, in a client deck, any
+rate, cost, margin or pay. Give the person the .pptx file. If code execution is off, say it is needed for a deck in
+chat (Settings > Capabilities) and give the outline as text meanwhile.
 
 ## Plans and estimates
 `wbs.json`: `{"project", "start": "YYYY-MM-DD", "items": [{"id", "name", "role", "o", "m", "p", "after": [ids],

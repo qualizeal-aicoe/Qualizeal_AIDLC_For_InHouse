@@ -393,6 +393,44 @@
     "reference/glossary.html",
     "reference/lanes.html"
    ]
+  },
+  {
+   "q": "Can it plan my day every morning?",
+   "pages": [
+    "playbooks/your-day.html",
+    "index.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "how do I stop the daily plan",
+   "pages": [
+    "playbooks/your-day.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "What does the daily plan read from my mail and Teams?",
+   "pages": [
+    "playbooks/your-day.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "Can I use my Gmail account with the Studio?",
+   "pages": [
+    "getting-started/install.html",
+    "reference/faq.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "make a status deck in the Claude app",
+   "pages": [
+    "playbooks/office.html",
+    "reference/faq.html",
+    "index.html"
+   ]
   }
  ],
  "outside": [

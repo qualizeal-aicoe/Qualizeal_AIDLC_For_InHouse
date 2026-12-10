@@ -31,6 +31,19 @@ The one you use for work. The Studio runs on Claude Code (a terminal, the deskto
 Claude app's chat only its skills run. It works on Pro, Max, Ultra, Team, Enterprise and API sign-ins; the usage
 reading under the prompt exists only on Pro, Max and Ultra.
 
+**Can I use my Gmail or a personal account?**
+No. The Studio works with QualiZeal accounts only, for everyone. Setup stops, the check fails and the guard refuses
+when Claude, git or a mail connector uses a personal account. [QualiZeal accounts only](../getting-started/install.md#qualizeal-accounts-only).
+
+**What does the daily plan read, and how do I stop it?**
+Your QualiZeal calendar, mail and Teams chats, through the Microsoft 365 connector, read-only, at the time you choose.
+It never sends, replies or deletes anything and keeps nothing. `/qz-aidlc:qz-day off` stops it at any time, and
+Customize > Connectors > Microsoft 365 > Disconnect removes Claude's access altogether. [Your day](../playbooks/your-day.md).
+
+**Can I make QualiZeal decks in the Claude app, not only in Claude Code?**
+Yes. Ask for a pitch, project status or architecture plan deck in chat; it is built on the QualiZeal template with code
+execution, and refuses rates or costs in a client deck. [Decks, plans and status](../playbooks/office.md).
+
 **Does it send our code or documents anywhere?**
 The Studio's own tools call no model. Model traffic stays on the hosts your Claude plan already uses. A starter calls a
 model only when you give it a key, and the RAG kits read documents on your computer.

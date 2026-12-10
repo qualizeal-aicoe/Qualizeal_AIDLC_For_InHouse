@@ -10,6 +10,21 @@ planning and status workbooks, estimates, and status mail and minutes for anyone
 | A status mail or minutes | `/qz-aidlc:qz-office status mail to the delivery head` | A draft shaped for its reader, saved as .md and .eml; never sent |
 | A deck that gets its decision | `/qz-aidlc:qz-deck CIO, approve a 6-week pilot, 20 minutes` | The storyline first, the built deck, a story and build review, and the hard questions to expect |
 
+## The three decks asked for most
+
+| Deck | Ask | What it is for |
+|---|---|---|
+| **Pitch** | "a pitch deck for Acme Health's claims team" | Sales: their problem, what we would build, how we would run it, the ask |
+| **Project status** | "a status deck for Thursday's steering committee" | Internal or client updates: RAG by dimension, milestones, risks, the decisions needed |
+| **Architecture plan** | "an architecture deck for the claims portal, with the estimate" | The shape of the solution, its options, phases and effort in person-days |
+
+Every deck is on the QualiZeal AI CoE template, and its cover names the person who presents it. A client deck never
+carries a rate, a cost, a margin or pay: the build refuses it.
+
+**In Claude Code**, the `office` tool builds the deck. **In the Claude app's chat**, the same deck code, template and
+icons come with the skill, and Claude builds the deck with code execution (Settings > Capabilities > code execution
+on). You get the .pptx to download either way.
+
 ## A weekly status, in three asks
 
 1. `/qz-aidlc:qz-office status for Refund Portal` with the week's notes: the plan workbook gets a dated status row.

@@ -1,6 +1,6 @@
 ---
 name: qz-deck-craft
-description: How QualiZeal prepares a deck that wins a decision: audience, decision and minutes first, one governing message, titles that argue in order, the right slide kind per point, labelled evidence, review and a sceptical rehearsal. Use when a deck is planned, written, reviewed or rehearsed.
+description: How QualiZeal makes a deck win a decision: audience and decision first, one message, titles that argue, the right slide per point, evidence, a sceptical rehearsal. Use to plan, write, review or rehearse a deck.
 user-invocable: false
 ---
 # Deck craft · the argument first, the slides second

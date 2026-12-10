@@ -30,6 +30,7 @@ def _f(what: str) -> str:
 def _cover(kind: str, facts: dict, eyebrow: str, title: str, subtitle: str) -> dict:
     client = facts.get("client") or ""
     return {"eyebrow": " · ".join(x for x in (client.upper(), eyebrow) if x), "title": title, "subtitle": subtitle,
+            "presenter": facts.get("presenter") or _f("your name and role, as they go on the cover"),
             "notes": _f("what you say while the cover is up: who you are and why this matters to them, two sentences")}
 
 
