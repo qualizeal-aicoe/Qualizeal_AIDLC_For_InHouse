@@ -15,6 +15,8 @@ reads it before asking anything, so nobody is asked twice for the same standard 
 - cancellation_notice_days: 90
 - travel: billed at actuals when the client asks for travel
 - currency: US dollars, excluding taxes
+- next_ai_line: on
+- next_ai_text: <leave out for the standard sentence on AI as a next project, in Out of Scope>
 
 ## Legal positions
 Read by the legal screen. A certification listed here may be claimed in a SOW; any other is flagged RED.

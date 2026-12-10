@@ -101,6 +101,14 @@ def test_answers_make_it_ready_and_one_build_passes_every_check(alone):
     assert d.returncode == 0 and "decided by Maya Rao" in d.stdout, d.stdout
     b = _run("build.py", "--work", "w", "--no-render", cwd=alone)
     assert b.returncode == 0 and "reviewed against' line is in Work Compliance" in b.stdout, b.stdout
+    assert "next-project line on AI is in Out of Scope" in b.stdout
+    sys.path.insert(0, str(SKILL / "scripts"))
+    import sow as sow_doc
+    text = "\n".join(p.text for p in sow_doc.Document(str(docx)).paragraphs)
+    line = ("Further AI capabilities can be taken up as a next project, under a separate SOW sized to Kestrel Freight's "
+            "budget and requirements.")
+    assert text.count(line) == 1                                            # once, however many builds
+    assert text.index(line) < text.index("Commercial")                       # in 2.2 Out of Scope, before the commercials
     review = (alone / "w" / "legal" / "legal-review.md").read_text(encoding="utf-8")
     assert "Maya Rao" in review and "a UAT target on the agreed sample cases" in review and "not legal advice" in review
     sys.path.insert(0, str(PLUG / "lib"))
@@ -157,3 +165,18 @@ def test_the_teams_standards_file_answers_before_anyone_is_asked(alone):
     asks = out.split("Ask in one message:")[1]
     assert "MSA" not in asks and "standard terms" not in asks               # the team already answered these
     assert "logo" in asks and "$2,000 a month" in asks
+
+
+def test_the_next_project_line_on_ai_follows_the_teams_standards(alone):
+    files = [str(SAMPLE / "Kestrel_RFP_Response.docx"), str(SAMPLE / "Kestrel_Defence_Deck.pptx"), str(SAMPLE / "kestrel-logo.png")]
+    std = (SKILL / "references" / "standards-template.md").read_text(encoding="utf-8").replace("- next_ai_line: on", "- next_ai_line: off")
+    (alone / "shared").mkdir()
+    (alone / "shared" / "SOW-Standards.md").write_text(std, encoding="utf-8")
+    _run("prep.py", "--work", "w", "--knowledge", str(alone / "shared"), *files, cwd=alone)
+    answers = json.loads((SAMPLE / "answers.json").read_text(encoding="utf-8"))
+    answers.pop("logo", None)
+    (alone / "w" / "answers.json").write_text(json.dumps(answers), encoding="utf-8")
+    assert "READY" in _run("prep.py", "--work", "w", cwd=alone).stdout
+    shutil.copy(SAMPLE / "content.json", alone / "w" / "content.json")
+    b = _run("build.py", "--work", "w", "--no-render", cwd=alone)
+    assert "SOW build · OK" in b.stdout and "next-project line" not in b.stdout, b.stdout

@@ -1,8 +1,10 @@
 # AI-DLC in three lessons
 
 Three short classes for anyone new to the idea: what AI-DLC is, how it works in the Studio, and why it matters when a
-company starts to rely on AI. Each one is a picture that builds as you read, about ninety seconds long. Press
-**Play**, or step through with **Next**. Nothing here needs an install.
+company starts to rely on AI. Each one is a picture that builds as it is narrated, about ninety seconds long. Press
+**Play** to hear it, or turn the sound off and step through with **Next** at your own pace. The narration is a
+person's voice, recorded line by line. Each lesson is also a video, on [the videos page](../videos.md). Nothing here
+needs an install.
 
 <div class="cards trio">
 <a class="card" href="#lesson-1-what-ai-dlc-is"><i>Lesson 1</i><b>What AI-DLC is</b><span>Agents do the work of each stage. A person decides at each gate.</span></a>
@@ -12,7 +14,7 @@ company starts to rely on AI. Each one is a picture that builds as you read, abo
 
 ## Lesson 1: what AI-DLC is
 
-<section class="lesson" data-lesson markdown="1">
+<section class="lesson" data-lesson data-voice="lesson-1" markdown="1">
 <figure class="diagram" aria-label="The stages of delivery, with an agent on each stage and a person at each gate">
 <svg viewBox="0 0 960 430" role="img" xmlns="http://www.w3.org/2000/svg">
 <title>Six stages from intent to release. An agent works on each stage, a person decides at each gate between them, and every stage leaves evidence.</title>
@@ -73,7 +75,7 @@ company starts to rely on AI. Each one is a picture that builds as you read, abo
 
 ## Lesson 2: how it works
 
-<section class="lesson" data-lesson markdown="1">
+<section class="lesson" data-lesson data-voice="lesson-2" markdown="1">
 <figure class="diagram" aria-label="A request moves from you to the conductor, through a lane's stages and gates, past the guard, to a record and a pull request">
 <svg viewBox="0 0 960 430" role="img" xmlns="http://www.w3.org/2000/svg">
 <title>You send one message. The conductor picks a lane. The lane moves in stages with a gate between them. A guard reads every tool call. The run leaves a ledger, a report card and an audit chain, and ends at a pull request that a person merges.</title>
@@ -124,7 +126,7 @@ company starts to rely on AI. Each one is a picture that builds as you read, abo
 
 ## Lesson 3: why it matters
 
-<section class="lesson" data-lesson markdown="1">
+<section class="lesson" data-lesson data-voice="lesson-3" markdown="1">
 <figure class="diagram" aria-label="Three steps of adopting AI: an assistant, agents, and an AI-driven life cycle">
 <svg viewBox="0 0 960 430" role="img" xmlns="http://www.w3.org/2000/svg">
 <title>Three steps. An assistant helps one person. Agents do whole tasks but each team has its own rules, and adoption stalls on questions of trust. An AI-driven life cycle is one shared method with a person at every gate, measured quality and repeatable work.</title>

@@ -419,9 +419,11 @@ a playbook, with this video and the others.
 
 Run on 11 December 2026 for 1.17.0, here in a Linux sandbox before its pull request; CI runs all of it again on
 Windows, Linux and macOS:
-- **The Studio's tests**: 840 passed and 4 skipped (the two that need the internal pricing workbook, the tuning run that
-  needs DSPy, and one that needs onnxruntime), the guide's own included. One is new: every mentor answer has ways of
-  asking, a body, a page in the guide and no client's name. The quick-guide test now reads commands in their short
+- **The Studio's tests**: 842 passed and 4 skipped (the two that need the internal pricing workbook, the tuning run that
+  needs DSPy, and one that needs onnxruntime), the guide's own included. New: every mentor answer has ways of asking,
+  a body, a page in the guide and no client's name; every narrated lesson has a voice file for each of its lines and
+  each new video has captions; the sample SOW carries the next-project sentence on AI once, in Out of Scope, however
+  many builds, and leaves it out when the team's standards file says `next_ai_line: off`. The quick-guide test now reads commands in their short
   form and allows the long form once, in the line that explains it.
 - **The guard's red-team**, 217 of 217. The Studio's own evals: tool 321 of 321, response 9 of 9, outcome 13 of 13.
   The harness bench, 17 sessions and 2,620 harness tokens (15 fewer: the short command names); the always-loaded
@@ -446,6 +448,12 @@ Windows, Linux and macOS:
 - **An expert question bank** of 489 AI-DLC questions, kept outside the repository: 165 answered, 291 handed to
   Claude, 33 declined (before: 276 answered, 220 declined). One in five checked by hand: wrong answers shown fell
   from 30 to 9, right ones from 11 to 7 and partly right from 19 to 14.
+- **The narration**: four recordings in the narrator's own voice, transcribed on this machine (faster-whisper
+  small.en; nothing left it), cut into the script's lines at the pauses measured in the sound, then each line
+  transcribed again and compared with what was meant to be kept: no line clipped at its start or end. No word was
+  synthesised or moved; two stumbles in the SOW recording were cut by hand at quiet points. In a browser, the first
+  lesson moved on as each line ended (9.9 s and 19.3 s for lines of 9.1 s and 9.0 s) and asked for only the lines it
+  played.
 - **In a browser**: the built guide, a mentor answer with its next questions, "tell me more", and a hand-off with its
   copy button, with no page errors.
 - Not run: `/qz-help ask` against a live model, and the copy button's clipboard on a phone.

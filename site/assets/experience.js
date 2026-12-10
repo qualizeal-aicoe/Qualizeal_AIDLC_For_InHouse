@@ -116,6 +116,25 @@
     list.parentNode.insertBefore(text, list); text.appendChild(list);
     text.open = !document.body.classList.contains("home");
 
+    // With data-voice="lesson-1", each step has its narration, media/lesson-1-01.m4a on: Play speaks each line and moves on
+    // when it ends. Without sound (turned off, blocked or missing) it moves on a timer, as before.
+    var voice = box.getAttribute("data-voice"), root = document.documentElement.dataset.root || "", audio = null, mute = false;
+    try { mute = localStorage.getItem("qz-voice") === "off"; } catch (e) { /* no storage: sound on */ }
+    var sound = null;
+    if (voice) {
+      sound = button("sound", "");
+      sound.setAttribute("aria-pressed", "true");
+      ctl.insertBefore(sound, pips);
+      var label = function () { sound.textContent = mute ? "Sound off" : "Sound on"; sound.setAttribute("aria-pressed", mute ? "false" : "true"); };
+      label();
+      sound.addEventListener("click", function () {
+        mute = !mute; label();
+        try { localStorage.setItem("qz-voice", mute ? "off" : "on"); } catch (e) { /* kept for this page only */ }
+        if (mute && audio) { audio.pause(); if (playing) { clearTimeout(timer); tick(); } }
+      });
+    }
+    function hush() { if (audio) { audio.onended = audio.onerror = null; audio.pause(); audio = null; } }
+
     var at = last, timer = null, playing = false, begun = false;
     function show(n) {
       at = Math.max(0, Math.min(last, n));
@@ -129,14 +148,26 @@
       back.disabled = at === 0; fwd.disabled = at === last;
       if (!playing) play.textContent = at === last && begun ? "Play again" : "Play";
     }
-    function stop() { playing = false; clearTimeout(timer); play.textContent = at === last && begun ? "Play again" : "Play"; }
+    function stop() { playing = false; clearTimeout(timer); hush(); play.textContent = at === last && begun ? "Play again" : "Play"; }
+    function after() { if (!playing) return; if (at < last) { show(at + 1); speak(); } else stop(); }
     function tick() {
-      timer = setTimeout(function () { if (at < last) { show(at + 1); tick(); } else stop(); }, 2400 + lines[at].textContent.length * 58);
+      timer = setTimeout(after, 2400 + lines[at].textContent.length * 58);
+    }
+    function speak() {                            // this step's line in the narrator's voice, or the timer without it
+      hush(); clearTimeout(timer);
+      if (!voice || mute) { tick(); return; }
+      var n = String(at + 1); if (n.length < 2) n = "0" + n;
+      var a = audio = new Audio(root + "media/" + voice + "-" + n + ".m4a"), fell = false;
+      var fall = function () { if (fell || a !== audio) return; fell = true; hush(); tick(); };
+      a.onended = function () { if (a !== audio) return; audio = null; timer = setTimeout(after, 450); };
+      a.onerror = fall;
+      var p = a.play();
+      if (p && p.catch) p.catch(fall);           // the browser would not play it: read on by the timer
     }
     play.addEventListener("click", function () {
       if (playing) { stop(); return; }
       if (at === last) show(0);
-      playing = true; begun = true; play.textContent = "Pause"; tick();
+      playing = true; begun = true; play.textContent = "Pause"; speak();
     });
     back.addEventListener("click", function () { stop(); show(at - 1); });
     fwd.addEventListener("click", function () { stop(); show(at + 1); });

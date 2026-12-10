@@ -1,0 +1,70 @@
+WEBVTT
+
+00:00:03.700 --> 00:00:08.848
+This is the SOW workflow in the QZ AI-DLC Studio.
+
+00:00:08.848 --> 00:00:18.630
+Everything you'll see is a real run, on an invented client called Kestrel Freight, with invented people and figures.
+
+00:00:19.100 --> 00:00:26.068
+The sales engineering team starts with two files: the RFP response and the defence deck.
+
+00:00:26.068 --> 00:00:28.855
+Nothing else to fill in first.
+
+00:00:29.333 --> 00:00:37.993
+Before anything is written, prep reads both files on the machine and checks what a SOW needs.
+
+00:00:37.993 --> 00:00:46.143
+It finds the client, the commercial model, the prices, and the people on the escalation path.
+
+00:00:46.600 --> 00:00:56.425
+Then it lists what is missing: the client's logo, the MSA date, and whether to use our standard terms.
+
+00:00:56.900 --> 00:01:00.106
+It also finds a real conflict.
+
+00:01:00.106 --> 00:01:07.586
+The document says the run fee is twenty-six thousand four hundred dollars a year.
+
+00:01:07.586 --> 00:01:11.860
+The deck says two thousand dollars a month.
+
+00:01:12.333 --> 00:01:22.328
+So it asks for everything in one message, even the logo. It never draws a logo, and it never guesses a figure.
+
+00:01:22.800 --> 00:01:31.490
+Nothing is built until the answers are in. That keeps the work short and the token use low.
+
+00:01:31.967 --> 00:01:41.287
+The answers go into one small file. Prep runs again, and now it says ready.
+
+00:01:41.767 --> 00:01:59.717
+One build command fills our SOW template and checks it: no rate card, no cost or margin, every section reference pointing to a real section, and a file Word opens cleanly.
+
+00:02:00.200 --> 00:02:02.727
+Here is the result.
+
+00:02:02.727 --> 00:02:18.520
+The client's own logo on the cover, a contents list that matches the headings, the milestone plan as bars, the team and its monthly loading.
+
+00:02:19.000 --> 00:02:34.965
+The escalation contacts, the commercials exactly as agreed, and the one contact still to confirm, listed for the team's note.
+
+00:02:35.433 --> 00:02:44.765
+Then the legal screen runs by itself. It flags one red item on purpose: an accuracy figure for the AI drafts.
+
+00:02:44.765 --> 00:02:52.763
+In a contract, a figure like that becomes a promise, so the SOW is not ready to send.
+
+00:02:53.233 --> 00:02:57.212
+Only a named person can decide a red item.
+
+00:02:57.212 --> 00:03:10.033
+The decision goes on record in their own words, and the next build is ready to send, with one line saying we reviewed it against AI laws and standards.
+
+00:03:10.500 --> 00:03:20.829
+In the Claude app, attach the two files and say: make a SOW. In Claude Code, run the qz-sow command.
+
+00:03:20.829 --> 00:03:28.060
+The guide on this page shows the setup, with this sample to try first.

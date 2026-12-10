@@ -6,9 +6,21 @@ Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are des
 ## 1.17.0 · 11 December 2026
 
 The guide's assistant answers the way a mentor would, for people starting out and people who are stuck, and hands
-what it cannot answer to Claude instead of showing a page that does not answer it.
+what it cannot answer to Claude instead of showing a page that does not answer it. The three lessons and the SOW
+workflow are narrated in a person's own voice, and every SOW carries one sentence on AI as the next project.
 
 ### Added
+
+- **The three lessons speak.** On the lessons page (and the first lesson on the home page) Play now reads each line
+  in a person's recorded voice and moves on when the line ends; a Sound button turns it off, and without sound it
+  moves on a timer as before. Each lesson is also a narrated video with captions on the Videos page and the home
+  page's list.
+- **A SOW in one ask, as a narrated video** (3:28), on the SOW page and the Videos page: the real run of the SOW
+  workflow on the invented sample, from two files to the legal screen.
+- **One sentence on AI as the next project in every SOW.** Out of Scope ends with "AI capabilities can be taken up
+  as a next project, under a separate SOW sized to <client>'s budget and requirements" ("Further AI" when the
+  work already includes AI), asked for by the sales engineering team. `next_ai_line: off` in the team's standards
+  file leaves it out and `next_ai_text` rewords it; the legal screen reads it like every other line.
 
 - **Mentor answers in the guide's assistant.** `site/mentor.json` holds 115 answers to the questions people bring to
   a mentor: what AI-DLC and its phases are, getting started, daily practice, each role (tester, developer, analyst,

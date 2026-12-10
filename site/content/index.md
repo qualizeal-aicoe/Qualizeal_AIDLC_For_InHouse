@@ -157,11 +157,15 @@ One real run in four parts, narrated, then how the Studio releases itself. Every
 
 <!-- gallery
 aidlc-overview | AI-DLC in two minutes | The idea, as an animation, from QE Conclave 2026
+class-what-is-aidlc | Lesson 1 · What AI-DLC is | Agents do the work of each stage; a person decides at each gate
+class-how-it-works | Lesson 2 · How it works | One message, a lane, stages, gates, a guard and a record
+class-why-it-matters | Lesson 3 · Why it matters | The step between trying AI and running delivery on it
 real-run-design | 1 · From a Jira story to an approved design | The whole job in one message, five reviewers, 43 findings, the first gate
 real-run-build | 2 · The build, the gate and the pull request | Eight stages, 40 of 40 golden questions, a Windows failure found and fixed
 real-run-tests | 3 · Test cases to Playwright evidence | Seven cases, two gaps, the second gate, nine cases run on the real page
 real-run-record | 4 · The record in Jira, GitHub and CI | Nothing posted until a person agrees, and the merge left to a person
 studio-release | How the Studio releases itself | A release's checks, its signed zips, and a failure traced to its cause
+sow-in-one-ask | A SOW in one ask | Two files in, one message of questions, a checked SOW and its legal screen
 -->
 
 The four parts are made from pictures of the real pages of that run: the chat in Claude, Jira and GitHub. What each
@@ -242,6 +246,10 @@ Each release is signed. [The SHA-256 list](release:sums) lets you check a zip yo
   short, says what to type and links the pages behind it; "tell me more" opens them.
 - **Anything it cannot answer goes to Claude.** It says so, and a button copies the question as
   `/qz-help ask`, which answers from the Studio's own files and this guide.
+- **Lessons with a voice.** The three lessons now speak as their pictures build, and each is a narrated video; so
+  is the SOW workflow, run for real on a sample. [AI-DLC in three lessons](getting-started/classes.md).
+- **AI as the next project, in every SOW.** One sentence at the end of Out of Scope, sized to the client's budget
+  and requirements; the team can reword it or turn it off.
 - **1.16.0 brought a SOW in one ask and a legal screen.** [A SOW in one ask](playbooks/sow.md) and
   [the legal screen](playbooks/legal.md).
 

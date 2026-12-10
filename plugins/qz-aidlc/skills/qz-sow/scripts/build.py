@@ -32,6 +32,8 @@ BUNDLED_TEMPLATE = HERE.parent / "assets" / "QZ_SOW_Template.docx"
 CLAIM_LINE = ("Before signature, QualiZeal reviewed this engagement against applicable AI laws, including the European Union "
               "Artificial Intelligence Act (EU AI Act), and against recognized AI standards: the National Institute of Standards and "
               "Technology (NIST) AI Risk Management Framework and ISO/IEC 42001. This review is not a certification.")
+NEXT_AI = ("{more}AI capabilities can be taken up as a next project, under a separate SOW sized to {client}'s budget and "
+           "requirements.")
 UK_US = [("licence", "license"), ("organis", "organiz"), ("authoris", "authoriz"), ("prioritis", "prioritiz"), ("minimis", "minimiz"),
          ("optimis", "optimiz"), ("fulfilment", "fulfillment"), ("artefact", "artifact"), ("behaviour", "behavior"), ("catalogue", "catalog"),
          ("utilis", "utiliz"), ("recognis", "recogniz"), ("summaris", "summariz"), ("centre", "center"), ("programme", "program")]
@@ -118,6 +120,15 @@ def claim_line(content: dict, line: str) -> bool:
     return True
 
 
+def next_ai(content: dict, line: str) -> bool:
+    """Add the one sentence on AI as the next project to Out of Scope (2.2); False if it is already there."""
+    items = content.setdefault("out_of_scope", [])
+    if line in items:
+        return False
+    items.append(line)
+    return True
+
+
 def preview(pdf: Path, out_dir: Path) -> list[Path]:
     if not shutil.which("pdftoppm"):
         return []
@@ -183,13 +194,22 @@ def main(argv=None) -> int:
     std = legal.standards_text(work, None)
     pre = legal.apply(legal.screen(docx, "sow", std), legal.decisions(legal.legal_dir(work, docx)))
     pos = pre["positions"]
-    line_note = ""
+    line_note, rebuild, notes = "", False, []
+    if pos.get("next_ai_line", "on").lower() != "off":
+        short = re.sub(r",?\s+(Inc\.?|LLC|Ltd\.?|Limited|Corp\.?|Corporation|plc|GmbH)$", "", content.get("client", "the client"))
+        line = (pos.get("next_ai_text") or NEXT_AI).format(more="Further " if pre["ai"] else "", client=short)
+        line = line[0].upper() + line[1:]
+        rebuild |= next_ai(content, line)
+        notes.append("the next-project line on AI is in Out of Scope")
     if pre["ai"] and pos.get("claim_line", "on").lower() != "off":
         if pre["open_red"]:
-            line_note = "the 'reviewed against' line waits until every RED item is decided"
+            notes.append("the 'reviewed against' line waits until every RED item is decided")
         elif claim_line(content, pos.get("claim_text") or CLAIM_LINE):
-            sow.build(tpl, content, None, docx)
-            line_note = "the 'reviewed against' line is in Work Compliance"
+            rebuild = True
+            notes.append("the 'reviewed against' line is in Work Compliance")
+    if rebuild:
+        sow.build(tpl, content, None, docx)
+    line_note = "; ".join(notes)
     pages = None if a.no_render else _render(docx)
     if pages is not None:
         for _ in range(2):                                   # the second pass settles a page that moved

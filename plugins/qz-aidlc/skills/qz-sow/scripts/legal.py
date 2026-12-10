@@ -99,7 +99,7 @@ def positions(text: str) -> dict:
                 pos["legal_deciders"].append(v.split("|")[0].strip())
             else:
                 pos[k] = v
-        elif "standard values" in sect and k == "payment_net_days":
+        elif "standard values" in sect and k in ("payment_net_days", "next_ai_line", "next_ai_text"):
             pos[k] = v
     return pos
 
