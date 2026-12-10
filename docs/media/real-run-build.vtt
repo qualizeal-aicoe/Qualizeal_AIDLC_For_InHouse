@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:03.500 --> 00:00:16.900
+Stages one to three are written test-first: the handbook read into a tree of sections, keyword search that respects who may read what, and answers that cite their source or refuse.
+
+00:00:16.900 --> 00:00:31.733
+Stages four to eight come from the Studio's tested reference: a guard against instructions planted in documents, personal numbers masked, an audit line for every question, the evaluation gate, the chat page and the runbook.
+
+00:00:31.733 --> 00:00:34.700
+Claude lists what each one brought in.
+
+00:00:34.700 --> 00:00:36.015
+Then the gate:
+
+00:00:36.015 --> 00:00:42.592
+40 questions with known answers, including ones it must refuse and documents with planted instructions.
+
+00:00:42.592 --> 00:00:46.100
+40 of 40 pass, with no safety violations.
+
+00:00:46.100 --> 00:00:50.940
+The gate also decides what stays. Keyword search alone got 36.
+
+00:00:50.940 --> 00:00:57.100
+Synonyms took it to 39, and outline navigation to 40, so both were kept.
+
+00:00:57.100 --> 00:01:05.300
+It all goes up as one pull request, one commit per story, each named by its Jira key.
+
+00:01:05.300 --> 00:01:09.100
+The first CI run failed on Windows.
+
+00:01:09.100 --> 00:01:15.300
+One test wrote a hidden character, a zero-width space, in Windows' default encoding.
+
+00:01:15.300 --> 00:01:21.900
+The fix went in as its own commit, and the next run was green.
+
+00:01:21.900 --> 00:01:33.700
+Five checks run on every push: the tests on Linux and on Windows, the container with the gate run offline, a vulnerability scan, and the acceptance tests.
+
+00:01:33.700 --> 00:01:41.900
+GitHub runs the gate again inside the container, with no network at all: the same 40 of 40.
+
+00:01:41.900 --> 00:01:48.785
+By the commit times, the eight build stages took 19 minutes once the design was approved.
+
+00:01:48.785 --> 00:01:56.100
+On GitHub, 85 tests pass and one is skipped, with 40 of 40 and no safety violations.
