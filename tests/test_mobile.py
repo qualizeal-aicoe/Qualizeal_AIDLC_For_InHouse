@@ -144,3 +144,20 @@ def test_ci_runs_each_mobile_app_on_its_own():
     ci = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "\n  mobile:" in ci and "build mobile react-native" in ci and "build mobile android" in ci and "build mobile ios" in ci
     assert ci.count("Test suite PASS: 10/10") >= 3
+
+
+def test_ci_keeps_the_mobile_apps_downloads_between_runs():
+    """The mobile job downloads npm packages and Gradle's dependencies from public registries. On the run after 1.14.1's
+    release it failed twice with no fault in the code: Maven Central answered 429, then npm's registry dropped the
+    connection. Kept between runs, a download is not asked for again until the app's own lock or Gradle files change."""
+    ci = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    job = ci.split("\n  mobile:\n", 1)[1].split("\n  mobile-deskkit:", 1)[0]
+    assert "cache: npm" in job
+    assert "cache-dependency-path: plugins/qz-aidlc/templates/mobile/react-native/package-lock.json" in job
+    assert "actions/cache@v4" in job and "~/.gradle/caches" in job and "~/.gradle/wrapper" in job
+    assert "hashFiles('plugins/qz-aidlc/templates/mobile/android/**/*.gradle.kts'" in job
+    assert "gradle-wrapper.properties" in job and "libs.versions.toml" in job
+    # the key is made from files the Studio ships, so each path in it has to exist
+    for f in ("react-native/package-lock.json", "android/gradle/wrapper/gradle-wrapper.properties", "android/gradle/libs.versions.toml",
+              "android/build.gradle.kts", "android/settings.gradle.kts"):
+        assert (ROOT / "templates" / "mobile" / f).is_file(), f
