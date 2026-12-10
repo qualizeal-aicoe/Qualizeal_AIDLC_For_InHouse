@@ -1,6 +1,6 @@
 # The Studio in other tools: Cursor, Codex, GitHub Copilot, opencode and Kiro
 
-Prepared by the QualiZeal AI Center of Excellence (AI CoE). For Studio 1.16.0.
+Prepared by the QualiZeal AI Center of Excellence (AI CoE). For Studio 1.17.0.
 
 AWS AI-DLC runs on seven harnesses: Claude Code, Kiro IDE and CLI, the Codex CLI, Cursor, opencode and GitHub Copilot.
 The Studio now runs on the same ones. In Claude Code it is a plugin. Everywhere else, `qz harness install <tool>` writes

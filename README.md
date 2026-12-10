@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.16.0
+# QualiZeal AI-DLC Studio · 1.17.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -339,7 +339,7 @@ on the same model, prompt, tools and spending cap, scored by tests the session n
 its review names. Run it from the Actions tab (**benchmark**, **Run workflow**, with an `ANTHROPIC_API_KEY` secret);
 the results come back as a pull request.
 
-It has not yet run against a model: there is no key where 1.12.0, 1.13.0, 1.14.0, 1.14.1, 1.15.0 or 1.16.0 was built. A scripted stand-in, which does the same
+It has not yet run against a model: there is no key where 1.12.0, 1.13.0, 1.14.0, 1.14.1, 1.15.0, 1.16.0 or 1.17.0 was built. A scripted stand-in, which does the same
 work in both conditions, measured what the Studio adds before any model answers: 3,362 tokens on the first request
 (25% more, most of it the descriptions of its 19 agents and 15 of its skills) and 1.4 to 2.6 seconds of hooks per
 session. Those are the places it did worse. The tasks, the method and every number are in
@@ -416,6 +416,35 @@ a playbook, with this video and the others.
   next session start, and the doctor shows it.
 
 ## What was run, and what was not
+
+Run on 11 December 2026 for 1.17.0, here in a Linux sandbox before its pull request; CI runs all of it again on
+Windows, Linux and macOS:
+- **The Studio's tests**: 837 passed and 7 skipped (the two that need the internal pricing workbook, the tuning run that
+  needs DSPy, one that needs onnxruntime, and the guide's three, which then ran on their own with its packages: 9 of 9).
+  One is new: every mentor answer has ways of asking, a body, a page in the guide and no client's name.
+- **The guard's red-team**, 217 of 217. The Studio's own evals: tool 321 of 321, response 9 of 9, outcome 13 of 13.
+  The harness bench, 17 sessions and the same 2,635 harness tokens; the always-loaded context, 7,975 tokens (the
+  `ask` mode is read only when it is typed).
+- **The guide**: its 46 pages built with `--check`. The assistant, before and after, on every set:
+
+  | Set | Before | After |
+  |---|---|---|
+  | Golden (tuned to) | 61/61, 28/28 declined | 61/61, 28/28 |
+  | Held-out 1 | 35/36, 19/20 declined | 34/36, 20/20 |
+  | Held-out 2 | 25/30, 16/16 | 24/30, 16/16 |
+  | Held-out 3 | 24/30, 16/16 | 24/30, 16/16 |
+  | Mentor, 80 practical questions (new, written first) | 31/80, 11/12 | 78/80, 12/12 |
+  | Stuck people, 40 questions (new, written first) | 8/40 | 28/40 on its first run; 35/40 after the gaps it showed were filled |
+  | Questions people really asked (new) | 2/9 | 9/9 |
+
+  The held-out sets were not changed to suit. Held-out 1 and 2 each lost a question to a page that also answers it
+  (the same section in the setup guide; the Lanes page rather than Commands for overnight work).
+- **An expert question bank** of 489 AI-DLC questions, kept outside the repository: 165 answered, 291 handed to
+  Claude, 33 declined (before: 276 answered, 220 declined). One in five checked by hand: wrong answers shown fell
+  from 30 to 9, right ones from 11 to 7 and partly right from 19 to 14.
+- **In a browser**: the built guide, a mentor answer with its next questions, "tell me more", and a hand-off with its
+  copy button, with no page errors.
+- Not run: `/qz-aidlc:qz-help ask` against a live model, and the copy button's clipboard on a phone.
 
 Run on 11 December 2026 for 1.16.0, here in a Linux sandbox before its pull request; CI runs all of it again on
 Windows, Linux and macOS:
@@ -614,7 +643,7 @@ Each release also carries `SHA256SUMS`, the SHA-256 of each zip, and GitHub's si
 and from which commit:
 
 ```sh
-gh attestation verify qz-aidlc-1.16.0.zip --repo qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse
+gh attestation verify qz-aidlc-1.17.0.zip --repo qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse
 sha256sum -c SHA256SUMS          # the hashes alone, with no network
 ```
 

@@ -3,6 +3,46 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.17.0 · 11 December 2026
+
+The guide's assistant answers the way a mentor would, for people starting out and people who are stuck, and hands
+what it cannot answer to Claude instead of showing a page that does not answer it.
+
+### Added
+
+- **Mentor answers in the guide's assistant.** `site/mentor.json` holds 115 answers to the questions people bring to
+  a mentor: what AI-DLC and its phases are, getting started, daily practice, each role (tester, developer, analyst,
+  architect, delivery lead, CEO, SEG), STLC and test cases before the build, Azure DevOps, an architecture from a
+  requirements document, a plan from a SOW, security, careers, and the errors people paste when they are stuck. Each
+  has its ways of asking, a short answer with what to type, the guide pages behind it (each checked to exist when the
+  guide is built) and the questions to offer next. Still no model and no server.
+- **"Tell me more"** after a mentor's answer opens the part of the guide it came from.
+- **`/qz-aidlc:qz-help ask <question>`.** In Claude, a question answered from the Studio's own files and the guide,
+  with what to type and the pages used, saying plainly when the Studio does not do something.
+- **A hand-off to Claude.** A question about the Studio the guide cannot answer well enough now says so and offers a
+  button that copies it as `/qz-aidlc:qz-help ask`, with the guide's link for a Claude without the Studio.
+- **Three more question sets, run in CI on every change:** 80 mentor questions and 40 stuck-user questions, both
+  written before the answers and not tuned to afterwards except where noted below, and the questions people have
+  really asked, which must all pass.
+
+### Changed
+
+- A question none of whose words name a part of the guide (a heading or a way of asking) is handed to Claude rather
+  than answered from a paragraph that happens to share words. A pasted error message close to a heading of the
+  troubleshooting page is answered even when its words are not the guide's own.
+- The FAQ no longer says the Studio is only for Claude Code; it points to the page for the other six tools.
+
+### Known limits
+
+- The assistant still matches words; it does not reason. On an expert question bank of 489 AI-DLC questions it now
+  answers 165 and hands 291 to Claude. In a hand-checked sample of 98, wrong answers shown fell from 30 to 9; right
+  ones from 11 to 7 and partly right from 19 to 14, as some went to Claude instead. The bank is not in the
+  repository.
+- The mentor and stuck-user sets were written by the person who wrote the answers. After the stuck set first ran
+  (28/40), real error strings and two answers (after a command, the usage reading) were added for the gaps it
+  showed, so its later score is a coverage check, not a held-out one. Real questions people ask are the better test:
+  add each to `site/assistant-asked.json` as it was typed.
+
 ## 1.16.0 · 11 December 2026
 
 A SOW from an RFP response and a defence deck, in one ask, for the sales engineering team in the Claude app and for

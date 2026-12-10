@@ -1,0 +1,293 @@
+{
+ "about": "A fifth set: people who are using the Studio and are stuck or confused, as they would type it, errors pasted as they appear. Written on 11 December 2026 before it was run against the assistant, and never tuned to; the same person wrote the answers, so add the questions people really ask in 'site/assistant-asked.json' as they come.",
+ "floor": {
+  "answers": 0.85,
+  "outside": 1,
+  "talk": 1
+ },
+ "answers": [
+  {
+   "q": "i installed it but nothing happens when i type /qz",
+   "pages": [
+    "getting-started/install.html",
+    "reference/troubleshooting.html",
+    "getting-started/quickstart.html"
+   ]
+  },
+  {
+   "q": "the qz commands don't show up in claude code",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "error: the guard could not evaluate this call",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "every tool call is getting blocked",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "Python was not found; run without arguments to install from the Microsoft Store",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "SSL: CERTIFICATE_VERIFY_FAILED when installing",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "invalid peer certificate UnknownIssuer",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "marketplace add failed, could not clone",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "we are behind a corporate proxy, how do i install",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "doctor says FAIL, what now",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/quickstart.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "where is doctor-report.json and who do i send it to",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "it says QZ-SH-GIT-PUSH and refused to push",
+   "pages": [
+    "reference/troubleshooting.html",
+    "governance/safety.html"
+   ]
+  },
+  {
+   "q": "why does it keep asking me for approval",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/concepts.html",
+    "reference/glossary.html",
+    "governance/safety.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "claude stopped in the middle and asked if it should continue",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "my session got very long and claude forgot what we were doing",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "how do i continue yesterday's run",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "publish says BLOCKED",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "the pricing workbook is not configured",
+   "pages": [
+    "reference/troubleshooting.html",
+    "playbooks/bid.html"
+   ]
+  },
+  {
+   "q": "jira is not connecting",
+   "pages": [
+    "getting-started/install.html",
+    "playbooks/story-to-pr.html",
+    "reference/faq.html",
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "the qz tools are missing in /mcp",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "I don't see the usage bar under the prompt",
+   "pages": [
+    "reference/troubleshooting.html",
+    "playbooks/your-day.html"
+   ]
+  },
+  {
+   "q": "which account should i sign in with",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "can i use my personal claude pro account",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "i'm on a mac, does it work",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "i don't have admin rights on my laptop",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "where did my files go after the run",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/first-day.html",
+    "governance/with-without.html"
+   ]
+  },
+  {
+   "q": "how do i update to the new version",
+   "pages": [
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "how do i uninstall it completely",
+   "pages": [
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "npx playwright install fails to download a browser",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "the agent starter refuses to start with my openai key set",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "401 name a demo user in X-Demo-User",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "getting 429 retry after from the agent",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "the hybrid kit cannot download its models",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "i'm new, what do i do first",
+   "pages": [
+    "index.html",
+    "getting-started/quickstart.html",
+    "getting-started/first-day.html",
+    "getting-started/learning-path.html"
+   ]
+  },
+  {
+   "q": "i ran the deliver command and don't know what to do next",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "how do I know the install worked",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/install.html",
+    "index.html#check-that-it-is-ready"
+   ]
+  },
+  {
+   "q": "my commit was refused and it asks for Overrides",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "uv is not recognized as an internal or external command",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "can i use it in the claude app instead of claude code",
+   "pages": [
+    "getting-started/install.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "how do I stop the daily plan from reading my mail",
+   "pages": [
+    "reference/faq.html",
+    "playbooks/your-day.html"
+   ]
+  }
+ ],
+ "outside": [
+  "my laptop screen keeps flickering",
+  "how do i reset my windows password",
+  "outlook is not syncing my mail"
+ ],
+ "talk": [
+  {
+   "q": "thanks, that fixed it",
+   "kind": "thanks"
+  }
+ ]
+}

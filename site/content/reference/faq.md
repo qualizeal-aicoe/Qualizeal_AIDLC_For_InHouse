@@ -66,7 +66,7 @@ A2A, Strands on AgentCore, the Microsoft Agent Framework and Go, plus RAG, memor
 harness. `qz cloud add` writes OpenTofu files for AWS, Azure, Google Cloud or Kubernetes; a person applies them.
 
 **Is it only for Claude Code?**
-For now. Cursor, Codex, GitHub Copilot, opencode and Kiro are on the roadmap, with the same lanes and checks.
+No. In Claude Code it is a plugin. For Cursor, Codex, GitHub Copilot, opencode and Kiro, `qz harness install <tool>` puts the same lanes, agents, guard and MCP server into the project. [The Studio in other tools](other-tools.md).
 
 **How do we know a release works?**
 Every release lists what was run and what was not, with the counts. [What was run, and what was not](../governance/evidence.md).

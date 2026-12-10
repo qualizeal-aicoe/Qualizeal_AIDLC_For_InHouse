@@ -511,6 +511,10 @@ dialog.zoom::backdrop { background: rgba(8, 20, 38, .84); }
 .qz-chat .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .qz-chat .chips button { font: 500 13px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
 .qz-chat .chips button:hover { border-color: var(--accent); color: var(--accent-ink); }
+.qz-chat .to-claude { margin-top: 10px; }
+.qz-chat .to-claude .hand { font: 600 13px var(--body); color: var(--accent-ink); background: var(--surface); border: 1px solid var(--accent); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.qz-chat .to-claude .hand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.qz-chat .to-claude pre { white-space: pre-wrap; margin-top: 8px; }
 .qz-chat form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); background: var(--surface); }
 .qz-chat input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); color: var(--ink); font: 15px var(--body); }
 .qz-chat input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
