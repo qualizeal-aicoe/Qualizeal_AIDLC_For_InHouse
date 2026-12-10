@@ -56,8 +56,8 @@ and on Windows; 9 of 9 acceptance cases, with 20 of 20 steps evidenced.
     They are not live screen recordings: a page is shown as a picture, and nothing on it is redrawn. The run's Jira
     project and repository are QualiZeal's own demo ones and are private, so the videos are the record others can see.
     The narration was recorded afterwards, read line by line, and tidied: false starts and repeated words are cut,
-    long pauses are shortened and the loudness is evened. No word is synthesised or moved. Where the voice and a
-    caption differ by a word, the caption is the line as written.
+    long pauses are shortened, the room's steady background noise is filtered out and the loudness is evened. No word
+    is synthesised or moved. Where the voice and a caption differ by a word, the caption is the line as written.
 
 ## How the Studio releases itself
 

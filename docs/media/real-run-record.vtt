@@ -1,31 +1,31 @@
 WEBVTT
 
-00:00:03.700 --> 00:00:08.010
+00:00:03.700 --> 00:00:07.640
 Nothing reaches Jira until a person agrees.
 
-00:00:08.467 --> 00:00:12.912
+00:00:08.100 --> 00:00:12.270
 Claude shows exactly what it will post, and waits.
 
-00:00:13.367 --> 00:00:22.707
+00:00:12.733 --> 00:00:24.048
 Each story gets its result: what was done, the numbers, the commit, the pull request, and the gate answers word for word.
 
-00:00:23.167 --> 00:00:31.802
+00:00:24.500 --> 00:00:31.620
 In GitHub, the pull request holds the change: one commit per story, each with its key.
 
-00:00:32.267 --> 00:00:39.517
+00:00:32.100 --> 00:00:40.190
 Every CI run is kept, the red one too, and any step opens to its log.
 
-00:00:39.967 --> 00:00:48.397
+00:00:40.667 --> 00:00:48.887
 Each run keeps its artifacts: the gate's results, the test evidence and the vulnerability report.
 
-00:00:48.867 --> 00:01:00.387
+00:00:49.367 --> 00:00:59.627
 The repository keeps the reviews behind the design, the test cases, and the trace from each criterion to its cases.
 
-00:01:04.367 --> 00:01:16.851
+00:01:03.600 --> 00:01:15.766
 The chatbot keeps its own trail: one chained audit line per question, so a missing or edited line shows.
 
-00:01:16.851 --> 00:01:24.079
+00:01:15.766 --> 00:01:22.810
 Stage eight added a review of that trail, and a runbook.
 
-00:01:24.533 --> 00:01:30.581
+00:01:23.267 --> 00:01:28.387
 And the last step stays with a person: the merge.

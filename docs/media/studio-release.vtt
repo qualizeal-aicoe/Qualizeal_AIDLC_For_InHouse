@@ -1,37 +1,37 @@
 WEBVTT
 
-00:00:03.700 --> 00:00:15.485
+00:00:03.700 --> 00:00:13.740
 The Studio itself ships the same way. Version 1.14.0 came in as one release pull request.
 
-00:00:15.967 --> 00:00:22.578
+00:00:14.200 --> 00:00:20.167
 It was merged once its checks had run: 198 of 199 passed.
 
-00:00:22.578 --> 00:00:34.147
+00:00:20.167 --> 00:00:30.610
 The other, a macOS job, was cancelled when no runner was free, and the same job passed on the same commit.
 
-00:00:34.600 --> 00:00:43.220
+00:00:31.067 --> 00:00:41.337
 Once main is green, a release workflow publishes the version named in the changelog.
 
-00:00:43.700 --> 00:00:48.095
+00:00:41.800 --> 00:00:45.405
 The release names the commit it was built from.
 
-00:00:48.567 --> 00:00:55.439
+00:00:45.867 --> 00:00:52.297
 Each release carries its zips and their SHA-256 checksums.
 
-00:00:55.900 --> 00:01:09.218
+00:00:52.767 --> 00:01:05.847
 And GitHub's signed build provenance, so anyone can check that a zip was built by this workflow, from this commit.
 
-00:01:09.700 --> 00:01:16.810
+00:01:06.300 --> 00:01:14.640
 After a release, the whole suite runs again on the tag, macOS included.
 
-00:01:17.267 --> 00:01:28.239
+00:01:15.100 --> 00:01:26.580
 One job failed with exit code 141, while the same check passed for the three other clouds.
 
-00:01:28.700 --> 00:01:40.778
+00:01:27.033 --> 00:01:36.193
 The cause: a version line cut short in a pipe, a race that only sometimes loses.
 
-00:01:41.233 --> 00:01:47.696
+00:01:36.667 --> 00:01:44.677
 The fix comes with a test that keeps the same mistake out of every CI script.
 
-00:01:48.233 --> 00:01:53.148
+00:01:45.133 --> 00:01:49.383
 The job was re-run once, and the tag is green.

@@ -1,70 +1,70 @@
 WEBVTT
 
-00:00:03.700 --> 00:00:12.160
+00:00:03.700 --> 00:00:12.850
 Now the tester's side. This story's acceptance criteria become test cases, one sub-task each.
 
-00:00:12.633 --> 00:00:21.653
+00:00:13.300 --> 00:00:22.075
 Claude designs seven cases with standard techniques: what should work, what must be refused, and the edges.
 
-00:00:22.133 --> 00:00:24.607
+00:00:22.533 --> 00:00:25.156
 The techniques find two gaps.
 
-00:00:24.607 --> 00:00:34.007
+00:00:25.156 --> 00:00:35.124
 The criteria say only HR may read the salary bands, but the access list lets managers read them too.
 
-00:00:34.007 --> 00:00:40.438
+00:00:35.124 --> 00:00:41.943
 And the 8 KB size limit had no case right at the edge.
 
-00:00:40.900 --> 00:00:41.951
+00:00:42.400 --> 00:00:43.444
 Second gate.
 
-00:00:41.951 --> 00:00:53.509
+00:00:43.444 --> 00:00:54.924
 A person decides: approve the seven, add the edge case, keep the access list as it is and add a manager case.
 
-00:00:53.509 --> 00:00:55.085
+00:00:54.924 --> 00:00:56.490
 That makes nine.
 
-00:00:55.567 --> 00:01:04.727
+00:00:56.967 --> 00:01:07.527
 Each approved case becomes a Playwright script named after it, with its steps read from the case.
 
-00:01:05.200 --> 00:01:12.866
+00:01:08.000 --> 00:01:15.440
 Here they run on the real chat page. An employee asks about annual leave:
 
-00:01:12.866 --> 00:01:18.890
+00:01:15.440 --> 00:01:21.285
 22 working days, with the document and section it came from.
 
-00:01:19.367 --> 00:01:26.259
+00:01:21.767 --> 00:01:28.837
 A question the handbook doesn't answer gets a plain "I couldn't find that", not a guess.
 
-00:01:26.733 --> 00:01:33.233
+00:01:29.300 --> 00:01:34.900
 An employee asking for a salary band sees nothing of it.
 
-00:01:33.700 --> 00:01:37.700
+00:01:35.367 --> 00:01:39.077
 HR gets the band, with both of its sources.
 
-00:01:38.167 --> 00:01:44.117
+00:01:39.533 --> 00:01:47.553
 And so does a manager, a case added at the second gate.
 
-00:01:44.567 --> 00:02:00.452
+00:01:48.033 --> 00:02:00.198
 At its size limit, the API takes 8,192 bytes and refuses 8,193: the other case added at the second gate.
 
-00:02:00.933 --> 00:02:05.101
+00:02:00.667 --> 00:02:04.392
 The evidence: 9 of 9 cases pass.
 
-00:02:05.101 --> 00:02:16.411
+00:02:04.392 --> 00:02:14.504
 All 20 steps have a screenshot, or the request and the reply, and each page test has a recording.
 
-00:02:16.411 --> 00:02:19.983
+00:02:14.504 --> 00:02:17.697
 3 of 3 criteria are covered.
 
-00:02:20.433 --> 00:02:38.897
+00:02:18.167 --> 00:02:35.514
 To prove the tests can fail, three faults were planted: a size limit off by one, salary bands open to everyone, and the search's internal ranking details leaking into the API reply.
 
-00:02:38.897 --> 00:02:45.243
+00:02:35.514 --> 00:02:41.477
 The right case caught each one, and the faults were removed.
 
-00:02:45.700 --> 00:02:53.140
+00:02:41.933 --> 00:02:49.608
 The suite runs in CI on every push, and the evidence is kept with the run.
 
-00:02:53.600 --> 00:03:05.250
+00:02:50.067 --> 00:03:03.107
 And what wasn't checked is said plainly: no accessibility or performance audit yet, and the question box has no label.
