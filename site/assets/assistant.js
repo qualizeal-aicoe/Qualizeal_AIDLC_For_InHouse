@@ -63,6 +63,7 @@
     var a = entry.a;
     if (a.kind !== "answer") {
       m.appendChild(el("p", null, a.text));
+      if (a.claude) m.appendChild(handOver(a.claude));
       log.appendChild(m);
       if (a.kind !== "thanks" && a.kind !== "bye") log.appendChild(chips(a.chips));
       return;
@@ -85,6 +86,21 @@
       m.appendChild(more);
     }
     log.appendChild(m);
+    if (a.chips && a.chips.length) log.appendChild(chips(a.chips));
+  }
+  function handOver(question) {                            // a question the guide cannot answer, made ready to paste into Claude
+    var guide = new URL(root || "./", location.href).href;
+    var text = "/qz-aidlc:qz-help ask " + question + "\n\n(If that command is not available here, answer as a mentor on the QualiZeal AI-DLC Studio " +
+      "from its guide at " + guide + ": name the pages you used, and say plainly what the Studio does not cover.)";
+    var wrap = el("div", "to-claude"), b = el("button", "hand", "Copy the question for Claude"); b.type = "button";
+    b.addEventListener("click", function () {
+      var done = function () { b.textContent = "Copied. Paste it into Claude"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { pre.hidden = false; });
+      else pre.hidden = false;
+    });
+    var pre = el("pre", null, text); pre.hidden = true;
+    wrap.appendChild(b); wrap.appendChild(pre);
+    return wrap;
   }
   function redraw() {
     log.textContent = "";

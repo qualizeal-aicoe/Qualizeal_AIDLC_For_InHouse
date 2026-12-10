@@ -235,19 +235,15 @@ Each release is signed. [The SHA-256 list](release:sums) lets you check a zip yo
 - **Claim more than was run.** Every starter says what was checked before you got it, and every release lists what
   was run and what was not. [What was run, and what was not](governance/evidence.md) is in this guide.
 
-## New in 1.16.0
+## New in 1.17.0
 
-- **A SOW in one ask.** Attach the RFP response and the defence deck and say "make a SOW". The Studio reads both
-  files first and asks for everything missing in one message, the client's logo included, then builds the SOW once
-  on the company template and checks it. [A SOW in one ask](playbooks/sow.md).
-- **For teams on the Claude app.** The same workflow is a skill a Team owner adds for everyone; it reads the team's
-  standards from a shared Project before asking anything. Every release carries it as `qz-sow-skill-<version>.zip`.
-- **A legal screen on everything that goes out.** Each SOW is screened for contract and AI-law risk before the team
-  sees it, and any proposal or RFP answer can be: guarantees, accuracy promises, unlisted certifications, data terms
-  and the EU AI Act among the checks. A named person decides each RED item, and every decision is recorded. A basic
-  screen, not legal advice. [The legal screen](playbooks/legal.md).
-- **A sample bid to try first.** Kestrel Freight, an invented client with invented people and figures, comes with
-  the skill.
+- **The assistant answers like a mentor.** Ask it what you would ask a colleague: what the phases are, what to do
+  first, how a tester writes cases before the build, how to link Azure DevOps, what an error means. Each answer is
+  short, says what to type and links the pages behind it; "tell me more" opens them.
+- **Anything it cannot answer goes to Claude.** It says so, and a button copies the question as
+  `/qz-aidlc:qz-help ask`, which answers from the Studio's own files and this guide.
+- **1.16.0 brought a SOW in one ask and a legal screen.** [A SOW in one ask](playbooks/sow.md) and
+  [the legal screen](playbooks/legal.md).
 
 Every earlier release is in [Releases and what is next](releases.md).
 

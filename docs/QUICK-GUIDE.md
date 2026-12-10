@@ -1,6 +1,6 @@
 # QualiZeal AI-DLC Studio · quick guide
 
-Version 1.16.0. Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE).
+Version 1.17.0. Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE).
 
 AI-DLC is the AI-Driven Development Life Cycle. The Studio is two Claude Code plugins: `qz-aidlc` (the lanes, tools and harness) and `qz-console` (a live map of the run, desktop only). Inside Claude, `/qz-aidlc:qz-help` shows any section of this page.
 
@@ -100,6 +100,7 @@ Type a command, then one line saying what you need. Every command starts a run, 
 | The organisation rollout | `/qz-aidlc:qz-setup org` | Managed settings (models, effort cap, the marketplace) and the admin's steps |
 | Setup checked | `/qz-aidlc:qz-setup doctor` | What works, the one fix for each gap, the context footprint |
 | This guide | `/qz-aidlc:qz-help` then `tokens`, `names` or `recipes` | One section at a time |
+| A question, answered like a mentor | `/qz-aidlc:qz-help ask can I write test cases before the build is done` | A short answer from the Studio's own files and the guide, with what to type and the pages it used; it says plainly when the Studio does not do something |
 | The Studio in another tool | `qz harness install cursor --dest <project>` (or `codex`, `copilot`, `opencode`, `kiro`, `all`) · `qz harness doctor` · `qz harness table` | The rules, a command per lane, the agents, the guard as that tool's hooks and the qz MCP server, from the same files as the plugin; the doctor runs each tool's hook for real; the table says what each tool enforces and what is advice |
 | The live map (desktop app) | `/qz-console` | A pane beside the chat showing the run as it happens |
 

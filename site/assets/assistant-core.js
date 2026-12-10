@@ -17,7 +17,7 @@
    "more most very want need know get got use using used make made am im ive id its let lets say says said mean means meant thing things " +
    "something anything everything anyone someone anywhere somewhere really actually exactly kindly would like one ok okay hey hi hello " +
    "help now next week today here im new between many much own create creates created creating happen happens happened happening " +
-   "whether while lot lots bit whats hows wheres whos thats explain describe define until").split(" ").forEach(function (w) { STOP[w] = 1; });
+   "whether while lot lots bit whats hows wheres whos thats explain describe define until dont doesnt didnt cant wont isnt arent wasnt").split(" ").forEach(function (w) { STOP[w] = 1; });
 
   function stem(w) {
     if (w.length > 6 && /[st]ions?$/.test(w)) w = w.replace(/ions?$/, "");          // adoption -> adopt, decisions -> decis
@@ -66,7 +66,7 @@
       if (asks[byHead]) q = asks[byHead].join(" . ");               // other ways people ask for this piece
       else if (asks[p.u] && p.m && !seenAsk[p.u]) { q = asks[p.u].join(" . "); seenAsk[p.u] = 1; }   // or for the part at this link
       var ways = q ? q.split(" . ").map(function (w) { var o = {}; terms(w).forEach(function (t) { o[t] = 1; }); return o; }) : [];
-      var f = { h: terms(p.h), q: terms(q), p: terms(p.p), x: terms(p.x) }, tf = {}, all = {};
+      var f = { h: terms(p.h), q: terms(q), p: p.mt ? [] : terms(p.p), x: p.mt ? [] : terms(p.x) }, tf = {}, all = {};   // a mentor is found by its title and ways of asking
       Object.keys(f).forEach(function (k) {
         tf[k] = {};
         f[k].forEach(function (t) { tf[k][t] = (tf[k][t] || 0) + 1; all[t] = 1; });
@@ -141,7 +141,8 @@
     (kb.strong || []).forEach(function (w) { terms(w, true).forEach(function (t) { strong[t] = 1; ours[t] = 1; }); });
     // the guide's own words are also learned from it: a word that several headings, or ways of asking, use
     var inHeads = {};
-    docs.forEach(function (d) {
+    docs.forEach(function (d, i) {
+      if (pieces[i].mt) return;                       // a mentor's words do not widen what counts as the guide's own
       var once = {};
       ["h", "q"].forEach(function (k) { Object.keys(d.tf[k]).forEach(function (t) { if (!once[t]) { once[t] = 1; inHeads[t] = (inHeads[t] || 0) + 1; } }); });
     });
@@ -194,6 +195,7 @@
     }
 
     function shown(p) {
+      if (p.mt) return p.b.map(function (b) { return b[0] === "code" ? ["code", b[1], ""] : b; });   // a mentor's answer is shown whole
       var out = [], text = 0, items = 0, codeShown = false, tab = "";
       for (var i = 0; i < p.b.length && out.length < 8; i++) {
         var kind = p.b[i][0], t = p.b[i][1];
@@ -215,17 +217,21 @@
       r.words.forEach(function (t) { if (df[t] && !unsure[t]) known += weight(t); if (df[t] && anchor(t)) { own += weight(t); anchors++; } });
       return { n: r.words.length, known: known / total, own: own / total, anchors: anchors, strong: r.words.some(function (t) { return strong[t]; }), listed: r.words.some(function (t) { return ours[t]; }),
         allGeneral: r.words.length > 0 && r.words.every(function (t) { return general[t]; }),
-        cover: top ? top.r.hit / total : 0, head: top ? top.r.head / total : 0, like: top ? top.r.like : 0, title: top ? top.r.title : 0 };
+        cover: top ? top.r.hit / total : 0, head: top ? top.r.head / total : 0, like: top ? top.r.like : 0, title: top ? top.r.title : 0,
+        mentor: !!(top && pieces[top.i].mt) };
     }
     var CHORE = /^(?:please |can you |could you )?(?:(?:write|compose|draft|generate|give|make) (?:me )?(?:a |an |some |the )?(?:python|java\w*|sql|c\+\+|code|program|script|function|regex|poem|essay|song|haiku|letter|email|joke)\b|translate\b|calculate\b|solve\b|compute\b|convert\b|sing\b|draw\b|summari[sz]e\b)/;
     function decide(low, f, defining) {
       if (!f.n || !f.cover) return false;
-      if (f.like >= 0.6) return true;                               // it is a way people ask for this piece
+      if (defining && f.allGeneral) return false;                  // "what is Docker": the guide uses it, and explains only its own
+      if (f.like >= 0.6 && (f.n >= 2 || f.like >= 0.9)) return true;   // it is a way people ask for this piece (one word: all of it)
+      if (f.mentor && f.n <= 3 && f.like < 0.5 && f.title < 0.5) return false;
+      if (f.n >= 3 && f.like < 0.5 && f.head < 0.15 && !(f.strong && f.cover >= 0.6)) return false;   // nothing it asks names a part of the guide: hand it to Claude   // a short question goes to a mentor only when it is close to its title or ways of asking
       if (/^who(s| is| was| are| were)\b/.test(low)) return false;   // who somebody is: the guide names no one
       if (/^who\b/.test(low) && f.cover < 0.9) return false;         // who did something: only when the guide has every word of it
       if (/\d\s*(times|plus|minus|x|\*|\+|\/|divided by|multiplied by)\s*\d/.test(low)) return false;   // sums
       if (CHORE.test(low)) return false;                           // a job for a general assistant, not a question about the Studio
-      if (defining && f.allGeneral) return false;                  // "what is Docker": the guide uses it, and explains only its own
+      if (f.n >= 2 && f.title >= 0.6 && f.cover >= 0.8) return true;   // it is close to a heading of the guide, as a pasted error message is
       if (f.known < (f.n <= 2 ? 0.6 : 0.5) || !f.anchors) return false;   // mostly words the guide does not have, or none of its own
       if (f.n === 1 && !f.strong) return f.title >= 0.8 || f.listed;   // one ordinary word: only if a piece is headed with it
       if (defining) return f.head >= 0.99 || f.title >= 0.5 || (f.strong && f.cover >= 0.6);   // "what is X": X has to head a piece of the guide
@@ -233,8 +239,20 @@
       return f.cover >= 0.6 || (f.own >= 0.75 && f.cover >= 0.45) || (f.own >= 0.5 && f.cover >= 0.5 && f.head >= 0.35);
     }
 
-    var talk = kb.talk || {}, last = null;
+    var talk = kb.talk || {}, last = null, lastMentor = null;
     function say(kind) { return { kind: kind, text: talk[kind], chips: kb.chips || [] }; }
+    function answer(p, related, chips) {
+      return { kind: "answer", title: p.h, where: p.h === p.p ? p.s : p.p, blocks: shown(p), page: p.u, related: related, chips: chips || [],
+        link: { u: p.u, label: p.mt ? "Read more in the guide" : "Open this part of the guide" } };
+    }
+    // after a mentor's answer, "tell me more" opens the part of the guide it came from
+    var MORE = /^(?:tell me more|more|more please|go on|continue|details|more details|go deeper|elaborate|an? example|example|show me an example|give me an example|how exactly|in detail)$/;
+    function deeper() {
+      var u = lastMentor.u, home = null;
+      pieces.forEach(function (p) { if (!home && !p.mt && p.u === u) home = p; });
+      if (!home) pieces.forEach(function (p) { if (!home && !p.mt && p.m && p.u.split("#")[0] === u.split("#")[0]) home = p; });
+      return home;
+    }
 
     function ask(text) {
       var raw = String(text || "").trim(), low = raw.toLowerCase().replace(/[!?.,]+$/g, "").trim();
@@ -249,6 +267,11 @@
       if (/^(who|what) are you$|^what (can|do) you (do|help|know|answer)\b|^help( me)?$|^how can you help\b|^what can i ask\b|^what are you for$/.test(low)) return say("about");
       if (/\bare you (an? )?(ai|llm|gpt|chatgpt|claude|bot|robot|human|person|real)\b|\bdo you use (an? )?(ai|llm|model)\b/.test(low)) return say("kind");
 
+      if (lastMentor && MORE.test(low)) {
+        var home = deeper();
+        if (home) { var from = lastMentor; lastMentor = null; return answer(home, from.see || [], from.next); }
+      }
+
       low = low.replace(/^(?:(?:please|so|ok|okay|well|and)[\s,]+)*(?:(?:can|could|would|will) you (?:please )?|i (?:want|would like|need) to (?:know|understand|learn) |do you know |i wonder )?(?:(?:explain|tell me|describe|show me|say)(?: to me)?(?: about)?\s+)?(?=\S)/, function (m) { return /explain|tell me|describe/.test(m) ? "explain " : ""; });
       low = low.replace(/^(explain )?what (a |an |the )?([\w-]+(?: [\w-]+)?) (is|are|means?)$/, "what is $2$3").replace(/^explain what is /, "what is ");
       unsure = {};
@@ -260,15 +283,23 @@
       var r = rank(q, defining && q.length <= 3), top = r.list[0];
       var f = features(r, top);
       var enough = decide(low, f, defining);
-      if (!enough) return say("outside");
+      if (!enough) {                                   // declined; when the question is about the Studio, hand it to Claude
+        lastMentor = null;
+        var out = say("outside");
+        if (f.anchors && f.known >= 0.5 && talk.unsure) { out.text = talk.unsure; out.claude = raw; }
+        return out;
+      }
       last = r.words.slice(0, 6);
       var p = pieces[top.i], related = [], seenU = {};
+      lastMentor = p.mt ? p : null;
+      if (p.mt) return answer(p, p.see || [], p.next);
       seenU[p.u] = 1;
       r.list.slice(1, 8).forEach(function (x) {
         var o = pieces[x.i];
+        if (o.mt) return;
         if (related.length < 3 && !seenU[o.u] && x.r.hit / (r.total || 1) >= 0.5) { seenU[o.u] = 1; related.push({ u: o.u, label: o.h === o.p ? o.p : o.p + ": " + o.h }); }
       });
-      return { kind: "answer", title: p.h, where: p.h === p.p ? p.s : p.p, blocks: shown(p), link: { u: p.u, label: "Open this part of the guide" }, related: related, page: p.u };
+      return answer(p, related);
     }
 
     function explain(text) {                           // for the people who tune it: the words read, what was weighed, the first pieces

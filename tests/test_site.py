@@ -54,7 +54,7 @@ def test_ci_builds_the_guide_strictly():
     assert "-r site/requirements.txt" in ci and "site/build.py --out" in ci and "--check" in ci
     # The assistant's questions are asked of the built guide in both workflows: the test suite runs before the guide's
     # packages are there, so the test that asks them is skipped in CI.
-    ask = 'for set in golden heldout heldout-2 heldout-3; do node site/assistant_eval.js'
+    ask = 'for set in golden heldout heldout-2 heldout-3 heldout-mentor heldout-stuck asked; do node site/assistant_eval.js'
     assert ask in ci and ask in WORKFLOW.read_text(encoding="utf-8")
 
 
@@ -131,7 +131,8 @@ def test_the_assistant_answers_from_the_guide_and_declines_the_rest(tmp_path):
     r = subprocess.run([sys.executable, "-X", "utf8", str(SITE / "build.py"), "--out", str(out)],
                        capture_output=True, text=True, encoding="utf-8", cwd=ROOT, timeout=600)
     assert r.returncode == 0, r.stdout + r.stderr
-    for name in ("assistant-golden.json", "assistant-heldout.json", "assistant-heldout-2.json", "assistant-heldout-3.json"):
+    for name in ("assistant-golden.json", "assistant-heldout.json", "assistant-heldout-2.json", "assistant-heldout-3.json",
+                 "assistant-heldout-mentor.json", "assistant-heldout-stuck.json", "assistant-asked.json"):
         # the built guide is named the way the guide workflow names it: by a path from where the command runs
         a = subprocess.run([node, str(SITE / "assistant_eval.js"), "site", str(SITE / name)],
                            capture_output=True, text=True, encoding="utf-8", cwd=tmp_path, timeout=300)
@@ -161,3 +162,16 @@ def test_the_assistant_s_pieces_keep_what_answers_and_drop_what_only_links():
     assert not next(p for p in pieces if p["h"] == "Ledger").get("m")
     assert any("Say the job." in p["x"] for p in pieces if p["u"] == "p.html#pics")          # a picture's caption is kept
     assert not any(p["h"] == "Where next" for p in pieces)                                 # a list of links answers nothing
+
+
+def test_every_mentor_answer_is_whole_and_points_into_the_guide():
+    """Each answer in site/mentor.json has ways of asking, a body, a home page and what to offer next. That every page
+    it names exists is checked when the guide is built (assistant_kb.mentor)."""
+    answers = json.loads((SITE / "mentor.json").read_text(encoding="utf-8"))["answers"]
+    assert len(answers) >= 100
+    ids = [a["id"] for a in answers]
+    assert len(ids) == len(set(ids))
+    for a in answers:
+        assert a["q"] and a["a"] and a["see"] and a["title"], a["id"]
+        assert all(not u.startswith(("http", "/")) and ".html" in u for u, _ in a["see"]), a["id"]
+        assert not any(w in " ".join(a["a"]).lower() for w in ("southwest", "pwc", "astm")), a["id"]

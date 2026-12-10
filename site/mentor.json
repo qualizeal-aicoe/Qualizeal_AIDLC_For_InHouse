@@ -1,0 +1,3466 @@
+{
+ "about": "Answers written for the questions people ask a mentor about AI-DLC and the Studio, in plain words, each with the guide's pages behind it. 'q' are ways people ask; 'a' is the answer (a line starting '- ' is a list item, '$ ' something to type); 'see' are guide pages, the first one the answer's home; 'next' are questions to offer after it. Facts come only from the guide and the AI-DLC engine the Studio pins. Add a question people really asked to 'q' of the answer it should reach, or a new answer; then run the guide's build and the assistant's sets.",
+ "answers": [
+  {
+   "id": "what-is-aidlc",
+   "title": "What AI-DLC is",
+   "q": [
+    "what is aidlc",
+    "what is ai-dlc in simple terms",
+    "explain ai driven development life cycle",
+    "what does aidlc mean",
+    "aidlc meaning",
+    "what is ai dlc all about"
+   ],
+   "a": [
+    "AI-DLC, the AI-Driven Development Life Cycle, is the software life cycle you already know (intent, requirements, design, build, test, release) with one change: an AI agent does the work of each stage, and a person decides at every gate between stages.",
+    "- Agents draft, build, test and record.",
+    "- People set the intent, answer the agent's questions and approve each gate.",
+    "- Every stage leaves evidence: what was asked, what was done and checked, and who approved it.",
+    "In short: the speed of agents, with a person's judgement at every point that matters."
+   ],
+   "see": [
+    [
+     "getting-started/classes.html#lesson-1-what-ai-dlc-is",
+     "Lesson 1: what AI-DLC is"
+    ],
+    [
+     "videos.html",
+     "AI-DLC in two minutes"
+    ]
+   ],
+   "next": [
+    "What are the phases of AI-DLC?",
+    "What is a gate?",
+    "How is it different from Agile?"
+   ]
+  },
+  {
+   "id": "phases",
+   "title": "The phases of AI-DLC",
+   "q": [
+    "what are the phases of ai dlc",
+    "aidlc phases",
+    "stages of aidlc",
+    "list the phases",
+    "how many phases in aidlc",
+    "phases and stages of the ai driven development life cycle",
+    "what are the steps of aidlc"
+   ],
+   "a": [
+    "The AI-DLC engine the Studio runs (AWS AI-DLC, the release the Studio pins) has 33 stages in five phases:",
+    "- Initialization: sets up the workspace and the run (3 stages, automatic).",
+    "- Ideation: the problem before the solution: intent, market research, feasibility, scope, team, rough mockups, approval (7 stages).",
+    "- Inception: what to build: reverse engineering of existing code, practices, requirements, user stories, refined mockups, domain design, units of work, contracts, delivery plan (9 stages).",
+    "- Construction: how to build it: functional design, non-functional requirements (NFR) and their design, infrastructure design, code generation, build and test, CI pipeline (7 stages).",
+    "- Operation: running it: deployment pipeline, environments, deployment, observability, incident response, performance, feedback (7 stages).",
+    "A run does not walk all 33. The engine picks the stages a piece of work needs, and a person approves at each gate. For a single Jira story, the Deliver lane mostly runs Inception and Construction."
+   ],
+   "see": [
+    [
+     "getting-started/classes.html",
+     "AI-DLC in three lessons"
+    ],
+    [
+     "governance/comparison.html",
+     "The Studio and AWS AI-DLC"
+    ],
+    [
+     "playbooks/story-to-pr.html",
+     "A Jira story to a pull request"
+    ]
+   ],
+   "next": [
+    "What happens in Inception?",
+    "What happens in Construction?",
+    "What is a gate?"
+   ]
+  },
+  {
+   "id": "inception",
+   "title": "What happens in Inception",
+   "q": [
+    "what happens in inception",
+    "inception phase",
+    "what is inception in aidlc",
+    "inception stages"
+   ],
+   "a": [
+    "Inception decides what to build, before any code. Its stages, in order:",
+    "- Reverse engineering: reads the existing code, when there is some.",
+    "- Practices discovery: how this team already works.",
+    "- Requirements analysis: testable requirements, each with a pass or fail criterion.",
+    "- User stories, with Given/When/Then acceptance criteria.",
+    "- Refined mockups, domain design, units of work, contract design and a delivery plan.",
+    "You approve at the gates: in the Deliver lane, scope, requirements and design. Each approved document is filed in the project's docs and architecture folders."
+   ],
+   "see": [
+    [
+     "governance/comparison.html",
+     "The Studio and AWS AI-DLC"
+    ],
+    [
+     "playbooks/story-to-pr.html#the-ai-dlc-gates",
+     "The AI-DLC gates"
+    ]
+   ],
+   "next": [
+    "What happens in Construction?",
+    "How do I make it redo the requirements?"
+   ]
+  },
+  {
+   "id": "construction",
+   "title": "What happens in Construction",
+   "q": [
+    "what happens in construction",
+    "construction phase",
+    "what is construction in aidlc",
+    "construction stages"
+   ],
+   "a": [
+    "Construction builds what Inception approved. Its stages: functional design, non-functional requirements (performance, security, reliability) and their design, infrastructure design, code generation, build and test, and the CI pipeline.",
+    "In the Studio's Deliver lane this is test-first: one thin slice at a time behind a failing test, on a branch named for the story, never master.",
+    "- Two fix attempts per failing check, then it stops and shows you.",
+    "- Before a function others call is changed, its callers are listed and read.",
+    "- It ends with a code-impact report and a pull request that a person merges."
+   ],
+   "see": [
+    [
+     "playbooks/story-to-pr.html#build-test-first",
+     "Build, test first"
+    ],
+    [
+     "governance/comparison.html",
+     "The Studio and AWS AI-DLC"
+    ]
+   ],
+   "next": [
+    "Who merges the pull request?",
+    "How do I review the code it wrote?"
+   ]
+  },
+  {
+   "id": "operation",
+   "title": "What happens in Operation",
+   "q": [
+    "what happens in operation phase",
+    "operations phase aidlc",
+    "deployment phase in aidlc"
+   ],
+   "a": [
+    "Operation is about running the change: deployment pipeline, environment provisioning, deployment, observability, incident response, performance validation, and feedback.",
+    "In the Studio, production is never reached by an agent alone. After a person merges, the release is tagged; the dev environment deploys on its own; QA and production go through change requests; and production also needs the nine go-live gates, each signed by a named person."
+   ],
+   "see": [
+    [
+     "governance/go-live.html",
+     "Go-live readiness"
+    ],
+    [
+     "playbooks/story-to-pr.html#you-merge",
+     "You merge"
+    ]
+   ],
+   "next": [
+    "Can agents deploy to production on their own?",
+    "What are the go-live gates?"
+   ]
+  },
+  {
+   "id": "ideation",
+   "title": "What happens in Ideation",
+   "q": [
+    "what happens in ideation",
+    "ideation phase",
+    "what is ideation in aidlc"
+   ],
+   "a": [
+    "Ideation works on the problem before any solution: intent capture, market research, feasibility and constraints, scope, team formation, rough mockups, and an approval and hand-off.",
+    "Its rule is no implementation details yet: no architecture, stack or code. Claims need sources, and anything uncertain is labelled an assumption.",
+    "Use it for a new product idea. For a story already in your backlog, start at Inception with the Deliver lane."
+   ],
+   "see": [
+    [
+     "getting-started/classes.html",
+     "AI-DLC in three lessons"
+    ],
+    [
+     "governance/comparison.html",
+     "The Studio and AWS AI-DLC"
+    ]
+   ],
+   "next": [
+    "What happens in Inception?",
+    "How do I take a Jira story to a pull request?"
+   ]
+  },
+  {
+   "id": "vs-sdlc",
+   "title": "AI-DLC compared with SDLC, Agile and Scrum",
+   "q": [
+    "how is aidlc different from sdlc",
+    "aidlc vs agile",
+    "aidlc vs scrum",
+    "is aidlc a replacement for agile",
+    "difference between aidlc and traditional development",
+    "how does it fit with sprints"
+   ],
+   "a": [
+    "AI-DLC keeps the life cycle and changes who does the work. In a traditional SDLC (software development life cycle) people do every step and AI helps a little. In AI-DLC an agent does the work of each stage and a person decides at each gate.",
+    "It does not replace Agile or Scrum. Your backlog, sprints and ceremonies stay. A story still comes from Jira; the Deliver lane takes it through the gates to a pull request, and your team still reviews and merges.",
+    "What changes day to day: less typing, more deciding. Your time goes into reading what the agent shows at each gate and saying yes, no, or \"change X to Y\"."
+   ],
+   "see": [
+    [
+     "getting-started/classes.html#lesson-3-why-it-matters",
+     "Lesson 3: why it matters"
+    ],
+    [
+     "playbooks/story-to-pr.html",
+     "A Jira story to a pull request"
+    ]
+   ],
+   "next": [
+    "What are the phases of AI-DLC?",
+    "What does a tester do in AI-DLC?"
+   ]
+  },
+  {
+   "id": "aws-or-ours",
+   "title": "AWS AI-DLC and the QualiZeal Studio",
+   "q": [
+    "is aidlc from aws",
+    "is aidlc our own method",
+    "who made aidlc",
+    "what is the difference between aws aidlc and the studio",
+    "is this amazon's aidlc"
+   ],
+   "a": [
+    "Both. AI-DLC as a workflow comes from AWS, and the Studio's Deliver lane runs AWS's own engine, pinned to its latest stable release and checked weekly for a newer one.",
+    "The QualiZeal AI-DLC Studio adds what an enterprise needs around it: the guard on every tool call, lanes beyond delivery (test, architecture, bids, decks, RAG and more), the evidence each run leaves, team decisions, and the QualiZeal standards.",
+    "The comparison page goes capability by capability, and says where AWS is ahead."
+   ],
+   "see": [
+    [
+     "governance/comparison.html",
+     "The Studio and AWS AI-DLC"
+    ],
+    [
+     "reference/glossary.html",
+     "Glossary"
+    ]
+   ],
+   "next": [
+    "What are the phases of AI-DLC?",
+    "What does the guard do?"
+   ]
+  },
+  {
+   "id": "lane-stage",
+   "title": "Lanes, stages and gates",
+   "q": [
+    "difference between lane and stage",
+    "what is a lane",
+    "what is a stage",
+    "lane vs stage vs gate"
+   ],
+   "a": [
+    "A lane is a way of working for one kind of job: Deliver for a story, Test for test cases, Build for a new agent, Architect, Bid and others.",
+    "A stage is one step inside a lane: for example read, design, build, verify. An agent does the work of the stage.",
+    "A gate sits between stages. Claude stops, shows you what it has, and waits for your yes.",
+    "You rarely pick a lane yourself: /qz-aidlc:qz reads your one line and picks it."
+   ],
+   "see": [
+    [
+     "getting-started/concepts.html#lanes-stages-and-the-conductor",
+     "Lanes, stages and the conductor"
+    ],
+    [
+     "reference/lanes.html",
+     "Every lane"
+    ]
+   ],
+   "next": [
+    "Which lanes are there?",
+    "What is a gate?"
+   ]
+  },
+  {
+   "id": "lanes-list",
+   "title": "Which lanes there are",
+   "q": [
+    "which lanes are there",
+    "list of lanes",
+    "what lanes does the studio have",
+    "all lanes"
+   ],
+   "a": [
+    "Each lane has its own command, and /qz-aidlc:qz picks one for you. The ones people use most:",
+    "- Deliver (/qz-aidlc:qz-deliver): a Jira story to a reviewed pull request.",
+    "- Test (/qz-aidlc:qz-test): test cases from a story, Playwright scripts, an evidence package.",
+    "- Build (/qz-aidlc:qz-build): a new agent from a tested starter.",
+    "- Architect (/qz-aidlc:qz-architect): requirements, scored options, diagrams, a review.",
+    "- RAG (/qz-aidlc:qz-rag): a knowledge assistant over documents.",
+    "- Bid, SOW, Office, Deck, Demo: proposals, statements of work, status and decks.",
+    "- Also: Spec, Eval, Design, Audit, Knowledge, Publish, Project and Night."
+   ],
+   "see": [
+    [
+     "reference/lanes.html",
+     "Lanes"
+    ],
+    [
+     "reference/commands.html",
+     "Every command"
+    ]
+   ],
+   "next": [
+    "Which command do I start with?",
+    "How do I take a Jira story to a pull request?"
+   ]
+  },
+  {
+   "id": "gate",
+   "title": "What a gate is, and why you approve it",
+   "q": [
+    "what is a gate",
+    "why do i need to approve",
+    "what is an approval gate",
+    "what happens at a gate",
+    "human in the loop gate"
+   ],
+   "a": [
+    "A gate is a point between stages where the agent stops, shows you its work (requirements, a design, test cases, a pull request) and waits. Nothing goes on until you answer.",
+    "Why: an agent is fast but can be confidently wrong. The gate is where your judgement goes in, and it puts a name and a time on every decision, so the client can see who approved what.",
+    "Answer in a word: \"yes\", \"no\", or \"change X to Y\". A long paragraph is re-read on every later turn and costs tokens.",
+    "Tip: read what it shows before saying yes. Approving without reading is the one habit that makes AI-DLC unsafe."
+   ],
+   "see": [
+    [
+     "reference/glossary.html",
+     "Glossary"
+    ],
+    [
+     "getting-started/first-day.html#when-claude-asks-for-your-yes",
+     "When Claude asks for your yes"
+    ]
+   ],
+   "next": [
+    "Can I go back to a previous stage?",
+    "How do I review the code it wrote?"
+   ]
+  },
+  {
+   "id": "conductor",
+   "title": "The conductor",
+   "q": [
+    "what is the conductor",
+    "what does qz-aidlc:qz do",
+    "what is /qz-aidlc:qz"
+   ],
+   "a": [
+    "The conductor is /qz-aidlc:qz. You give it one line in your own words (or a Jira key); it reads it, picks the lane, and says in one line which model and effort the work suits.",
+    "Start there when you are not sure which command fits. Each lane also has its own command if you already know."
+   ],
+   "see": [
+    [
+     "reference/glossary.html",
+     "Glossary"
+    ],
+    [
+     "getting-started/concepts.html#lanes-stages-and-the-conductor",
+     "Lanes, stages and the conductor"
+    ]
+   ],
+   "next": [
+    "Which command do I start with?",
+    "Which model should I use?"
+   ]
+  },
+  {
+   "id": "harness",
+   "title": "The harness, in simple words",
+   "q": [
+    "what is a harness",
+    "harness meaning",
+    "what is the harness around the agent",
+    "agent harness explained"
+   ],
+   "a": [
+    "The harness is everything around the model that keeps its work safe and checkable: the guard that reads every tool call, the run ledger, the hand-off note, the audit chain, the report card, the token budgets and the gates.",
+    "The model does the thinking. The harness decides what it may touch, records what it did, and stops it where a person must decide."
+   ],
+   "see": [
+    [
+     "reference/harness.html",
+     "The harness"
+    ],
+    [
+     "getting-started/concepts.html#the-guard",
+     "The guard"
+    ]
+   ],
+   "next": [
+    "What does the guard do?",
+    "What evidence does a run leave?"
+   ]
+  },
+  {
+   "id": "guard",
+   "title": "What the guard does",
+   "q": [
+    "what does the guard do",
+    "what is the guard",
+    "why was my command blocked by the guard",
+    "what is qz guard"
+   ],
+   "a": [
+    "The guard reads every tool call before it runs and answers deny, ask or allow, each by a named rule such as QZ-SH-GIT-PUSH.",
+    "- It reads every command on a shell line, not only the first.",
+    "- It asks before pushes, pull requests, writes to Jira or Confluence, installs and anything outside the project folder.",
+    "- It scores each call for risk (money, people's data, production, something irreversible) and asks at 6 or more even where no rule would.",
+    "- After a call it removes secrets from the output before the model sees them.",
+    "When it blocks you, the message names the rule and why."
+   ],
+   "see": [
+    [
+     "getting-started/concepts.html#the-guard",
+     "The guard"
+    ],
+    [
+     "governance/safety.html",
+     "Prompts, keys and pricing"
+    ]
+   ],
+   "next": [
+    "The guard blocked my git push. What now?",
+    "Is it safe with keys and passwords?"
+   ]
+  },
+  {
+   "id": "gold-set",
+   "title": "Gold sets and evals",
+   "q": [
+    "what is a gold set",
+    "what are evals",
+    "what is an eval",
+    "golden questions meaning"
+   ],
+   "a": [
+    "A gold set is a project's evaluation cases: questions or tasks with the answer or behaviour expected, checked at three levels: the tools the agent called, the response it gave, and the outcome.",
+    "It runs on every change, so a change that makes the agent worse fails before it merges. The starters come with one, and run it offline on a stub model for free.",
+    "Think of it as unit tests for an AI's behaviour."
+   ],
+   "see": [
+    [
+     "playbooks/evals.html",
+     "Evaluate an agent"
+    ],
+    [
+     "reference/glossary.html",
+     "Glossary"
+    ]
+   ],
+   "next": [
+    "How do I know if my agent is good?",
+    "What is the stub?"
+   ]
+  },
+  {
+   "id": "starter",
+   "title": "What a starter is",
+   "q": [
+    "what is a starter",
+    "what is a starter project",
+    "starter kit meaning"
+   ],
+   "a": [
+    "A starter is a small, tested project the Build lane creates for you on day one: an agent on LangGraph, the OpenAI Agents SDK, the Claude Agent SDK, CrewAI, Strands, the Microsoft Agent Framework or Go, or a RAG kit, a tool server, memory, text-to-SQL or a command-line harness.",
+    "Each comes with what teams usually skip: an approval gate, limits in one file, traces, an offline stub model, a gold set, CI, a container and a runbook."
+   ],
+   "see": [
+    [
+     "getting-started/concepts.html#starters-and-kits",
+     "Starters and kits"
+    ],
+    [
+     "reference/starters.html",
+     "Every starter"
+    ]
+   ],
+   "next": [
+    "How do I build an AI agent with LangGraph?",
+    "What is the stub?"
+   ]
+  },
+  {
+   "id": "stub",
+   "title": "The stub model",
+   "q": [
+    "what is the stub",
+    "why do tests pass without an api key",
+    "offline stub model"
+   ],
+   "a": [
+    "The stub is an offline model with fixed rules, so a starter's tests and gold set run anywhere, for free, with no key.",
+    "A green stub run proves the wiring and the checks. It does not prove how a real model answers: the live gold set, run with a key, measures that."
+   ],
+   "see": [
+    [
+     "reference/glossary.html",
+     "Glossary"
+    ],
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ]
+   ],
+   "next": [
+    "What is a gold set?",
+    "How do I know if my agent is good?"
+   ]
+  },
+  {
+   "id": "evidence",
+   "title": "The evidence a run leaves",
+   "q": [
+    "what is a report card",
+    "what is the run ledger",
+    "what evidence does a run leave",
+    "what is the audit chain",
+    "how do i prove what the agent did"
+   ],
+   "a": [
+    "Every run leaves a record on your own computer:",
+    "- Report card (/qz-aidlc:qz-report): what ran, what waited, what was skipped and why, tokens per stage, what to do next.",
+    "- Run ledger: the lane, stages, gates, tokens and time.",
+    "- Audit chain: every turn, guard decision and write, hash-chained so qz audit proves nothing was removed.",
+    "- Hand-off note: where an unfinished run stopped, read back by the next session.",
+    "- Records: every file a stage wrote, with its story and what it was built from."
+   ],
+   "see": [
+    [
+     "getting-started/concepts.html#the-evidence-a-run-leaves",
+     "The evidence a run leaves"
+    ],
+    [
+     "reference/glossary.html",
+     "Glossary"
+    ]
+   ],
+   "next": [
+    "How do I prove to a client what was tested?",
+    "How do I continue a run after a break?"
+   ]
+  },
+  {
+   "id": "knowledge-fabric",
+   "title": "The Knowledge Fabric",
+   "q": [
+    "what is the knowledge fabric",
+    "what is qz-kf",
+    "how to search our confluence"
+   ],
+   "a": [
+    "The Knowledge Fabric (/qz-aidlc:qz-kf) gives trust-scored, cited answers from Confluence, GitHub and files. Client-facing work reads only documents cleared for clients.",
+    "Use it instead of pasting documents into the chat: add a source once (/qz-aidlc:qz-kf add confluence:<SPACE>), then ask. A search returns a few cited excerpts; a pasted document stays in the conversation and is paid for on every later turn."
+   ],
+   "see": [
+    [
+     "reference/lanes.html",
+     "Lanes"
+    ],
+    [
+     "getting-started/first-day.html#spend-fewer-tokens",
+     "Spend fewer tokens"
+    ]
+   ],
+   "next": [
+    "How do I reduce token usage?",
+    "How do I build a RAG chatbot for a client?"
+   ]
+  },
+  {
+   "id": "team-decision",
+   "title": "Team decisions and rules",
+   "q": [
+    "what is a team decision",
+    "what is docs/decisions",
+    "what is overrides in commit message",
+    "what are team rules"
+   ],
+   "a": [
+    "A team decision is a short file in docs/decisions/ about the code it names: what was decided and why, what was ruled out, what to watch for.",
+    "When an agent opens that code, the decision comes first. A commit, push or pull request that goes against it waits for a person, quoting who decided and why. To make a deliberate change, add Overrides <id>: <why> to the commit message; it goes on record.",
+    "A rule is a correction you made at a gate that should hold next time (qz rules propose). It is kept only after your yes."
+   ],
+   "see": [
+    [
+     "getting-started/concepts.html#team-decisions-and-rules",
+     "Team decisions and rules"
+    ],
+    [
+     "playbooks/team.html",
+     "Work as a team"
+    ]
+   ],
+   "next": [
+    "How do I work with teammates on the same repository?",
+    "How do I make it remember our project rules?"
+   ]
+  },
+  {
+   "id": "app-vs-code",
+   "title": "The Claude app and Claude Code",
+   "q": [
+    "difference between claude app and claude code",
+    "can i use it in the claude app",
+    "do i need claude code",
+    "claude desktop vs claude code",
+    "can i use only the web app"
+   ],
+   "a": [
+    "The full Studio runs in Claude Code: a terminal, the desktop app's Code tab, or an editor. That is where lanes, the guard, the tools and the gates run.",
+    "In the Claude app's chat (web and phone) only the Studio's skills run: for example decks, the SOW workflow and the daily plan. There is no guard there, so the skills' own instructions keep the rules.",
+    "For delivery work (stories, code, tests), use Claude Code."
+   ],
+   "see": [
+    [
+     "getting-started/install.html",
+     "Install, in depth"
+    ],
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ]
+   ],
+   "next": [
+    "How do I install it?",
+    "What do I need on my laptop?"
+   ]
+  },
+  {
+   "id": "studio",
+   "title": "What the QualiZeal AI-DLC Studio is",
+   "q": [
+    "what is the studio",
+    "what is qz aidlc studio",
+    "what is qz-aidlc",
+    "what is qualizeal ai-dlc studio"
+   ],
+   "a": [
+    "The Studio is QualiZeal's way of running AI-DLC on Claude: two Claude Code plugins (qz-aidlc, with the lanes, starters, tools, agents and the harness, and qz-console, a pane that shows the harness at work) and the repository they come from.",
+    "You type one line; it picks the lane, works in stages, stops at gates for your decision, guards every tool call, and files every result in a project folder on your computer."
+   ],
+   "see": [
+    [
+     "getting-started/concepts.html",
+     "How the Studio works"
+    ],
+    [
+     "index.html",
+     "Home"
+    ]
+   ],
+   "next": [
+    "How do I install it?",
+    "What are the phases of AI-DLC?"
+   ]
+  },
+  {
+   "id": "token",
+   "title": "Tokens, and why they matter",
+   "q": [
+    "what is a token",
+    "what are tokens",
+    "why do tokens matter",
+    "token usage meaning"
+   ],
+   "a": [
+    "A token is a piece of text the model reads or writes, about four characters on average. Your Claude plan's usage is counted in tokens, and every turn re-reads the whole conversation so far.",
+    "So a long session costs more with every turn. The report card shows the tokens each stage used, and each stage has a budget: you are told at 80% and asked before it goes over."
+   ],
+   "see": [
+    [
+     "getting-started/first-day.html#spend-fewer-tokens",
+     "Spend fewer tokens"
+    ]
+   ],
+   "next": [
+    "How do I reduce token usage?",
+    "Which model should I use?"
+   ]
+  },
+  {
+   "id": "start-here",
+   "title": "New here: where to start",
+   "q": [
+    "i am new where do i start",
+    "i joined today what should i learn first",
+    "new joiner where to begin",
+    "beginner path",
+    "how do i get started with aidlc",
+    "what should i do first"
+   ],
+   "a": [
+    "Welcome. Do these in order; each one is short:",
+    "- Watch \"AI-DLC in two minutes\" and read the three lessons (15 minutes).",
+    "- Set up with the Quickstart and finish a first piece of work (30 minutes).",
+    "- Build an agent from a starter and see its gate stop a bad change (half a day).",
+    "- Carry a Jira story to a reviewed pull request (a day).",
+    "The learning path lists each phase with what to watch, what to do, and how you know you are done. Skip any phase whose check you can already pass."
+   ],
+   "see": [
+    [
+     "getting-started/learning-path.html",
+     "Learn at your own pace"
+    ],
+    [
+     "getting-started/quickstart.html",
+     "Quickstart: 15 minutes"
+    ],
+    [
+     "getting-started/classes.html",
+     "AI-DLC in three lessons"
+    ]
+   ],
+   "next": [
+    "What do I need on my laptop?",
+    "Is there a sample project to practise on?"
+   ]
+  },
+  {
+   "id": "learning-time",
+   "title": "How long it takes to become productive",
+   "q": [
+    "how long to learn",
+    "how long will it take me to be productive",
+    "how much time to learn aidlc",
+    "learning time"
+   ],
+   "a": [
+    "For an engineer new to the Studio, the learning path's own times:",
+    "- The idea: 15 minutes. Setup and a first run: 30 minutes.",
+    "- An agent held to its evals: half a day. A Jira story to a pull request: a day.",
+    "- Complex work (architecture, a knowledge assistant, a full stack): two to three days.",
+    "Most people do useful work in their first week. What takes longer is the habit of reading each gate properly; that comes with a few real stories."
+   ],
+   "see": [
+    [
+     "getting-started/learning-path.html",
+     "Learn at your own pace"
+    ]
+   ],
+   "next": [
+    "Where do I start?",
+    "What mistakes do beginners make?"
+   ]
+  },
+  {
+   "id": "prereqs",
+   "title": "What a laptop needs",
+   "q": [
+    "what do i need before installing",
+    "laptop requirements",
+    "do i need admin rights",
+    "do i need docker or gpu",
+    "system requirements",
+    "prerequisites"
+   ],
+   "a": [
+    "A laptop with Windows 10 or 11, macOS or Linux, a network that reaches github.com, and the Claude account you use for work (your @qualizeal.com one).",
+    "No GPU, no Docker and no administrator rights: everything installs into your user folder. The bootstrap installs Claude Code, uv and, if needed, Python 3.12."
+   ],
+   "see": [
+    [
+     "getting-started/quickstart.html",
+     "Quickstart: 15 minutes"
+    ],
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ],
+    [
+     "getting-started/install.html",
+     "Install, in depth"
+    ]
+   ],
+   "next": [
+    "How do I install it?",
+    "Can I use my personal account?"
+   ]
+  },
+  {
+   "id": "install",
+   "title": "How to install the Studio",
+   "q": [
+    "how do i install",
+    "how to set up the studio",
+    "installation steps",
+    "setup guide",
+    "install on my laptop"
+   ],
+   "a": [
+    "The short way: paste this into Claude Code (or the Claude app with code execution on) and Claude does the setup for you:",
+    "$ Set up the QualiZeal AI-DLC Studio from https://github.com/qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse for me.",
+    "Or by hand: clone the repository and run setup\\bootstrap.cmd on Windows, or sh setup/bootstrap.sh elsewhere. Then restart Claude Code and type /qz-aidlc:qz-setup.",
+    "It takes about fifteen minutes, mostly downloads. Read the doctor's last line at the end: it says whether you are ready."
+   ],
+   "see": [
+    [
+     "getting-started/quickstart.html",
+     "Quickstart: 15 minutes"
+    ],
+    [
+     "getting-started/install.html",
+     "Install, in depth"
+    ]
+   ],
+   "next": [
+    "How do I check it installed correctly?",
+    "Install fails with a certificate error"
+   ]
+  },
+  {
+   "id": "install-app",
+   "title": "Installing in the Claude app",
+   "q": [
+    "install in the claude app",
+    "how to add the plugin in claude app",
+    "install without terminal",
+    "add marketplace in claude"
+   ],
+   "a": [
+    "In the Claude app: Customize > Plugins > Add marketplace, enter qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse, and install qz-aidlc and qz-console. They load in every new session, phone included.",
+    "No marketplace access? Upload the two zips from the guide's Download section instead (Customize > Plugins > Add > Upload plugin): the Studio first, then the console. Remove an older version first.",
+    "Remember: in the app's chat only the skills run; delivery work needs Claude Code."
+   ],
+   "see": [
+    [
+     "getting-started/install.html#b-on-your-own-plan-in-the-claude-app",
+     "On your own plan, in the Claude app"
+    ]
+   ],
+   "next": [
+    "What is the difference between the Claude app and Claude Code?",
+    "How do I roll it out to the whole team?"
+   ]
+  },
+  {
+   "id": "install-org",
+   "title": "Rolling it out to a whole team",
+   "q": [
+    "install for the whole organisation",
+    "roll out to my team",
+    "admin setup for everyone",
+    "how do admins deploy the studio"
+   ],
+   "a": [
+    "An admin of a Team or Enterprise organisation can give everyone the Studio with nothing to install:",
+    "- Run /qz-aidlc:qz-setup org in Claude Code. It writes managed-settings.json (the policy) and ROLLOUT.md (the steps, filled in).",
+    "- Organization settings > Plugins & skills > Sync from GitHub; set qz-aidlc and qz-console to Installed by default, or Required.",
+    "- Deliver the managed settings from the admin console (or as a file through device management).",
+    "The settings allow Sonnet, Opus and Haiku with Sonnet as default, cap effort at high, keep bypass-permissions off, and block reading secrets and internal pricing."
+   ],
+   "see": [
+    [
+     "getting-started/install.html#c-for-the-whole-organisation",
+     "For the whole organisation"
+    ]
+   ],
+   "next": [
+    "How do I update to a new version?",
+    "Is it safe with keys and passwords?"
+   ]
+  },
+  {
+   "id": "check-install",
+   "title": "Checking the install worked",
+   "q": [
+    "how do i check it installed",
+    "verify installation",
+    "what does the doctor do",
+    "is my setup ok",
+    "doctor command"
+   ],
+   "a": [
+    "Run the doctor: /qz-aidlc:qz-setup doctor in Claude (or setup\\bootstrap.cmd -CheckOnly on Windows, sh setup/bootstrap.sh --check-only elsewhere).",
+    "It checks Claude Code, uv, Python, the guard, the tool server, Git, the network, the browser and ffmpeg. Read its last line: it says whether you are ready.",
+    "Every FAIL line has its fix written under it. If one will not pass, send doctor-report.json (beside the bootstrap) to the AI CoE; it holds no keys."
+   ],
+   "see": [
+    [
+     "getting-started/quickstart.html#read-the-doctors-last-line",
+     "Read the doctor's last line"
+    ],
+    [
+     "reference/troubleshooting.html",
+     "When something goes wrong"
+    ]
+   ],
+   "next": [
+    "The doctor shows FAIL. What do I do?",
+    "How do I run my first task?"
+   ]
+  },
+  {
+   "id": "update",
+   "title": "Updating to a new release",
+   "q": [
+    "how to update the studio",
+    "upgrade to new version",
+    "how do i get the latest version",
+    "update plugin"
+   ],
+   "a": [
+    "In Claude Code: /plugin > Marketplaces > qualizeal > Update, then update qz-aidlc and qz-console, and restart. The doctor's first line names the version you now run.",
+    "In the Claude app with uploaded zips: remove the old version and upload the new zips from the guide's Download section.",
+    "Each release's notes say what changed, and what was run and what was not."
+   ],
+   "see": [
+    [
+     "getting-started/install.html#updating-and-taking-a-laptop-back-to-a-clean-state",
+     "Updating, and a clean state"
+    ],
+    [
+     "releases.html",
+     "Releases"
+    ]
+   ],
+   "next": [
+    "How do I check it installed correctly?",
+    "How do I uninstall it?"
+   ]
+  },
+  {
+   "id": "uninstall",
+   "title": "Uninstalling, and a clean state",
+   "q": [
+    "how to uninstall",
+    "remove the studio",
+    "clean state",
+    "delete the plugin",
+    "remove it completely",
+    "uninstall everything"
+   ],
+   "a": [
+    "/plugin > qz-aidlc > Uninstall, and the same for qz-console. Your projects folder and everything in it stay where they are.",
+    "To check a laptop again without installing anything (for example the day before a session): setup\\bootstrap.cmd -CheckOnly on Windows, sh setup/bootstrap.sh --check-only elsewhere."
+   ],
+   "see": [
+    [
+     "getting-started/install.html#updating-and-taking-a-laptop-back-to-a-clean-state",
+     "Updating, and a clean state"
+    ]
+   ],
+   "next": [
+    "How do I update to a new version?",
+    "How do I install it?"
+   ]
+  },
+  {
+   "id": "first-task",
+   "title": "Your first piece of work",
+   "q": [
+    "how do i run my first task",
+    "what do i do after installing",
+    "how do i use it",
+    "first task"
+   ],
+   "a": [
+    "Type /qz-aidlc:qz and say what you want in one line, in your own words, or give a Jira key. For example:",
+    "$ /qz-aidlc:qz build a small agent that answers HR leave questions, with tests",
+    "One line comes back first: the lane, the model and effort the work suits. Then the lane works in stages and stops at each gate. Answer in a word. At the end, /qz-aidlc:qz-report shows what ran and what it cost."
+   ],
+   "see": [
+    [
+     "getting-started/quickstart.html#start-your-first-piece-of-work",
+     "Start your first piece of work"
+    ],
+    [
+     "getting-started/first-day.html",
+     "Your first day"
+    ]
+   ],
+   "next": [
+    "Which command do I start with?",
+    "What is a gate?"
+   ]
+  },
+  {
+   "id": "which-command",
+   "title": "Which command to use",
+   "q": [
+    "which command do i start with",
+    "which command should i use",
+    "what command for what"
+   ],
+   "a": [
+    "When unsure, /qz-aidlc:qz and one line: it picks the lane. If you know the job:",
+    "- A Jira story to a pull request: /qz-aidlc:qz-deliver NW-214",
+    "- Test cases from a story: /qz-aidlc:qz-test NW-214",
+    "- A new agent: /qz-aidlc:qz-build langgraph",
+    "- An architecture: /qz-aidlc:qz-architect <the system>",
+    "- A proposal: /qz-aidlc:qz-bid; a SOW: /qz-aidlc:qz-sow; a deck or status: /qz-aidlc:qz-office",
+    "- What a run did: /qz-aidlc:qz-report. Every command: /qz-aidlc:qz-help."
+   ],
+   "see": [
+    [
+     "index.html#use",
+     "What to use, and when"
+    ],
+    [
+     "reference/commands.html",
+     "Every command"
+    ]
+   ],
+   "next": [
+    "How do I take a Jira story to a pull request?",
+    "Where are my files saved?"
+   ]
+  },
+  {
+   "id": "practice",
+   "title": "A sample project to practise on",
+   "q": [
+    "is there a sample project",
+    "where can i practice",
+    "demo project to try",
+    "practice exercise"
+   ],
+   "a": [
+    "Yes, several, all safe to break:",
+    "- The full-stack demo: a chat page and its agent, with unit tests, a gold set and a Playwright acceptance suite.",
+    "- Any starter (/qz-aidlc:qz-build langgraph): runs offline on its stub model, no key needed.",
+    "- For SEG: the Kestrel Freight sample bid for the SOW workflow.",
+    "The learning path says which to do in which order."
+   ],
+   "see": [
+    [
+     "playbooks/fullstack-demo.html",
+     "A full-stack demo, with its tests"
+    ],
+    [
+     "playbooks/agent-from-starter.html",
+     "An agent from a starter"
+    ],
+    [
+     "getting-started/learning-path.html",
+     "Learn at your own pace"
+    ]
+   ],
+   "next": [
+    "How do I build an AI agent with LangGraph?",
+    "How long will it take me to learn?"
+   ]
+  },
+  {
+   "id": "where-files",
+   "title": "Where your work is saved",
+   "q": [
+    "where are my files saved",
+    "where does the output go",
+    "where is the project folder",
+    "where do results go"
+   ],
+   "a": [
+    "Everything goes into one folder per project on your computer: D:\\New_Projects on Windows when drive D exists, otherwise New_Projects in your home folder.",
+    "Each project has the same five folders (code, docs, ppts, guides, architecture) and an index.html that links it all. With a story key, results go under a folder named for the story.",
+    "Nothing you need exists only in a conversation. Putting it on GitHub is a separate step (/qz-aidlc:qz-publish), and every push asks first."
+   ],
+   "see": [
+    [
+     "getting-started/concepts.html#where-your-work-lives",
+     "Where your work lives"
+    ],
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ]
+   ],
+   "next": [
+    "How do I push my code to GitHub?",
+    "What evidence does a run leave?"
+   ]
+  },
+  {
+   "id": "accounts",
+   "title": "Which account to use",
+   "q": [
+    "can i use my personal gmail",
+    "personal account",
+    "which claude account",
+    "can i use my own github account"
+   ],
+   "a": [
+    "Only QualiZeal accounts, for everyone, with no exceptions. Claude must be signed in with your @qualizeal.com account; Git's e-mail must be your @qualizeal.com address or your GitHub no-reply address; mail, calendar and Teams come only from your QualiZeal Microsoft 365.",
+    "Setup stops, the doctor fails, and the guard refuses when a personal account is used."
+   ],
+   "see": [
+    [
+     "getting-started/install.html#qualizeal-accounts-only",
+     "QualiZeal accounts only"
+    ],
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ]
+   ],
+   "next": [
+    "What do I need on my laptop?",
+    "Is there any cost?"
+   ]
+  },
+  {
+   "id": "cost",
+   "title": "What it costs",
+   "q": [
+    "is there any cost",
+    "is it free",
+    "do i need a license",
+    "how much does it cost",
+    "who pays for the usage"
+   ],
+   "a": [
+    "There is nothing to buy: the Studio is QualiZeal's own. Running it uses your Claude plan, like any other work in Claude, and the report card shows the tokens each stage used.",
+    "The starters' tests and gold sets run offline on a stub model, for free."
+   ],
+   "see": [
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ],
+    [
+     "getting-started/first-day.html#spend-fewer-tokens",
+     "Spend fewer tokens"
+    ]
+   ],
+   "next": [
+    "How do I reduce token usage?",
+    "Which model should I use?"
+   ]
+  },
+  {
+   "id": "need-coding",
+   "title": "Do I need to know how to code?",
+   "q": [
+    "do i need to know coding",
+    "can a non developer use this",
+    "i am not a programmer can i use it",
+    "is coding required"
+   ],
+   "a": [
+    "Not to start. You say what you want in a sentence, and Claude asks for what it cannot know.",
+    "What matters is reading what it shows you at each gate: a design, a list of test cases, a pull request. To merge code, be able to review it, or ask someone who can.",
+    "Many non-developers use the Studio daily for test design, decks, status reports, proposals and SOWs."
+   ],
+   "see": [
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ]
+   ],
+   "next": [
+    "I'm a BA. What do I do in AI-DLC?",
+    "I'm a project manager. How do I get status reports?"
+   ]
+  },
+  {
+   "id": "jira-to-pr",
+   "title": "A Jira story to a pull request",
+   "q": [
+    "how do i take a jira ticket and get code",
+    "jira story to code",
+    "how to deliver a story",
+    "how do i implement a user story with ai",
+    "ticket to pull request"
+   ],
+   "a": [
+    "Use the Deliver lane with the story's key:",
+    "$ /qz-aidlc:qz-deliver NW-214",
+    "- It reads the story (summary, acceptance criteria, links, comments) and asks if a key fact is missing.",
+    "- It clones the repository and learns how the affected code works today, and what the team already decided.",
+    "- You approve scope, requirements and design at the AI-DLC gates.",
+    "- It builds test-first on a branch named for the story, then writes a code-impact report.",
+    "- It asks before pushing and before opening the pull request. You merge; agents never do.",
+    "Before the first story in a repository: run the doctor, sign in to Atlassian once (/mcp), and make sure you can push a branch."
+   ],
+   "see": [
+    [
+     "playbooks/story-to-pr.html",
+     "A Jira story to a pull request"
+    ]
+   ],
+   "next": [
+    "How do I review the code it wrote?",
+    "Jira is not connecting",
+    "Who merges the pull request?"
+   ]
+  },
+  {
+   "id": "redo",
+   "title": "Redoing or going back to a stage",
+   "q": [
+    "how do i make it redo",
+    "go back to previous stage",
+    "the requirements are wrong how do i redo",
+    "skip a stage",
+    "jump to a stage",
+    "stage back"
+   ],
+   "a": [
+    "You can go back, redo, skip or jump in any lane, and it keeps your reason on record:",
+    "$ qz stage back requirements --why \"the scope changed\"",
+    "Or simply say it at the gate: \"no, the requirements miss the refund limit; redo them\". Your correction marks only the work built on what changed to redo, and nothing else.",
+    "If the same correction keeps coming back, make it a rule (qz rules propose) so it holds next time."
+   ],
+   "see": [
+    [
+     "getting-started/first-day.html#the-lane-works-in-stages",
+     "The lane works in stages"
+    ],
+    [
+     "reference/lanes.html#when-the-work-changes-while-it-runs",
+     "When the work changes while it runs"
+    ]
+   ],
+   "next": [
+    "Can I change the requirements mid-run?",
+    "How do I make it remember our project rules?"
+   ]
+  },
+  {
+   "id": "change-mid-run",
+   "title": "Changing your mind in the middle of a run",
+   "q": [
+    "can i change requirements in the middle",
+    "change of scope mid run",
+    "i want to change something while it is running",
+    "correct it mid way"
+   ],
+   "a": [
+    "Yes, just say it: \"actually, make it 30 days\". Each message during a run is read as an addition, a correction, a separate request, a cancel or a progress question.",
+    "A correction marks only the work built on what changed to redo, and nothing else. When your message could mean two things, the agent asks one plain question instead of guessing."
+   ],
+   "see": [
+    [
+     "getting-started/first-day.html",
+     "Your first day"
+    ],
+    [
+     "reference/lanes.html#when-the-work-changes-while-it-runs",
+     "When the work changes while it runs"
+    ]
+   ],
+   "next": [
+    "Can I go back to a previous stage?",
+    "How do I undo what Claude just did?"
+   ]
+  },
+  {
+   "id": "resume",
+   "title": "Continuing a run after a break",
+   "q": [
+    "i closed my laptop how do i continue",
+    "resume a run",
+    "continue where i left off",
+    "session ended in the middle",
+    "pick up tomorrow",
+    "continue the work from yesterday",
+    "pick up where i left off"
+   ],
+   "a": [
+    "Start a new session in the same project folder and type the same command. The hand-off note (.qz/runs/<run>/handoff.md) is read back automatically: lane, stage, pending approvals, the next items, files written and the last error.",
+    "It is kept for a week or until the run is accepted.",
+    "To see what happened while you were away: /qz-aidlc:qz-catchup."
+   ],
+   "see": [
+    [
+     "getting-started/first-day.html#spend-fewer-tokens",
+     "One piece of work per session"
+    ],
+    [
+     "reference/glossary.html",
+     "Glossary"
+    ]
+   ],
+   "next": [
+    "My session became slow and forgot things",
+    "What happened while I was away?"
+   ]
+  },
+  {
+   "id": "save-tokens",
+   "title": "Spending fewer tokens",
+   "q": [
+    "how to reduce token usage",
+    "save tokens",
+    "usage limit hit too fast",
+    "how to make it cheaper",
+    "my plan runs out quickly"
+   ],
+   "a": [
+    "The biggest savings, in order:",
+    "- One piece of work per session. Every turn re-reads the whole conversation; start a new session when the next stage is different work. The hand-off note carries the run.",
+    "- Let the router pick the model; switch with /model only when its line tells you to.",
+    "- Switch off plugins and connectors the session does not need. Keep qz-aidlc, GitHub and Atlassian for Studio work.",
+    "- Start with the command, not a long description. Answer gates in a word.",
+    "- Search, do not paste: add documents to the Knowledge Fabric once, then ask.",
+    "- Do not pause for long or change model mid-run: it empties the cache.",
+    "/qz-aidlc:qz-report shows where the tokens went."
+   ],
+   "see": [
+    [
+     "getting-started/first-day.html#spend-fewer-tokens",
+     "Spend fewer tokens"
+    ]
+   ],
+   "next": [
+    "Which model should I use?",
+    "What is a token?"
+   ]
+  },
+  {
+   "id": "model",
+   "title": "Which model to use",
+   "q": [
+    "which model should i use",
+    "opus or sonnet",
+    "haiku sonnet opus which one",
+    "what model for coding",
+    "should i switch model"
+   ],
+   "a": [
+    "Let the router decide. Before each request, one line says which model and effort the work suits:",
+    "- Mail, minutes and look-ups: agents on Haiku.",
+    "- Decks, plans and routine code: Sonnet.",
+    "- Features, refactors and debugging: Opus.",
+    "- Architecture, security, reviews and bids: Opus at high effort.",
+    "A plugin cannot switch your session's model; when the line says /model opus, you switch. When your five-hour or weekly use passes 75%, it suggests one tier lower; past 90%, two."
+   ],
+   "see": [
+    [
+     "getting-started/first-day.html",
+     "Your first day"
+    ]
+   ],
+   "next": [
+    "How do I reduce token usage?",
+    "What is the conductor?"
+   ]
+  },
+  {
+   "id": "review-code",
+   "title": "Reviewing the code the agent wrote",
+   "q": [
+    "how do i review ai generated code",
+    "how to check the code it wrote",
+    "code review of ai code",
+    "what should i check before approving the pr"
+   ],
+   "a": [
+    "Read the code-impact report first (code-impact.md, in the project's docs). It lists each changed symbol with its risk, its callers and its tests, and the merge danger. A changed symbol with no test gets one, or a sentence saying why not.",
+    "Then check, as you would for a colleague:",
+    "- Does it meet each acceptance criterion? The tests should name them.",
+    "- Does it go against a team decision? decisions [check] runs before the pull request.",
+    "- Are the eight QualiZeal standards met? qz standards must pass.",
+    "- Anything you do not understand: ask Claude to explain that part before you approve.",
+    "You merge. If you cannot judge the change, ask someone who can."
+   ],
+   "see": [
+    [
+     "playbooks/story-to-pr.html#prove-the-change",
+     "Prove the change"
+    ],
+    [
+     "governance/standards.html",
+     "The QualiZeal standards"
+    ]
+   ],
+   "next": [
+    "Can I trust the code it generates?",
+    "Who merges the pull request?"
+   ]
+  },
+  {
+   "id": "trust",
+   "title": "How far to trust what it produces",
+   "q": [
+    "can i trust the generated code",
+    "is ai output reliable",
+    "how accurate is it",
+    "should i trust the agent"
+   ],
+   "a": [
+    "Trust the evidence, not the agent. The Studio is built so you never have to take its word:",
+    "- Code is built test-first, and a check that could not run is reported as UNVERIFIED, not passed.",
+    "- Every change has a code-impact report, and the standards and team decisions are checked.",
+    "- Every gate shows you the work before it goes on, and every action is in the audit chain.",
+    "The agent can be confidently wrong. Your review at the gate is the safeguard, so read what it shows you."
+   ],
+   "see": [
+    [
+     "playbooks/story-to-pr.html",
+     "A Jira story to a pull request"
+    ],
+    [
+     "governance/standards.html",
+     "The QualiZeal standards"
+    ],
+    [
+     "getting-started/classes.html#lesson-3-why-it-matters",
+     "Why it matters"
+    ]
+   ],
+   "next": [
+    "How do I review the code it wrote?",
+    "What is a gate?"
+   ]
+  },
+  {
+   "id": "legacy",
+   "title": "Working on an existing or legacy codebase",
+   "q": [
+    "does it work with existing code",
+    "legacy codebase",
+    "brownfield project",
+    "can it understand our old code",
+    "existing repository"
+   ],
+   "a": [
+    "Yes. That is the usual case. The Deliver lane clones the repository and builds a graph of the code; code_explore explains how the affected area works today before any file is read in full; and AI-DLC's Inception starts with reverse engineering when there is existing code.",
+    "Before a function others call is changed, its callers are listed and read, and the code-impact report shows the risk of each change.",
+    "Tip: record the team's past decisions in docs/decisions/ so the agent respects them."
+   ],
+   "see": [
+    [
+     "playbooks/story-to-pr.html#the-code-and-what-the-team-already-decided",
+     "The code and what the team already decided"
+    ],
+    [
+     "governance/comparison.html",
+     "The Studio and AWS AI-DLC"
+    ]
+   ],
+   "next": [
+    "How do I take a Jira story to a pull request?",
+    "What is a team decision?"
+   ]
+  },
+  {
+   "id": "new-project",
+   "title": "Starting a new project from nothing",
+   "q": [
+    "start a new project",
+    "greenfield project",
+    "new application from scratch",
+    "create a new project"
+   ],
+   "a": [
+    "Start with a home for it: /qz-aidlc:qz-project <name> creates the folder with code, docs, ppts, guides and architecture.",
+    "Then pick by what you are building:",
+    "- An AI agent or a RAG assistant: /qz-aidlc:qz-build <starter> or /qz-aidlc:qz-rag.",
+    "- A system to design first: /qz-aidlc:qz-architect.",
+    "- A new product idea: AI-DLC's Ideation phase, then Inception.",
+    "Each comes with tests, a gate and a runbook from the first day."
+   ],
+   "see": [
+    [
+     "reference/lanes.html",
+     "Lanes"
+    ],
+    [
+     "playbooks/agent-from-starter.html",
+     "An agent from a starter"
+    ]
+   ],
+   "next": [
+    "Which starter should I pick?",
+    "As an architect, how do I use it?"
+   ]
+  },
+  {
+   "id": "good-story",
+   "title": "Writing a story or prompt it can work with",
+   "q": [
+    "how to write a good prompt",
+    "how to write a good user story for ai",
+    "best way to give instructions",
+    "what makes a good story"
+   ],
+   "a": [
+    "The agent is only as good as what it is given. A story it can deliver well has:",
+    "- Acceptance criteria that are testable, each with a clear pass or fail. Not \"fast\", but \"under 2 seconds for 95% of requests\".",
+    "- The target repository and the environments named.",
+    "- Links to the designs, APIs or decisions it depends on.",
+    "If something is missing, the lane asks before planning; a criterion that cannot be tested is sent back to the story owner as a question, never invented.",
+    "For one-line requests: say the outcome and the constraint (\"a refund API with a daily limit, tests first\"), not the steps."
+   ],
+   "see": [
+    [
+     "playbooks/story-to-pr.html#intake",
+     "Intake"
+    ],
+    [
+     "playbooks/test-lifecycle.html#read-the-story",
+     "Read the story"
+    ]
+   ],
+   "next": [
+    "How do I take a Jira story to a pull request?",
+    "What mistakes do beginners make?"
+   ]
+  },
+  {
+   "id": "publish",
+   "title": "Putting work on GitHub",
+   "q": [
+    "how to push my code to github",
+    "publish to github",
+    "create a repository",
+    "how do i raise a pull request"
+   ],
+   "a": [
+    "/qz-aidlc:qz-publish, then choose a new private repository, an existing one, or the team's. It goes through a branch and a pull request.",
+    "Say yes to the push and to the pull request when asked; each names the exact repository, branch and text. You merge on GitHub; the agents never do.",
+    "Your local copy is always saved first."
+   ],
+   "see": [
+    [
+     "reference/lanes.html",
+     "Lanes"
+    ],
+    [
+     "getting-started/first-day.html#three-common-days",
+     "Three common days"
+    ]
+   ],
+   "next": [
+    "Who merges the pull request?",
+    "The guard blocked my git push"
+   ]
+  },
+  {
+   "id": "merge",
+   "title": "Who merges the pull request",
+   "q": [
+    "who merges the pr",
+    "can the agent merge",
+    "who approves the pull request",
+    "does it merge automatically"
+   ],
+   "a": [
+    "A person does, always. An agent can open a pull request (after your yes), but never merges.",
+    "In the Deliver lane a person squash-merges; the pull request's title becomes the commit, and its type decides the release. Production needs more: change requests and the nine go-live gates, each signed by a named person."
+   ],
+   "see": [
+    [
+     "playbooks/story-to-pr.html#you-merge",
+     "You merge"
+    ],
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ]
+   ],
+   "next": [
+    "How do I review the code it wrote?",
+    "Can agents deploy to production?"
+   ]
+  },
+  {
+   "id": "guard-blocked",
+   "title": "When the guard blocks something",
+   "q": [
+    "the guard blocked my command",
+    "git push blocked",
+    "QZ-SH-GIT-PUSH",
+    "refused by a rule",
+    "why was it denied"
+   ],
+   "a": [
+    "Read the message: it names the rule (for example QZ-SH-GIT-PUSH) and why. Most blocks are by design:",
+    "- Pushes, pull requests and tracker writes wait for your yes; force pushes and protected-branch changes are never made by an agent.",
+    "- Reading credentials or .env files is blocked.",
+    "- A write already made in this run is not repeated; say \"do it again\" if you want it twice.",
+    "If a commit is refused for going against a team decision, change the code, or, if the team agrees, add Overrides <id>: <why> to the commit message."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html#running",
+     "When something goes wrong: running"
+    ],
+    [
+     "governance/safety.html",
+     "Prompts, keys and pricing"
+    ]
+   ],
+   "next": [
+    "What does the guard do?",
+    "Claude says the guard could not evaluate a call"
+   ]
+  },
+  {
+   "id": "report",
+   "title": "Seeing what a run did and cost",
+   "q": [
+    "how do i see tokens per stage",
+    "report card",
+    "what did the run cost",
+    "how much did it use",
+    "show me the report"
+   ],
+   "a": [
+    "/qz-aidlc:qz-report shows the run's stages, the approvals, the tokens each stage used, what was skipped and why, and what to do next.",
+    "During a run, the band above the prompt shows the lane, the stage and the budget; the console pane shows the same beside the conversation."
+   ],
+   "see": [
+    [
+     "getting-started/first-day.html#the-report-card-closes-the-run",
+     "The report card closes the run"
+    ],
+    [
+     "reference/commands.html",
+     "Every command"
+    ]
+   ],
+   "next": [
+    "How do I reduce token usage?",
+    "What evidence does a run leave?"
+   ]
+  },
+  {
+   "id": "undo",
+   "title": "Undoing what Claude just did",
+   "q": [
+    "how do i undo",
+    "undo last change",
+    "revert what claude did",
+    "put back the files"
+   ],
+   "a": [
+    "/qz-aidlc:qz-undo shows what the last turn changed, including files changed by commands, and puts it back after your yes. /qz-aidlc:qz-undo redo brings it back again.",
+    "For a stage rather than one turn, go back with qz stage back <stage> --why \"...\"."
+   ],
+   "see": [
+    [
+     "reference/commands.html",
+     "Every command"
+    ]
+   ],
+   "next": [
+    "Can I go back to a previous stage?",
+    "How do I change something mid-run?"
+   ]
+  },
+  {
+   "id": "night",
+   "title": "Work done overnight",
+   "q": [
+    "can it work overnight",
+    "run while i sleep",
+    "night mode",
+    "qz-night"
+   ],
+   "a": [
+    "Yes: /qz-aidlc:qz-night. Claude picks a few tasks from your pins, the project's idea files, TODO comments, Jira and the board; turns each into a spec; builds it in its own folder or branch; and waits out usage limits. A morning report lists every decision it made for you.",
+    "It runs on your laptop (qz night run --until 07:30 in a terminal of its own) or in GitHub Actions with draft pull requests. Nothing merges without you."
+   ],
+   "see": [
+    [
+     "reference/lanes.html",
+     "Lanes"
+    ],
+    [
+     "reference/commands.html",
+     "Every command"
+    ]
+   ],
+   "next": [
+    "What is an envelope?",
+    "How do I see what happened while I was away?"
+   ]
+  },
+  {
+   "id": "remember",
+   "title": "Making it remember your project's rules",
+   "q": [
+    "how to make it remember",
+    "remember our rules",
+    "project notes",
+    "make claude remember for next time"
+   ],
+   "a": [
+    "/qz-aidlc:qz-remember <the note>, for example \"tests run against the QA tenant only\". It shows the exact text first, then reads it at the start of every later session in that project.",
+    "For a correction you made at a gate: qz rules propose turns it into a rule, kept only after your yes, and where possible into a check.",
+    "For a decision about the code: a short file in docs/decisions/."
+   ],
+   "see": [
+    [
+     "reference/commands.html",
+     "Every command"
+    ],
+    [
+     "playbooks/team.html",
+     "Work as a team"
+    ]
+   ],
+   "next": [
+    "What is a team decision?",
+    "How do I work with teammates?"
+   ]
+  },
+  {
+   "id": "teamwork",
+   "title": "Working as a team on one repository",
+   "q": [
+    "how do i work with my teammates",
+    "team collaboration",
+    "several people same repo",
+    "multiple developers"
+   ],
+   "a": [
+    "- Team decisions in docs/decisions/ hold for everyone's agents.",
+    "- Right after an agent edits a function, the Studio says which teammate's open branch also changes it, and whether they clash line by line.",
+    "- qz board gives agents and people a shared task board: claim a task with a lease, mark it done, failed or blocked.",
+    "- qz team publish shares each repository's decisions and rules on a qz/team branch: files and git only, nothing leaves the machines."
+   ],
+   "see": [
+    [
+     "playbooks/team.html",
+     "Work as a team"
+    ],
+    [
+     "getting-started/concepts.html#several-agents-on-one-job",
+     "Several agents on one job"
+    ]
+   ],
+   "next": [
+    "What is a team decision?",
+    "How do I make it remember our rules?"
+   ]
+  },
+  {
+   "id": "catchup",
+   "title": "What happened while you were away",
+   "q": [
+    "what happened while i was away",
+    "catch up",
+    "summary of what changed",
+    "what is waiting on me"
+   ],
+   "a": [
+    "/qz-aidlc:qz-catchup: what changed since your last message, in plain words, and every decision waiting on you."
+   ],
+   "see": [
+    [
+     "reference/commands.html",
+     "Every command"
+    ]
+   ],
+   "next": [
+    "How do I continue a run after a break?",
+    "How do I see what a run cost?"
+   ]
+  },
+  {
+   "id": "goal",
+   "title": "Working until the tests pass",
+   "q": [
+    "keep working until tests pass",
+    "qz-goal",
+    "make it finish the task",
+    "run until done"
+   ],
+   "a": [
+    "/qz-aidlc:qz-goal \"refund API done\" --check \"npm test\". Claude carries on each time it would stop, until the check passes or five tries are used."
+   ],
+   "see": [
+    [
+     "reference/commands.html",
+     "Every command"
+    ]
+   ],
+   "next": [
+    "How do I reduce token usage?",
+    "How do I review the code it wrote?"
+   ]
+  },
+  {
+   "id": "grill",
+   "title": "Pressure-testing a plan or design",
+   "q": [
+    "question my design",
+    "challenge my plan",
+    "grill",
+    "find holes in my approach"
+   ],
+   "a": [
+    "/qz-aidlc:qz-grill <the plan>, for example \"the refund design\". It asks one question at a time, each with a recommended answer; settled terms go into a glossary, and open questions get an owner.",
+    "For a whole design document, /qz-aidlc:qz-spec review <file> has reviewers read only the document and the files it links."
+   ],
+   "see": [
+    [
+     "reference/commands.html",
+     "Every command"
+    ]
+   ],
+   "next": [
+    "As an architect, how do I use it?",
+    "How do I write a design document?"
+   ]
+  },
+  {
+   "id": "spec",
+   "title": "Writing a design document",
+   "q": [
+    "write a design document",
+    "technical spec",
+    "design doc",
+    "how to create a spec"
+   ],
+   "a": [
+    "/qz-aidlc:qz-spec new <the feature>. The document is drafted section by section in docs/designs/; reviewers who see only the document (never the conversation) review it in stages; findings are merged; you approve; then code is held to the spec's file boundary.",
+    "/qz-aidlc:qz-spec drift later shows where the code has moved away from it."
+   ],
+   "see": [
+    [
+     "reference/lanes.html",
+     "Lanes"
+    ],
+    [
+     "reference/commands.html",
+     "Every command"
+    ]
+   ],
+   "next": [
+    "How do I pressure-test a plan?",
+    "As an architect, how do I use it?"
+   ]
+  },
+  {
+   "id": "terse",
+   "title": "Shorter replies",
+   "q": [
+    "too many words",
+    "make replies shorter",
+    "less verbose",
+    "concise answers"
+   ],
+   "a": [
+    "/qz-aidlc:qz-terse (or grunt for even fewer words, or off). Approvals, warnings and anything a client reads stay in full sentences."
+   ],
+   "see": [
+    [
+     "reference/commands.html",
+     "Every command"
+    ],
+    [
+     "getting-started/first-day.html#spend-fewer-tokens",
+     "Spend fewer tokens"
+    ]
+   ],
+   "next": [
+    "How do I reduce token usage?"
+   ]
+  },
+  {
+   "id": "role-tester",
+   "title": "For testers",
+   "q": [
+    "i am a tester how does this help",
+    "qa engineer aidlc",
+    "tester role in aidlc",
+    "how does testing work in the studio",
+    "manual tester"
+   ],
+   "a": [
+    "The Test lane works beside development, from the same story the developer takes:",
+    "$ /qz-aidlc:qz-test NW-214",
+    "- You design cases with named techniques (boundary values, equivalence classes, pairwise, decision tables, state transitions) while the code is written.",
+    "- A check shows every criterion has a positive case and a negative or boundary one, with a traceability matrix.",
+    "- You approve; only approved cases leave for Jira, Xray or Azure DevOps.",
+    "- Playwright scripts run against the build, and a package holds each case with a screenshot per step and a recording.",
+    "Your judgement moves up: from writing every case by hand to deciding which cases matter and whether the evidence proves it."
+   ],
+   "see": [
+    [
+     "playbooks/test-lifecycle.html",
+     "Testing, from story to evidence"
+    ]
+   ],
+   "next": [
+    "How do I get Playwright scripts?",
+    "Will AI replace testers?"
+   ]
+  },
+  {
+   "id": "playwright",
+   "title": "Playwright scripts for your test cases",
+   "q": [
+    "how do i get playwright scripts",
+    "automate test cases",
+    "ui automation",
+    "generate selenium or playwright tests"
+   ],
+   "a": [
+    "After the cases are approved, the Test lane writes TypeScript Playwright: one test per case and one test.step per case step, with step names read from the case file so the approved case and the script cannot drift.",
+    "- A full-page screenshot after every page step; requests and replies after every API step; a recording of every browser test.",
+    "- Locators by role, label or test id, never by layout.",
+    "- Run them with npx playwright test, then qz test pack builds the evidence package.",
+    "Behind a company proxy, PW_CHANNEL=chrome (or msedge) uses the browser already installed."
+   ],
+   "see": [
+    [
+     "playbooks/test-lifecycle.html#write-the-scripts-against-the-running-build",
+     "Write the scripts against the running build"
+    ],
+    [
+     "playbooks/fullstack-demo.html",
+     "A full-stack demo, with its tests"
+    ]
+   ],
+   "next": [
+    "How do we prove to a client what was tested?",
+    "For testers"
+   ]
+  },
+  {
+   "id": "role-developer",
+   "title": "For developers",
+   "q": [
+    "i am a developer how do i use it",
+    "developer workflow",
+    "as a software engineer what do i do"
+   ],
+   "a": [
+    "Your day: /qz-aidlc:qz-deliver <story key>. Approve scope, requirements and design at the gates; the lane builds test-first on a story branch, writes a code-impact report and opens the pull request after your yes.",
+    "Useful extras: code_explore to understand an area before reading files, /qz-aidlc:qz-goal to work until the tests pass, /qz-aidlc:qz-spec for a design document, /qz-aidlc:qz-undo for the last turn.",
+    "You stay the engineer of record: read the impact report and the diff, and merge only what you would sign."
+   ],
+   "see": [
+    [
+     "playbooks/story-to-pr.html",
+     "A Jira story to a pull request"
+    ],
+    [
+     "getting-started/first-day.html",
+     "Your first day"
+    ]
+   ],
+   "next": [
+    "How do I review the code it wrote?",
+    "Does it work with a legacy codebase?"
+   ]
+  },
+  {
+   "id": "role-ba",
+   "title": "For business analysts and product owners",
+   "q": [
+    "i am a ba what do i do",
+    "business analyst role in aidlc",
+    "product owner aidlc",
+    "what does a ba do"
+   ],
+   "a": [
+    "Your work becomes the most important input. The agent is only as good as the story:",
+    "- Write acceptance criteria that are testable, each with a pass or fail.",
+    "- Answer the questions the lane sends back: a criterion it cannot test comes back to you, never invented.",
+    "- Approve scope and requirements at the AI-DLC gates; read them as you would a colleague's draft.",
+    "- For bigger work, the Architect lane turns your needs into requirements with a number in every measure.",
+    "Many of the gates are your decisions, not the developer's."
+   ],
+   "see": [
+    [
+     "playbooks/story-to-pr.html",
+     "A Jira story to a pull request"
+    ],
+    [
+     "getting-started/classes.html",
+     "AI-DLC in three lessons"
+    ],
+    [
+     "playbooks/architecture.html",
+     "An architecture that is checked"
+    ]
+   ],
+   "next": [
+    "How do I write a good story?",
+    "What is a gate?"
+   ]
+  },
+  {
+   "id": "role-architect",
+   "title": "For architects",
+   "q": [
+    "as an architect how do i use it",
+    "architecture with ai",
+    "solution architect role",
+    "architect lane"
+   ],
+   "a": [
+    "/qz-aidlc:qz-architect <the system>. It produces:",
+    "- Testable requirements, with a number in every measure.",
+    "- Options scored against locked criteria and against doing it without an agent.",
+    "- Spikes with a pass mark set in advance.",
+    "- Diagrams at enterprise, system and workflow level, and an independent review before anything is called final.",
+    "/qz-aidlc:qz-architect motion turns a reviewed design into an animated diagram for client architects."
+   ],
+   "see": [
+    [
+     "playbooks/architecture.html",
+     "An architecture that is checked"
+    ]
+   ],
+   "next": [
+    "How do I pressure-test a plan?",
+    "How do I write a design document?"
+   ]
+  },
+  {
+   "id": "role-pm",
+   "title": "For project managers and delivery leads",
+   "q": [
+    "i am a project manager",
+    "status report",
+    "weekly status",
+    "how do i get status reports",
+    "delivery manager"
+   ],
+   "a": [
+    "/qz-aidlc:qz-office covers your week:",
+    "- A plan workbook, then a dated status row each week from your notes.",
+    "- Status mail shaped for each reader: a lead, the delivery head, a CEO or a client. Drafts are saved, never sent.",
+    "- A status deck for the steering committee, built from the workbook, with every gap marked.",
+    "For a team's delivery, the report cards and audit chain show who approved what and when."
+   ],
+   "see": [
+    [
+     "playbooks/office.html",
+     "Decks, plans and status"
+    ]
+   ],
+   "next": [
+    "How do I make a deck for leadership?",
+    "How do I convince my manager?"
+   ]
+  },
+  {
+   "id": "role-seg",
+   "title": "For SEG and pre-sales",
+   "q": [
+    "sales engineering",
+    "presales",
+    "how do i make a proposal",
+    "proposal and pricing",
+    "rfp response"
+   ],
+   "a": [
+    "- A proposal and its pricing: /qz-aidlc:qz-bid with the RFP or brief attached. Approve the staffing plan before pricing runs; rates, cost and margin never reach the client view.",
+    "- A statement of work: /qz-aidlc:qz-sow with the RFP response and the defence deck. It asks for everything missing in one message, then builds once.",
+    "- Before anything goes out: the legal screen flags risky promises, unlisted certifications and AI-law questions.",
+    "- A prospect demo: /qz-aidlc:qz-demo."
+   ],
+   "see": [
+    [
+     "playbooks/bid.html",
+     "A proposal and its pricing"
+    ],
+    [
+     "playbooks/sow.html",
+     "A SOW in one ask"
+    ],
+    [
+     "playbooks/legal.html",
+     "The legal screen"
+    ]
+   ],
+   "next": [
+    "How do I create a SOW?",
+    "How do I prepare a client demo?"
+   ]
+  },
+  {
+   "id": "sow",
+   "title": "Making a SOW",
+   "q": [
+    "how to create a sow",
+    "statement of work",
+    "make a sow",
+    "sow from proposal"
+   ],
+   "a": [
+    "Attach the RFP response and the defence deck and say \"make a SOW\" (Claude app), or run /qz-aidlc:qz-sow (Claude Code).",
+    "Prep reads both files and asks for everything missing in one message, the client's logo and the MSA date included. Then one build fills the SOW template and checks it: no rates, cost or margin; references that point to real sections; and a legal screen at the end.",
+    "Try it first on the invented Kestrel Freight sample that comes with it."
+   ],
+   "see": [
+    [
+     "playbooks/sow.html",
+     "A SOW in one ask"
+    ],
+    [
+     "playbooks/legal.html",
+     "The legal screen"
+    ]
+   ],
+   "next": [
+    "What does the legal screen check?",
+    "How do I make a proposal?"
+   ]
+  },
+  {
+   "id": "legal-screen",
+   "title": "The legal screen",
+   "q": [
+    "what does the legal screen check",
+    "contract risk",
+    "legal check before sending",
+    "is our sow legally safe"
+   ],
+   "a": [
+    "Every SOW build ends with a basic screen for contract and AI-law risk, and any proposal can be screened with /qz-aidlc:qz-sow legal <file>.",
+    "- RED (a named person decides, or the text is fixed): guarantees, \"error-free\", 100% promises, an AI accuracy figure, unlimited liability, penalties, \"compliant with\", an unlisted certification, a blank MSA date.",
+    "- AMBER (a question): acceptance windows, data agreements, transfers, who reviews AI output, EU use of the AI.",
+    "It is not legal advice. Anything unclear goes to a named person, and to counsel when in doubt."
+   ],
+   "see": [
+    [
+     "playbooks/legal.html",
+     "The legal screen"
+    ]
+   ],
+   "next": [
+    "Is the client asking about the EU AI Act?",
+    "How do I create a SOW?"
+   ]
+  },
+  {
+   "id": "demo",
+   "title": "Preparing a client demo quickly",
+   "q": [
+    "prepare a client demo",
+    "prospect demo",
+    "demo by tomorrow",
+    "quick poc for client"
+   ],
+   "a": [
+    "A demo by tomorrow, in four steps:",
+    "- /qz-aidlc:qz-project <prospect> demo, then /qz-aidlc:qz-demo <who it is for and what it must show>. Approve the brief, then the build.",
+    "- New session: /qz-aidlc:qz-design review <the demo folder>. Fix what fails.",
+    "- New session: /qz-aidlc:qz-deck <audience, decision, minutes>.",
+    "- /qz-aidlc:qz-report. Everything is filed in the project's docs, ppts and guides."
+   ],
+   "see": [
+    [
+     "playbooks/prospect-demo.html",
+     "A prospect demo"
+    ],
+    [
+     "getting-started/first-day.html#three-common-days",
+     "Three common days"
+    ]
+   ],
+   "next": [
+    "How do I make a deck for leadership?",
+    "How do I build a RAG chatbot?"
+   ]
+  },
+  {
+   "id": "deck",
+   "title": "Making a deck",
+   "q": [
+    "make a deck for leadership",
+    "presentation",
+    "powerpoint",
+    "slides for steering committee"
+   ],
+   "a": [
+    "/qz-aidlc:qz-deck <audience, the decision you need, minutes>, for example \"CIO, approve a 6-week pilot, 20 minutes\". Titles make the argument when read in order, and it ends with a rehearsal against the most sceptical person in the room.",
+    "For status, architecture or pitch decks on the QualiZeal template: /qz-aidlc:qz-office, in Claude Code or in the Claude app's chat."
+   ],
+   "see": [
+    [
+     "playbooks/office.html",
+     "Decks, plans and status"
+    ],
+    [
+     "reference/lanes.html",
+     "Lanes"
+    ]
+   ],
+   "next": [
+    "I'm a project manager. How do I get status reports?",
+    "How do I prepare a client demo?"
+   ]
+  },
+  {
+   "id": "rag",
+   "title": "Building a RAG assistant",
+   "q": [
+    "build a rag chatbot",
+    "knowledge assistant",
+    "chat with documents",
+    "document qa bot",
+    "rag for client"
+   ],
+   "a": [
+    "/qz-aidlc:qz-rag, with a tested kit: vectorless (headings plus full-text search) or hybrid.",
+    "- Put the documents in, with who may read each; access control is inside the search query.",
+    "- Write golden questions (the vectorless kit starts with 40).",
+    "- Index, calibrate, gate: every answer is cited, or it refuses and says what it looked for and who to ask.",
+    "- Planted instructions in documents are quarantined.",
+    "Diagnose from the trace, not by guessing."
+   ],
+   "see": [
+    [
+     "playbooks/knowledge-assistant.html",
+     "A knowledge assistant"
+    ],
+    [
+     "playbooks/vectorless-live-build.html",
+     "Build RAG live, story by story"
+    ]
+   ],
+   "next": [
+    "What is a gold set?",
+    "How do I know if my agent is good?"
+   ]
+  },
+  {
+   "id": "agent",
+   "title": "Building an AI agent",
+   "q": [
+    "build an ai agent",
+    "agent with langgraph",
+    "which framework for agents",
+    "crewai",
+    "openai agents sdk",
+    "which starter should i pick"
+   ],
+   "a": [
+    "/qz-aidlc:qz-build <starter>, for example langgraph, openai-agents-py, claude-agent-sdk-py, crewai-a2a, strands-agentcore, maf-dotnet or go-anthropic.",
+    "Pick the framework the client already uses; if there is none, the one your team knows best. Every starter has the same safety net: an approval gate, limits in one file, traces, an offline stub, a gold set, CI, a container and a runbook.",
+    "Run its tests and gold set first (offline, no key), then ask it three things, then make it yours."
+   ],
+   "see": [
+    [
+     "playbooks/agent-from-starter.html",
+     "An agent from a starter"
+    ],
+    [
+     "reference/starters.html",
+     "Every starter"
+    ]
+   ],
+   "next": [
+    "How do I know if my agent is good?",
+    "What is the stub?"
+   ]
+  },
+  {
+   "id": "evals",
+   "title": "Knowing whether your agent is good",
+   "q": [
+    "how do i know my agent is good",
+    "evaluate an agent",
+    "test an ai agent",
+    "measure agent quality"
+   ],
+   "a": [
+    "Measure it with a gold set, not by trying it a few times:",
+    "- Write cases at three levels: the tools it should call, the response, the outcome.",
+    "- Run them: you get a pass rate with a 95% interval, not one lucky number.",
+    "- Gate every change: a change that lowers the pass rate fails before it merges.",
+    "- A model judge is used only after it agrees with people on the same cases.",
+    "/qz-aidlc:qz-eval runs it."
+   ],
+   "see": [
+    [
+     "playbooks/evals.html",
+     "Evaluate an agent"
+    ],
+    [
+     "governance/evals.html",
+     "Evals as a mandate"
+    ]
+   ],
+   "next": [
+    "What is a gold set?",
+    "How do I build an AI agent?"
+   ]
+  },
+  {
+   "id": "mobile",
+   "title": "Mobile apps and their tests",
+   "q": [
+    "mobile app testing",
+    "android app",
+    "ios app",
+    "react native"
+   ],
+   "a": [
+    "qz build mobile react-native <folder> (or android for Kotlin and Java, ios for Swift and Objective-C) creates the app with its tests and the rules every app keeps. Read the cases, run the tests, check the rules, and package the run like any other."
+   ],
+   "see": [
+    [
+     "playbooks/mobile.html",
+     "A mobile app, with its tests"
+    ]
+   ],
+   "next": [
+    "How do I get Playwright scripts?",
+    "For testers"
+   ]
+  },
+  {
+   "id": "cloud",
+   "title": "The client's cloud",
+   "q": [
+    "deploy to aws",
+    "azure",
+    "google cloud",
+    "kubernetes",
+    "terraform",
+    "infrastructure as code"
+   ],
+   "a": [
+    "qz cloud add aws (or azure, gcp, kubernetes) writes OpenTofu files for the client's cloud. They name keys and never hold a value; qz cloud lint fails any resource that would put one in a plan or state.",
+    "A person applies them. Agents do not deploy to the cloud on their own."
+   ],
+   "see": [
+    [
+     "playbooks/solution-and-cloud.html",
+     "A whole solution, and the cloud"
+    ]
+   ],
+   "next": [
+    "Can agents deploy to production on their own?",
+    "Is it safe with keys and passwords?"
+   ]
+  },
+  {
+   "id": "client-code",
+   "title": "Using it on client code",
+   "q": [
+    "can i use this on client code",
+    "client project",
+    "is it allowed for client work",
+    "confidential client code"
+   ],
+   "a": [
+    "Yes, it is built for client delivery, within the client's own rules:",
+    "- The Studio's own tools call no model; model traffic stays on the hosts your Claude plan already uses.",
+    "- Results stay in a project folder on your computer; nothing goes to GitHub or a tracker without your yes.",
+    "- Client-facing work reads only documents cleared for clients, and another client's name in a file blocks a publish.",
+    "Always check the client's contract and policy on AI tools first. If they do not allow Claude, the Studio also runs in Cursor, Codex, GitHub Copilot, opencode and Kiro."
+   ],
+   "see": [
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ],
+    [
+     "governance/safety.html",
+     "Prompts, keys and pricing"
+    ],
+    [
+     "reference/other-tools.html",
+     "Other tools"
+    ]
+   ],
+   "next": [
+    "Does our code go to Anthropic?",
+    "The client doesn't allow Claude"
+   ]
+  },
+  {
+   "id": "data-leaves",
+   "title": "Whether code or documents leave your machine",
+   "q": [
+    "does our code go to anthropic",
+    "is our data sent anywhere",
+    "data privacy",
+    "where does the code go",
+    "is my code used for training"
+   ],
+   "a": [
+    "The Studio's own tools call no model. The only model traffic is Claude itself, on the hosts your Claude plan already uses.",
+    "A starter calls a model only when you give it a key. The RAG kits read documents on your computer. Results stay in your project folder until you choose to publish."
+   ],
+   "see": [
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ],
+    [
+     "governance/safety.html",
+     "Prompts, keys and pricing"
+    ]
+   ],
+   "next": [
+    "Can I use this on client code?",
+    "Is it safe with keys and passwords?"
+   ]
+  },
+  {
+   "id": "secrets",
+   "title": "Keys and passwords",
+   "q": [
+    "is it safe with api keys",
+    "passwords",
+    "secrets",
+    "credentials",
+    "what if i paste a key"
+   ],
+   "a": [
+    "The guard blocks reading credentials and environment files (.env, ~/.aws/credentials and the like), and removes secrets from any output before the model sees it.",
+    "- Agents can work without holding a token: qz credproxy adds the credential from your OS keychain to approved calls only.",
+    "- A publish is blocked if a file holds a secret, a rate or another client's name.",
+    "Never paste a key into the chat yourself. Keep keys in your keychain or environment."
+   ],
+   "see": [
+    [
+     "governance/safety.html",
+     "Prompts, keys and pricing"
+    ],
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ]
+   ],
+   "next": [
+    "Does our code go to Anthropic?",
+    "What does the guard do?"
+   ]
+  },
+  {
+   "id": "eu-ai-act",
+   "title": "The EU AI Act and client questions",
+   "q": [
+    "eu ai act",
+    "is it compliant with eu ai act",
+    "ai regulations",
+    "client asks about ai law",
+    "ai compliance"
+   ],
+   "a": [
+    "Do not say \"compliant\". Say what was done. The Studio helps you check and record it:",
+    "- qz aiact keeps a project's EU AI Act record: its class (prohibited, high-risk, limited or minimal), our role (provider or deployer), and the duties that follow. A named person confirms the class.",
+    "- High-risk duties apply from 2 December 2027 for stand-alone systems, after the 2026 amendments.",
+    "- The legal screen flags compliance claims in SOWs and proposals, and asks whether the AI or its output is used in the EU.",
+    "For anything contractual, take it to a named person, and to counsel when in doubt."
+   ],
+   "see": [
+    [
+     "playbooks/legal.html",
+     "The legal screen"
+    ],
+    [
+     "reference/commands.html",
+     "Every command"
+    ]
+   ],
+   "next": [
+    "What does the legal screen check?",
+    "Can I use this on client code?"
+   ]
+  },
+  {
+   "id": "other-tools",
+   "title": "When a client does not allow Claude",
+   "q": [
+    "client doesnt allow claude",
+    "use cursor instead",
+    "github copilot",
+    "kiro",
+    "codex",
+    "other ai tools"
+   ],
+   "a": [
+    "The Studio runs in seven tools: Claude Code (as a plugin), and Cursor, Codex CLI, GitHub Copilot, opencode and Kiro through one command that writes its rules, lanes, agents, guard and tool server into the project:",
+    "$ python3 plugins/qz-aidlc/scripts/qz.py harness install cursor --dest ../my-project",
+    "qz aidlc engine install --harness <tool> sets up AWS's AI-DLC engine for that tool. Outside Claude Code the lanes and gates are instructions, and what the guard can stop depends on the tool; harness doctor shows exactly what holds."
+   ],
+   "see": [
+    [
+     "reference/other-tools.html",
+     "The Studio in other tools"
+    ]
+   ],
+   "next": [
+    "Can I use this on client code?",
+    "What does the guard do?"
+   ]
+  },
+  {
+   "id": "production",
+   "title": "Deploying to production",
+   "q": [
+    "can agents deploy to production",
+    "go live",
+    "release to prod",
+    "who deploys"
+   ],
+   "a": [
+    "Not on their own. A person merges; the release is tagged; dev deploys on its own; QA and production go through change requests; and production also needs the nine go-live gates, each signed by a named person (qz golive). The gate refuses the release until they have.",
+    "Every starter has the nine gates built in from day one. Built in is not the same as cleared."
+   ],
+   "see": [
+    [
+     "governance/go-live.html",
+     "Go-live readiness"
+    ],
+    [
+     "playbooks/story-to-pr.html#you-merge",
+     "You merge"
+    ],
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ]
+   ],
+   "next": [
+    "Who merges the pull request?",
+    "How do we prove what was tested?"
+   ]
+  },
+  {
+   "id": "prove-testing",
+   "title": "Proving to a client what was tested",
+   "q": [
+    "prove to client what was tested",
+    "test evidence",
+    "test report for client",
+    "audit evidence"
+   ],
+   "a": [
+    "Give them the package: qz test pack writes a folder that opens with no tool. It holds the story, each criterion with its cases, and each case with its steps, expected results, a screenshot or request and reply per step, the recording and the script. It is PASS only when every case ran and every criterion is covered.",
+    "For a delivery, add the code-impact report, the report card and the audit chain: who approved what, and when."
+   ],
+   "see": [
+    [
+     "playbooks/test-lifecycle.html#run-them-on-their-own-then-package",
+     "Run them, then package"
+    ],
+    [
+     "governance/evidence.html",
+     "What was run, and what was not"
+    ]
+   ],
+   "next": [
+    "For testers",
+    "What evidence does a run leave?"
+   ]
+  },
+  {
+   "id": "guard-error",
+   "title": "\"The guard could not evaluate this call\"",
+   "q": [
+    "guard could not evaluate",
+    "every tool call is blocked",
+    "every command is blocked",
+    "guard error",
+    "uv is not recognized as an internal or external command",
+    "uv: command not found",
+    "uv is missing"
+   ],
+   "a": [
+    "uv is missing or not on the PATH, so the guard cannot start. Run the bootstrap again (setup\\bootstrap.cmd -CheckOnly on Windows, sh setup/bootstrap.sh --check-only elsewhere, to see what is missing), then restart Claude Code."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html#installing",
+     "When something goes wrong: installing"
+    ]
+   ],
+   "next": [
+    "The doctor shows FAIL",
+    "How do I check it installed correctly?"
+   ]
+  },
+  {
+   "id": "doctor-fail",
+   "title": "When the doctor shows FAIL",
+   "q": [
+    "doctor shows fail",
+    "doctor failed",
+    "setup check failing",
+    "bootstrap failed"
+   ],
+   "a": [
+    "Every FAIL line has its fix written under it: do that, then run the doctor again (/qz-aidlc:qz-setup doctor). The bootstrap is safe to run again after any fix.",
+    "Common ones: uv missing (run the bootstrap again), the network cannot reach GitHub (a company proxy), certificate errors (the company re-signs HTTPS), the qz tools missing (/reload-plugins).",
+    "Still failing? Send doctor-report.json, beside the bootstrap, to the AI CoE. It holds no keys."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html",
+     "When something goes wrong"
+    ],
+    [
+     "getting-started/quickstart.html#read-the-doctors-last-line",
+     "Read the doctor's last line"
+    ]
+   ],
+   "next": [
+    "Install fails with a certificate error",
+    "Who do I contact if I am stuck?"
+   ]
+  },
+  {
+   "id": "certificate",
+   "title": "Certificate errors on the office network",
+   "q": [
+    "certificate error",
+    "CERTIFICATE_VERIFY_FAILED",
+    "invalid peer certificate",
+    "ssl error",
+    "UnknownIssuer",
+    "self signed certificate in certificate chain",
+    "unable to get local issuer certificate"
+   ],
+   "a": [
+    "The company network re-signs HTTPS, so tools do not trust it. The fix:",
+    "- uv: setx UV_SYSTEM_CERTS true on Windows (then open a new terminal), or export UV_SYSTEM_CERTS=true in your shell profile.",
+    "- Python and Claude Code: point SSL_CERT_FILE and NODE_EXTRA_CA_CERTS at the company's root certificate, which IT has.",
+    "Then run the doctor again. Never turn certificate checks off."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html#installing",
+     "When something goes wrong: installing"
+    ]
+   ],
+   "next": [
+    "Behind a company proxy",
+    "The doctor shows FAIL"
+   ]
+  },
+  {
+   "id": "proxy",
+   "title": "Behind a company proxy",
+   "q": [
+    "company proxy",
+    "marketplace add fails",
+    "cannot reach github",
+    "network blocked",
+    "behind a corporate proxy",
+    "407 proxy authentication required",
+    "proxy blocks the install"
+   ],
+   "a": [
+    "The doctor's network check says whether a proxy is in the way.",
+    "- A proxy that needs a sign-in: gh auth login and gh auth setup-git, or one clone with a sign-in in the browser.",
+    "- Copy HTTPS_PROXY and NO_PROXY into the env block of ~/.claude/settings.json, so background agents use the proxy too.",
+    "- Playwright cannot download a browser: PW_CHANNEL=chrome (or msedge) uses the one installed."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html",
+     "When something goes wrong"
+    ]
+   ],
+   "next": [
+    "Install fails with a certificate error",
+    "Who do I contact if I am stuck?"
+   ]
+  },
+  {
+   "id": "python-store",
+   "title": "Python opens the Microsoft Store",
+   "q": [
+    "python opens microsoft store",
+    "python not found windows",
+    "windows app alias python",
+    "Python was not found; run without arguments to install from the Microsoft Store"
+   ],
+   "a": [
+    "That is Windows' app alias. Settings > Apps > Advanced app settings > App execution aliases: turn off python.exe and python3.exe. Then run the bootstrap again."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html#installing",
+     "When something goes wrong: installing"
+    ]
+   ],
+   "next": [
+    "The doctor shows FAIL"
+   ]
+  },
+  {
+   "id": "slow-session",
+   "title": "A slow session that loses the thread",
+   "q": [
+    "session is slow",
+    "claude forgot what we were doing",
+    "context full",
+    "long session lost its thread",
+    "it keeps forgetting"
+   ],
+   "a": [
+    "The conversation filled its context. Start a new session in the same project folder and type the same command: the hand-off note (.qz/runs/<run>/handoff.md) carries the run on.",
+    "To avoid it: one piece of work per session, and a new session when the next stage is different work. Search documents instead of pasting them."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html#running",
+     "When something goes wrong: running"
+    ],
+    [
+     "getting-started/first-day.html#spend-fewer-tokens",
+     "Spend fewer tokens"
+    ]
+   ],
+   "next": [
+    "How do I reduce token usage?",
+    "How do I continue a run after a break?"
+   ]
+  },
+  {
+   "id": "stage-stops",
+   "title": "A stage that stops and asks to continue",
+   "q": [
+    "stage stopped asking to continue",
+    "token budget 80 percent",
+    "step cap reached",
+    "why did it stop"
+   ],
+   "a": [
+    "Its token budget passed 80%, or its step cap. Say yes to continue, or start a new session in the same folder: the hand-off note carries the run.",
+    "Budgets are set per stage in .qz/config.json, and the report card shows where the tokens went."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html#running",
+     "When something goes wrong: running"
+    ]
+   ],
+   "next": [
+    "How do I reduce token usage?",
+    "How do I see what a run cost?"
+   ]
+  },
+  {
+   "id": "stuck",
+   "title": "Who to ask when you are stuck",
+   "q": [
+    "who do i contact",
+    "i am stuck",
+    "who can help me",
+    "support contact",
+    "escalate a problem"
+   ],
+   "a": [
+    "First, the doctor: /qz-aidlc:qz-setup doctor. Every FAIL has its fix under it, and the troubleshooting page covers the common cases.",
+    "Still stuck? Send the AI CoE (Center of Excellence) two files: doctor-report.json and the run's .qz/runs/<run>/handoff.md. Neither holds a key.",
+    "For a how-to question this assistant cannot answer, ask Claude itself in your own session: it can read this guide."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html#still-stuck",
+     "Still stuck"
+    ],
+    [
+     "getting-started/learning-path.html",
+     "Learn at your own pace"
+    ]
+   ],
+   "next": [
+    "The doctor shows FAIL",
+    "My session became slow"
+   ]
+  },
+  {
+   "id": "jira",
+   "title": "When Jira does not connect",
+   "q": [
+    "jira not connecting",
+    "atlassian connection",
+    "cannot read the story",
+    "jira sign in"
+   ],
+   "a": [
+    "In Claude Code, type /mcp and sign in to Atlassian once. Then the doctor names anything else the Deliver lane is missing.",
+    "Reading a story needs no approval; every write to Jira waits for your yes. If it still will not connect, send the doctor's report to the AI CoE. For test design, the Test lane also works from a story you paste."
+   ],
+   "see": [
+    [
+     "playbooks/story-to-pr.html#before-you-start",
+     "Before you start"
+    ],
+    [
+     "reference/troubleshooting.html",
+     "When something goes wrong"
+    ]
+   ],
+   "next": [
+    "How do I take a Jira story to a pull request?"
+   ]
+  },
+  {
+   "id": "tools-missing",
+   "title": "The qz tools missing",
+   "q": [
+    "qz tools missing",
+    "mcp server not loaded",
+    "plugin not showing",
+    "commands not found",
+    "the qz commands do not show up",
+    "slash commands missing",
+    "unknown slash command qz-aidlc",
+    "qz-aidlc commands not listed"
+   ],
+   "a": [
+    "The plugin's server did not load. Type /reload-plugins, then run the doctor. If the commands themselves are missing, check the plugin is installed and on (/plugin), and restart Claude Code."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html#installing",
+     "When something goes wrong: installing"
+    ]
+   ],
+   "next": [
+    "How do I check it installed correctly?"
+   ]
+  },
+  {
+   "id": "publish-blocked",
+   "title": "A publish that says BLOCKED",
+   "q": [
+    "publish blocked",
+    "cannot publish",
+    "blocked because of secret"
+   ],
+   "a": [
+    "A file holds a secret, a rate, or another client's name. The message lists each file and why: fix those and publish again. This check protects you; do not work around it."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html#running",
+     "When something goes wrong: running"
+    ]
+   ],
+   "next": [
+    "Is it safe with keys and passwords?",
+    "How do I push my code to GitHub?"
+   ]
+  },
+  {
+   "id": "replace-testers",
+   "title": "Will AI replace testers (or developers)?",
+   "q": [
+    "will ai replace testers",
+    "will ai take my job",
+    "will developers be replaced",
+    "is my job safe",
+    "future of testing"
+   ],
+   "a": [
+    "The job changes more than it disappears. In AI-DLC, agents draft, build and test; people set the intent, decide at every gate, and answer for what ships. Someone still has to know which cases matter, judge whether the evidence proves it, and say no.",
+    "The testers and developers who do well are the ones who move up: from typing every case or line to designing, reviewing and deciding. Learn to read what an agent produces critically. That skill is in demand, not going away."
+   ],
+   "see": [
+    [
+     "getting-started/classes.html",
+     "AI-DLC in three lessons"
+    ],
+    [
+     "playbooks/test-lifecycle.html",
+     "Testing, from story to evidence"
+    ]
+   ],
+   "next": [
+    "What skills should I learn?",
+    "For testers"
+   ]
+  },
+  {
+   "id": "skills",
+   "title": "Skills to grow in AI-DLC",
+   "q": [
+    "what skills should i learn",
+    "how to get better at aidlc",
+    "career growth",
+    "what should i study",
+    "how to become an ai engineer"
+   ],
+   "a": [
+    "Focus on the skills the gates need:",
+    "- Writing intent clearly: testable acceptance criteria, constraints, the outcome you want.",
+    "- Reviewing critically: reading a design, test cases or a diff and spotting what is wrong or missing.",
+    "- Evaluation: gold sets, what a pass rate with its interval means, and when a number is not enough.",
+    "- Safety basics: what never leaves a project (secrets, pricing, planted instructions).",
+    "Then go deep in one lane (Test, Deliver, Architect or RAG). The learning path's phases 3 to 6 are the practice."
+   ],
+   "see": [
+    [
+     "getting-started/learning-path.html",
+     "Learn at your own pace"
+    ]
+   ],
+   "next": [
+    "How long will it take me to learn?",
+    "What mistakes do beginners make?"
+   ]
+  },
+  {
+   "id": "explain-client",
+   "title": "Explaining AI-DLC to a client",
+   "q": [
+    "how do i explain aidlc to a client",
+    "explain to non technical people",
+    "elevator pitch",
+    "explain aidlc in simple words"
+   ],
+   "a": [
+    "One sentence: \"AI agents do the work of each stage of delivery, and our people decide at every gate, with a record of who approved what.\"",
+    "Then three points clients care about:",
+    "- Speed: agents draft, build and test.",
+    "- Control: nothing merges or ships without a named person's yes.",
+    "- Proof: tests first, measured quality, and an audit trail they can see.",
+    "The two-minute video and the three lessons are made for this; send them the link."
+   ],
+   "see": [
+    [
+     "getting-started/classes.html",
+     "AI-DLC in three lessons"
+    ],
+    [
+     "videos.html",
+     "Videos"
+    ],
+    [
+     "index.html#understand",
+     "Understand it in ninety seconds"
+    ]
+   ],
+   "next": [
+    "How do I prepare a client demo?",
+    "How do I convince my manager?"
+   ]
+  },
+  {
+   "id": "convince",
+   "title": "Making the case to a manager",
+   "q": [
+    "how do i convince my manager",
+    "get approval to use it on my project",
+    "business case",
+    "why should we adopt this"
+   ],
+   "a": [
+    "Lead with their worries, not the tool:",
+    "- Control: a person approves every gate; agents never merge or deploy.",
+    "- Safety: a guard on every tool call; secrets and pricing cannot leave.",
+    "- Evidence: every run has a report card and an audit trail.",
+    "- Cost: nothing to buy; it runs on the Claude plan you have, and shows tokens per stage.",
+    "Offer a small pilot: one story or one test suite, measured. Be honest that the time-saving benchmark against a real model has not been published yet; a pilot on your own work is the better evidence anyway."
+   ],
+   "see": [
+    [
+     "getting-started/classes.html#lesson-3-why-it-matters",
+     "Lesson 3: why it matters"
+    ],
+    [
+     "governance/with-without.html",
+     "With and without the Studio"
+    ],
+    [
+     "governance/evidence.html",
+     "What was run, and what was not"
+    ]
+   ],
+   "next": [
+    "Does it actually save time?",
+    "How do I explain AI-DLC to a client?"
+   ]
+  },
+  {
+   "id": "mistakes",
+   "title": "Mistakes beginners make",
+   "q": [
+    "what mistakes do beginners make",
+    "common mistakes",
+    "beginner tips",
+    "what to avoid"
+   ],
+   "a": [
+    "The ones that cost the most:",
+    "- Saying yes at a gate without reading. The gate is your job; take it seriously.",
+    "- One endless session. Start a new one per piece of work; the hand-off note carries the run.",
+    "- Pasting long documents into the chat instead of adding them to the Knowledge Fabric.",
+    "- Vague stories with untestable criteria, then blaming the agent.",
+    "- Working around the guard instead of reading why it stopped.",
+    "- Long paragraphs at gates. Answer in a word: yes, no, or change X to Y."
+   ],
+   "see": [
+    [
+     "getting-started/first-day.html",
+     "Your first day"
+    ],
+    [
+     "getting-started/learning-path.html",
+     "Learn at your own pace"
+    ]
+   ],
+   "next": [
+    "How do I reduce token usage?",
+    "How do I write a good story?"
+   ]
+  },
+  {
+   "id": "time-saving",
+   "title": "Whether it saves time, and how that is measured",
+   "q": [
+    "does it actually save time",
+    "productivity gains",
+    "is it measured",
+    "roi",
+    "how much faster"
+   ],
+   "a": [
+    "Honestly: the Studio's with-and-without benchmark (the same four tasks in plain Claude Code and with the Studio, scored by hidden tests) has so far run only against a stand-in model. Real-model numbers will be published, including where the Studio does worse.",
+    "What is measured today on every run: tokens and time per stage, approvals, what was skipped, and pass rates of tests and gold sets.",
+    "The fairest evidence for your project: pick one story, run it with the Studio, and compare effort and defects with how it usually goes."
+   ],
+   "see": [
+    [
+     "governance/with-without.html",
+     "With and without the Studio"
+    ],
+    [
+     "governance/evidence.html",
+     "What was run, and what was not"
+    ]
+   ],
+   "next": [
+    "How do I convince my manager?",
+    "How do I see what a run cost?"
+   ]
+  },
+  {
+   "id": "habits",
+   "title": "Good habits",
+   "q": [
+    "best practices",
+    "good habits",
+    "tips for using the studio",
+    "how to use it well"
+   ],
+   "a": [
+    "- Start with the command and one clear line; let the conductor pick the lane and the model.",
+    "- Read every gate. Answer in a word.",
+    "- One piece of work per session.",
+    "- Put decisions in docs/decisions/ and notes in /qz-aidlc:qz-remember, so you do not repeat yourself.",
+    "- Look at /qz-aidlc:qz-report at the end of each run: what was skipped, and why.",
+    "- Keep secrets out of the chat, and let the guard do its job."
+   ],
+   "see": [
+    [
+     "getting-started/first-day.html",
+     "Your first day"
+    ]
+   ],
+   "next": [
+    "What mistakes do beginners make?",
+    "How do I reduce token usage?"
+   ]
+  },
+  {
+   "id": "limits",
+   "title": "What the Studio will not do",
+   "q": [
+    "what will it not do",
+    "limitations",
+    "what can't it do",
+    "what are the limits"
+   ],
+   "a": [
+    "By design, it will not: merge a pull request, push or write to Jira or GitHub without your yes, deploy to production on its own, read your credentials, send your mail, or put rates or another client's name in client work.",
+    "Its honest limits: it checks what it can and says UNVERIFIED for what it cannot; outside Claude Code the guard's reach depends on the tool; and its time-saving numbers against a real model are not published yet."
+   ],
+   "see": [
+    [
+     "index.html#what-it-will-not-do",
+     "What it will not do"
+    ],
+    [
+     "reference/faq.html",
+     "Questions people ask"
+    ]
+   ],
+   "next": [
+    "Can I trust the code it generates?",
+    "Does it actually save time?"
+   ]
+  },
+  {
+   "id": "leaders",
+   "title": "What it gives a CEO or a business leader",
+   "q": [
+    "how will this help a ceo",
+    "what is in it for leadership",
+    "why should a ceo care",
+    "business value of the studio",
+    "how does this help the company",
+    "value for management",
+    "i am a ceo how does this help me",
+    "executive view"
+   ],
+   "a": [
+    "Three things a leader can hold the team to:",
+    "- Control. A named person approves every gate, every merge and every write to Jira, Azure DevOps or GitHub. Agents never deploy.",
+    "- Evidence. Every run leaves a report card: what was done, by whom, what was approved, what it cost in tokens, what was skipped. Clients get proof, not a promise.",
+    "- One way of working. Delivery, testing, architecture, proposals and SOWs follow the same lanes, so quality does not depend on who is on the project.",
+    "What you would see: a three-line status mail written for a CEO from the project's plan, and the go-live and AI-law records a client's auditor asks for.",
+    "Honestly: the time-saving benchmark against a real model is not published yet. The fair test is a pilot on one real story or one test suite, measured against how it usually goes."
+   ],
+   "see": [
+    [
+     "governance/with-without.html",
+     "With and without the Studio"
+    ],
+    [
+     "governance/evidence.html",
+     "What was run, and what was not"
+    ],
+    [
+     "governance/safety.html",
+     "Safety"
+    ]
+   ],
+   "next": [
+    "Does it actually save time?",
+    "How do we prove to a client what was tested?"
+   ]
+  },
+  {
+   "id": "stlc",
+   "title": "The Studio for STLC (the software testing life cycle)",
+   "q": [
+    "will this help me for stlc",
+    "stlc",
+    "software testing life cycle",
+    "does it cover the testing life cycle",
+    "test life cycle with ai",
+    "stlc phases with the studio",
+    "end to end testing process"
+   ],
+   "a": [
+    "Yes. The Test lane follows the STLC phases, each with a check before the next:",
+    "- Requirement analysis: it reads the story and its acceptance criteria from Jira or Azure DevOps, and says when a criterion cannot be tested as written.",
+    "- Test design: cases with named techniques (boundary values, equivalence classes, pairwise, decision tables, state transitions), checked so every criterion has a positive and a negative or boundary case.",
+    "- Review and sign-off: a traceability matrix, then a person approves. Only approved cases go to the tracker.",
+    "- Execution: Playwright scripts against the running build, one test per case, a screenshot per step.",
+    "- Closure: results posted back on the story and the test plan, and one evidence package for the client.",
+    "$ /qz-aidlc:qz-test NW-214"
+   ],
+   "see": [
+    [
+     "playbooks/test-lifecycle.html",
+     "Testing, from story to evidence"
+    ],
+    [
+     "playbooks/fullstack-demo.html",
+     "A full-stack demo, with its tests"
+    ]
+   ],
+   "next": [
+    "Can I write test cases before development is finished?",
+    "How do I turn test cases into scripts?"
+   ]
+  },
+  {
+   "id": "cases-to-scripts",
+   "title": "From test cases to test scripts",
+   "q": [
+    "how should i use this to prepare test scripts from test cases",
+    "test scripts from test cases",
+    "convert test cases to scripts",
+    "i have test cases how do i automate them",
+    "manual test cases to automation",
+    "generate automation scripts from my test cases",
+    "excel test cases to playwright"
+   ],
+   "a": [
+    "Start from approved cases, then let the lane write the scripts against the running build:",
+    "- Your own cases (from Excel, Jira, Xray or Azure DevOps) go into tests/qz/cases.json; qz test sync pull reads them straight from the tracker.",
+    "- test_design check finds cases whose expected result cannot fail, and duplicates. Fix those first; a script is only as good as its case.",
+    "- After a person approves, the lane writes TypeScript Playwright: one test per case, one step per case step, named from the case so the two cannot drift.",
+    "- Locators are taken from the live page (ui_probe), never guessed from the source.",
+    "- Run with npx playwright test; qz test pack bundles every case with its result and a screenshot per step.",
+    "For a quick start without a running build, export playwright gives a skeleton marked fixme, one per case."
+   ],
+   "see": [
+    [
+     "playbooks/test-lifecycle.html#write-the-scripts-against-the-running-build",
+     "Write the scripts against the running build"
+    ],
+    [
+     "playbooks/test-lifecycle.html",
+     "Testing, from story to evidence"
+    ]
+   ],
+   "next": [
+    "Can it link to our Azure DevOps board?",
+    "How do we prove to a client what was tested?"
+   ]
+  },
+  {
+   "id": "test-early",
+   "title": "Test cases before development is finished",
+   "q": [
+    "can i create test cases from the stories directly even before the development team finish",
+    "test cases before development",
+    "write tests before the code is ready",
+    "shift left testing",
+    "test design in parallel with development",
+    "test cases from user stories",
+    "create test cases from jira story"
+   ],
+   "a": [
+    "Yes, and that is the intended order. Cases come from the story and its acceptance criteria, not from the code:",
+    "- Pull the story the developer is working on: qz test sync pull --tracker jira --story NW-214 (or --tracker ado).",
+    "- Design and check the cases while the code is being written; a person approves them.",
+    "- Questions the cases raise (a missing rule, two criteria that contradict) go back to the story owner before the build, when they are cheap to fix.",
+    "- Scripts are written once there is a build to run against, because locators come from the real page.",
+    "If a criterion is vague, the lane asks instead of inventing the rule."
+   ],
+   "see": [
+    [
+     "playbooks/test-lifecycle.html#read-the-story",
+     "Read the story"
+    ],
+    [
+     "playbooks/test-lifecycle.html",
+     "Testing, from story to evidence"
+    ]
+   ],
+   "next": [
+    "How do I turn test cases into scripts?",
+    "Can it link to our Azure DevOps board?"
+   ]
+  },
+  {
+   "id": "qa-practice",
+   "title": "Using it for quality assurance across a team",
+   "q": [
+    "how can we use it for our quality assurance",
+    "qa process with the studio",
+    "quality assurance with ai",
+    "how does it help our qa team",
+    "qa practice",
+    "testing team adoption",
+    "improve test quality"
+   ],
+   "a": [
+    "Use it to raise the floor, not to replace judgement:",
+    "- Every story gets cases designed with named techniques and a coverage check, whoever writes them.",
+    "- Traceability from criterion to case to result, kept by the lane, not by hand.",
+    "- Approval before anything reaches the tracker, so reviewers see a clean, checked set.",
+    "- Evidence packages a client can open without our tools.",
+    "- Pages also get a speed check and an accessibility check, plus a short manual pass recorded with a name and date.",
+    "- For AI features, the Eval lane: gold sets and a pass mark agreed before the build.",
+    "Start with one team and one release, compare defects found before and after, then widen."
+   ],
+   "see": [
+    [
+     "playbooks/test-lifecycle.html",
+     "Testing, from story to evidence"
+    ],
+    [
+     "playbooks/evals.html",
+     "Evals"
+    ],
+    [
+     "governance/evidence.html",
+     "What was run, and what was not"
+    ]
+   ],
+   "next": [
+    "The Studio for STLC",
+    "Knowing whether your agent is good"
+   ]
+  },
+  {
+   "id": "ado",
+   "title": "Azure DevOps, automation and the board",
+   "q": [
+    "is automation testing possible and can it be linked to ado board",
+    "azure devops",
+    "ado board",
+    "link test cases to ado",
+    "push test cases to azure devops",
+    "test plans in azure devops",
+    "ado test results",
+    "can it work with azure boards",
+    "ado instead of jira"
+   ],
+   "a": [
+    "Yes. The Test lane works both ways with Azure DevOps (and with Jira):",
+    "$ qz test sync pull --tracker ado --project Payments --story 12",
+    "- Pull: reads the work item and its acceptance criteria, and the test cases already linked to it.",
+    "$ qz test sync cases --plan 7 --suite 8 --yes",
+    "- Cases: each approved case becomes a Test Case work item with its steps, linked to the story by Tests and added to the plan's suite. Written once; a changed case is updated in place.",
+    "$ qz test sync results --junit reports/junit.xml --yes",
+    "- Results: a test run on the plan with an outcome per test point, and a comment on the story.",
+    "Automation is Playwright; results come from its JUnit file. Writes wait for a person's yes. In a pipeline, only what a signed approval covers is written. The token stays with the credential proxy (qz credproxy run), never in the agent."
+   ],
+   "see": [
+    [
+     "playbooks/test-lifecycle.html#write-back-once",
+     "Write back, once"
+    ],
+    [
+     "reference/commands.html",
+     "Commands"
+    ]
+   ],
+   "next": [
+    "How do I turn test cases into scripts?",
+    "How do we prove to a client what was tested?"
+   ]
+  },
+  {
+   "id": "arch-from-doc",
+   "title": "An architecture from a requirements document",
+   "q": [
+    "can i make enterprise architecture diagrams and plans with this for a new project where i have only requirement document",
+    "architecture from a requirements document",
+    "architecture diagram from brd",
+    "enterprise architecture diagram",
+    "i only have a requirement document",
+    "solution design from requirements",
+    "draw architecture diagrams"
+   ],
+   "a": [
+    "Yes. Give the document to the Architect lane:",
+    "$ /qz-aidlc:qz-architect claims triage for a mid-size insurer (attach the requirements document)",
+    "- It turns the document into testable requirements and asks for every number the document leaves out (users, response time, data classes). Expect questions; that is the value.",
+    "- It scores at least three options, one without an agent, and records the decision.",
+    "- Diagrams at three levels: enterprise (people, client systems, what we own), system (services, stores, controls, trust boundary) and workflow (agent steps, tools, the human gate), as Mermaid and as animated pages.",
+    "- An independent review before it is called final.",
+    "For the plan: /qz-aidlc:qz-office plan workbook for <project> gives the WBS, Gantt, team and RAID log, within 13 weeks and 6 people; bigger work becomes phases."
+   ],
+   "see": [
+    [
+     "playbooks/architecture.html",
+     "An architecture that is checked"
+    ],
+    [
+     "playbooks/office.html",
+     "Decks, plans and status"
+    ]
+   ],
+   "next": [
+    "Can I make a plan from a SOW?",
+    "How do I pressure-test a plan?"
+   ]
+  },
+  {
+   "id": "plan-from-sow",
+   "title": "A delivery plan from a SOW",
+   "q": [
+    "can i make a plan from sow by just using this system",
+    "project plan from sow",
+    "plan from statement of work",
+    "wbs from sow",
+    "project plan from scope",
+    "gantt chart from sow",
+    "delivery plan"
+   ],
+   "a": [
+    "Yes. Give the signed SOW to the Office lane:",
+    "$ /qz-aidlc:qz-office plan workbook for Refund Portal (attach the SOW)",
+    "- The SOW's deliverables, milestones and assumptions become work items with three estimates each (best, likely, worst) and their order.",
+    "- The workbook has the WBS with live formulas, a Gantt, the team with a check on its size, a RAID log, weekly status and a burndown.",
+    "- Limits it enforces: at most 13 weeks and 6 people at any time; bigger scope becomes phases.",
+    "- Anything the SOW does not say (start date, who is on the team) it asks for rather than guesses.",
+    "Each week, status notes become a dated row and mail for each reader. Rates and margins never appear in anything client-facing."
+   ],
+   "see": [
+    [
+     "playbooks/office.html",
+     "Decks, plans and status"
+    ],
+    [
+     "playbooks/sow.html",
+     "A SOW"
+    ]
+   ],
+   "next": [
+    "What it gives a CEO",
+    "Making a SOW"
+   ]
+  },
+  {
+   "id": "after-command",
+   "title": "After you run a command: what happens, and what next",
+   "q": [
+    "i ran a command and nothing seems to happen",
+    "what do i do now",
+    "it finished, what next",
+    "what happens after i run a lane command",
+    "where do i see what it did",
+    "i am lost after starting a run",
+    "is it still working"
+   ],
+   "a": [
+    "A run goes in a fixed order, and it tells you where it is:",
+    "- First, one line of routing: which lane, tool and agent, and the model it suits. If it says /model opus, switching is yours to do.",
+    "- Then the stages, one at a time. Files are saved into the project as each is made.",
+    "- At a gate it stops and asks you. Nothing moves until you answer: read the summary above the question, then say yes, or say what to change.",
+    "- At the end, the report card: the stages, the approvals, the tokens each used, what was skipped and why, and what to do next.",
+    "$ /qz-aidlc:qz-report",
+    "If it stopped to ask whether to continue, a stage passed its token budget: say yes, or open a new session in the same folder and it picks up from the hand-off note."
+   ],
+   "see": [
+    [
+     "getting-started/first-day.html",
+     "Your first day"
+    ],
+    [
+     "reference/troubleshooting.html#running",
+     "When something goes wrong: running"
+    ]
+   ],
+   "next": [
+    "What is a gate?",
+    "Continuing a run after a break"
+   ]
+  },
+  {
+   "id": "usage-reading",
+   "title": "No usage reading under the prompt",
+   "q": [
+    "i don't see the usage under the prompt",
+    "usage bar missing",
+    "where is the usage meter",
+    "usage reading not showing",
+    "how much of my plan is left"
+   ],
+   "a": [
+    "The usage reading under the prompt exists only on Pro, Max and Ultra sign-ins in Claude Code.",
+    "$ /qz-aidlc:qz-setup usage",
+    "- It shows the exact change it will make first, and does nothing without your yes.",
+    "- On Team, Enterprise and API sign-ins there is no reading to show: the Studio routes work by the task instead, and says so."
+   ],
+   "see": [
+    [
+     "reference/troubleshooting.html#installing",
+     "When something goes wrong: installing"
+    ],
+    [
+     "getting-started/quickstart.html",
+     "Quickstart"
+    ]
+   ],
+   "next": [
+    "Spending fewer tokens",
+    "Which account to use"
+   ]
+  }
+ ]
+}

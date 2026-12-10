@@ -340,6 +340,13 @@
    "kanban",
    "devops",
    "waterfall"
+  ],
+  [
+   "administrator",
+   "admin",
+   "admin rights",
+   "administrator rights",
+   "local admin"
   ]
  ],
  "strong": [
@@ -977,7 +984,8 @@
   "about": "I answer questions about the QualiZeal AI-DLC Studio: setting it up in Claude, how a run works, which command to use, what keeps it safe, and what to do when something goes wrong. I search this guide and show you the part that answers.",
   "kind": "I'm not an AI model. I'm a search assistant built into this guide: I match your question to the part of the guide that answers it and show you that part, so nothing I say is made up.",
   "outside": "I only know the QualiZeal AI-DLC Studio and nothing outside it, so I can't help with that one. Ask me about setting it up in Claude, how a run works, which command to use, or fixing a setup problem.",
-  "unclear": "Tell me a little more. For example: “How do I set it up?” or “What is a gate?”"
+  "unclear": "Tell me a little more. For example: “How do I set it up?” or “What is a gate?”",
+  "unsure": "That sounds like a question about the Studio, but this guide has no part that answers it well enough to show you. Ask Claude instead: the button copies it as /qz-aidlc:qz-help ask, which answers like a mentor from the Studio's own files and this guide. And tell the AI CoE team, so the answer can be added here."
  },
  "chips": [
   "How do I set it up?",

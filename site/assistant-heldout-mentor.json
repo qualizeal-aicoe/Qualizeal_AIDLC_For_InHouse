@@ -1,0 +1,608 @@
+{
+ "about": "A fourth set, of practical questions people ask a mentor: concepts, getting started, daily work, roles, clients and security, problems, and careers. Written on 11 December 2026 before the mentor answers were, and never tuned to; the same person wrote both, so a set of questions people really asked is the better test.",
+ "floor": {
+  "answers": 0.8,
+  "outside": 0.9,
+  "talk": 1
+ },
+ "answers": [
+  {
+   "q": "what are the phases of aidlc",
+   "pages": [
+    "getting-started/classes.html",
+    "governance/comparison.html",
+    "getting-started/concepts.html",
+    "reference/glossary.html"
+   ]
+  },
+  {
+   "q": "how is ai-dlc different from normal sdlc or agile",
+   "pages": [
+    "getting-started/classes.html"
+   ]
+  },
+  {
+   "q": "what happens in inception phase",
+   "pages": [
+    "getting-started/classes.html",
+    "governance/comparison.html",
+    "playbooks/story-to-pr.html"
+   ]
+  },
+  {
+   "q": "what does construction phase do in aidlc",
+   "pages": [
+    "getting-started/classes.html",
+    "governance/comparison.html",
+    "playbooks/story-to-pr.html"
+   ]
+  },
+  {
+   "q": "is AI-DLC our own method or from AWS",
+   "pages": [
+    "governance/comparison.html",
+    "reference/glossary.html",
+    "getting-started/classes.html"
+   ]
+  },
+  {
+   "q": "what is the difference between a lane and a stage",
+   "pages": [
+    "getting-started/concepts.html",
+    "reference/lanes.html",
+    "reference/glossary.html",
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "what exactly is a gate and why do i have to approve it",
+   "pages": [
+    "reference/glossary.html",
+    "getting-started/classes.html",
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "whats the conductor",
+   "pages": [
+    "reference/glossary.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "what is a harness in simple words",
+   "pages": [
+    "reference/harness.html",
+    "getting-started/concepts.html",
+    "reference/glossary.html"
+   ]
+  },
+  {
+   "q": "what is a gold set",
+   "pages": [
+    "reference/glossary.html",
+    "playbooks/evals.html"
+   ]
+  },
+  {
+   "q": "difference between claude app and claude code for the studio",
+   "pages": [
+    "getting-started/install.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "what is a starter project",
+   "pages": [
+    "getting-started/concepts.html",
+    "reference/starters.html",
+    "reference/glossary.html"
+   ]
+  },
+  {
+   "q": "what does the guard actually do",
+   "pages": [
+    "getting-started/concepts.html",
+    "governance/safety.html",
+    "reference/glossary.html"
+   ]
+  },
+  {
+   "q": "what is the knowledge fabric",
+   "pages": [
+    "reference/lanes.html",
+    "getting-started/first-day.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "what is a report card",
+   "pages": [
+    "reference/glossary.html",
+    "getting-started/first-day.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "i joined the team today, what should i learn first",
+   "pages": [
+    "getting-started/learning-path.html",
+    "getting-started/quickstart.html",
+    "getting-started/classes.html"
+   ]
+  },
+  {
+   "q": "how long will it take me to become productive with this",
+   "pages": [
+    "getting-started/learning-path.html"
+   ]
+  },
+  {
+   "q": "what do i need on my laptop before installing",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/install.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "can i use it without claude code, only the web app",
+   "pages": [
+    "getting-started/install.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "install failing with certificate error on office network",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "how do i check everything installed fine",
+   "pages": [
+    "getting-started/quickstart.html",
+    "reference/troubleshooting.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "how to update the studio to the new version",
+   "pages": [
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "is there a sample project to practise on",
+   "pages": [
+    "playbooks/fullstack-demo.html",
+    "playbooks/agent-from-starter.html",
+    "getting-started/learning-path.html",
+    "playbooks/sow.html"
+   ]
+  },
+  {
+   "q": "which command do i start with",
+   "pages": [
+    "index.html",
+    "getting-started/first-day.html",
+    "reference/commands.html",
+    "getting-started/quickstart.html"
+   ]
+  },
+  {
+   "q": "where are my files saved",
+   "pages": [
+    "getting-started/concepts.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "how do i take a jira ticket and get code out of it",
+   "pages": [
+    "playbooks/story-to-pr.html"
+   ]
+  },
+  {
+   "q": "the agent wrote wrong requirements, how do i make it redo them",
+   "pages": [
+    "getting-started/first-day.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "can i go back to a previous stage",
+   "pages": [
+    "getting-started/first-day.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "i closed my laptop in the middle of a run, how do i continue",
+   "pages": [
+    "getting-started/first-day.html",
+    "reference/troubleshooting.html",
+    "reference/glossary.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "how to reduce token usage",
+   "pages": [
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "which model should i use opus or sonnet",
+   "pages": [
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "how do i review the code the ai generated",
+   "pages": [
+    "playbooks/story-to-pr.html"
+   ]
+  },
+  {
+   "q": "can i trust the code it generates",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "governance/standards.html",
+    "getting-started/classes.html"
+   ]
+  },
+  {
+   "q": "does it work with an existing legacy codebase",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "governance/comparison.html"
+   ]
+  },
+  {
+   "q": "can it write test cases from user stories",
+   "pages": [
+    "playbooks/test-lifecycle.html"
+   ]
+  },
+  {
+   "q": "how do i get playwright scripts for my test cases",
+   "pages": [
+    "playbooks/test-lifecycle.html",
+    "playbooks/fullstack-demo.html"
+   ]
+  },
+  {
+   "q": "how to push my code to github",
+   "pages": [
+    "getting-started/first-day.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "who merges the pull request at the end",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "the guard blocked my git push what now",
+   "pages": [
+    "reference/troubleshooting.html",
+    "governance/safety.html",
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "how do i see how many tokens each stage used",
+   "pages": [
+    "getting-started/first-day.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "how do i undo what claude just did",
+   "pages": [
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "can it keep working overnight while i sleep",
+   "pages": [
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "how to make it remember our project rules",
+   "pages": [
+    "reference/commands.html",
+    "playbooks/team.html"
+   ]
+  },
+  {
+   "q": "how do i work with my teammates on the same repo",
+   "pages": [
+    "playbooks/team.html"
+   ]
+  },
+  {
+   "q": "can i change the requirements in the middle of a run",
+   "pages": [
+    "getting-started/first-day.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "i am a tester, how does this help me",
+   "pages": [
+    "playbooks/test-lifecycle.html"
+   ]
+  },
+  {
+   "q": "i'm a business analyst, what do I do in AI-DLC",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "getting-started/classes.html",
+    "playbooks/architecture.html"
+   ]
+  },
+  {
+   "q": "as an architect how do i use it",
+   "pages": [
+    "playbooks/architecture.html"
+   ]
+  },
+  {
+   "q": "i'm a project manager, how do i get status reports out of it",
+   "pages": [
+    "playbooks/office.html"
+   ]
+  },
+  {
+   "q": "how do i make a proposal and pricing with it",
+   "pages": [
+    "playbooks/bid.html"
+   ]
+  },
+  {
+   "q": "how to create a SOW",
+   "pages": [
+    "playbooks/sow.html"
+   ]
+  },
+  {
+   "q": "how do i prepare a client demo quickly",
+   "pages": [
+    "playbooks/prospect-demo.html",
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "how do i build a rag chatbot for a client",
+   "pages": [
+    "playbooks/knowledge-assistant.html"
+   ]
+  },
+  {
+   "q": "how to build an ai agent with langgraph",
+   "pages": [
+    "playbooks/agent-from-starter.html",
+    "reference/starters.html"
+   ]
+  },
+  {
+   "q": "how do i know if my agent is actually good",
+   "pages": [
+    "playbooks/evals.html"
+   ]
+  },
+  {
+   "q": "how do i make a deck for leadership",
+   "pages": [
+    "playbooks/office.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "can it help with mobile app testing",
+   "pages": [
+    "playbooks/mobile.html"
+   ]
+  },
+  {
+   "q": "i'm a senior developer, why should i use this instead of copilot",
+   "pages": [
+    "getting-started/classes.html",
+    "governance/with-without.html",
+    "governance/comparison.html"
+   ]
+  },
+  {
+   "q": "can i use this on client code",
+   "pages": [
+    "reference/faq.html",
+    "governance/safety.html"
+   ]
+  },
+  {
+   "q": "does our code go to anthropic",
+   "pages": [
+    "reference/faq.html",
+    "governance/safety.html"
+   ]
+  },
+  {
+   "q": "is it safe with api keys and passwords",
+   "pages": [
+    "governance/safety.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "client is asking if we are EU AI Act compliant",
+   "pages": [
+    "playbooks/legal.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "client doesn't allow claude, can we use cursor or copilot instead",
+   "pages": [
+    "reference/other-tools.html"
+   ]
+  },
+  {
+   "q": "can agents deploy to production on their own",
+   "pages": [
+    "reference/faq.html",
+    "governance/go-live.html",
+    "playbooks/story-to-pr.html"
+   ]
+  },
+  {
+   "q": "how do we prove to the client what was tested",
+   "pages": [
+    "playbooks/test-lifecycle.html",
+    "governance/evidence.html",
+    "playbooks/story-to-pr.html"
+   ]
+  },
+  {
+   "q": "can i use my personal gmail account",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "is there any cost or license to use the studio",
+   "pages": [
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "claude says the guard could not evaluate this call",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "doctor shows FAIL what do i do",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/quickstart.html"
+   ]
+  },
+  {
+   "q": "python opens microsoft store on windows",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "my session became slow and it forgot what we were doing",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "who do i contact if i am stuck",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/learning-path.html"
+   ]
+  },
+  {
+   "q": "jira is not connecting",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "will AI replace testers like me",
+   "pages": [
+    "getting-started/classes.html",
+    "playbooks/test-lifecycle.html"
+   ]
+  },
+  {
+   "q": "what skills should i learn to be good at ai-dlc",
+   "pages": [
+    "getting-started/learning-path.html"
+   ]
+  },
+  {
+   "q": "how do i explain AI-DLC to my client in simple words",
+   "pages": [
+    "getting-started/classes.html",
+    "index.html",
+    "videos.html"
+   ]
+  },
+  {
+   "q": "how do i convince my manager to use this on our project",
+   "pages": [
+    "getting-started/classes.html",
+    "governance/with-without.html",
+    "governance/evidence.html"
+   ]
+  },
+  {
+   "q": "how do i write a good story or prompt so it works well",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "getting-started/first-day.html",
+    "playbooks/test-lifecycle.html"
+   ]
+  },
+  {
+   "q": "what mistakes do beginners usually make",
+   "pages": [
+    "getting-started/first-day.html",
+    "getting-started/learning-path.html"
+   ]
+  },
+  {
+   "q": "does it actually save time, is it measured",
+   "pages": [
+    "governance/with-without.html",
+    "governance/evidence.html"
+   ]
+  }
+ ],
+ "outside": [
+  "how to cook biryani",
+  "what is the capital of australia",
+  "write me a python script to sort a list",
+  "who won the cricket match yesterday",
+  "book a flight to delhi",
+  "what is my salary this month",
+  "how do i apply for leave in the hr portal",
+  "translate this paragraph to hindi",
+  "what is nvidia's share price",
+  "my wifi keeps disconnecting",
+  "tell me a joke",
+  "what is 25 times 4"
+ ],
+ "talk": [
+  {
+   "q": "hi there",
+   "kind": "hello"
+  },
+  {
+   "q": "thank you so much",
+   "kind": "thanks"
+  },
+  {
+   "q": "bye",
+   "kind": "bye"
+  },
+  {
+   "q": "are you a real person",
+   "kind": "kind"
+  }
+ ]
+}

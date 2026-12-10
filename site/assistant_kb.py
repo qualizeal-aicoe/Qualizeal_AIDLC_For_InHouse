@@ -113,11 +113,27 @@ def pieces(url: str, title: str, section: str, body: str) -> list[dict]:
     return out
 
 
+def mentor(answer: dict, places: set) -> dict:
+    """One answer from site/mentor.json as a piece: its home is the first guide page it names, and every page it names
+    has to exist. A line starting "- " is a list item, "$ " something to type, anything else a paragraph."""
+    for url, _ in answer["see"]:
+        if url not in places:
+            raise ValueError(f"site/mentor.json: {answer['id']} names a place the guide does not have: {url}")
+    shown = [["li", a[2:]] if a.startswith("- ") else ["code", a[2:]] if a.startswith("$ ") else ["p", a] for a in answer["a"]]
+    return {"u": answer["see"][0][0], "p": "From a mentor", "s": "From a mentor", "h": answer["title"],
+            "x": " ".join(b[1] for b in shown), "b": shown, "m": 1, "mt": answer["id"],
+            "see": [{"u": u, "label": label} for u, label in answer["see"][1:]], "next": answer.get("next", [])}
+
+
 def knowledge(rendered: list[tuple[str, str, str, str]]) -> dict:
     """Everything the assistant loads: the pieces of every page, and site/assistant.json."""
     extra = json.loads((HERE / "assistant.json").read_text(encoding="utf-8"))
     kb = [piece for url, title, section, body in rendered for piece in pieces(url, title, section, body)]
-    known = {p["u"] for p in kb} | {p["u"].split("#")[0] for p in kb} | {(p["u"], p["h"]) for p in kb}
+    places = {p["u"] for p in kb} | {p["u"].split("#")[0] for p in kb}
+    for answer in json.loads((HERE / "mentor.json").read_text(encoding="utf-8"))["answers"]:
+        kb.append(mentor(answer, places))
+        extra.setdefault("ask", []).append({"to": answer["see"][0][0], "h": answer["title"], "q": answer["q"]})
+    known = places | {(p["u"], p["h"]) for p in kb}
     for ask in extra.get("ask", []):                 # "to" is a page or a heading's link; "h" picks one piece on it by its heading
         if (ask["to"], ask["h"]) not in known if "h" in ask else ask["to"] not in known:
             raise ValueError(f"site/assistant.json: no such place in the guide: {ask['to']} {ask.get('h', '')}")

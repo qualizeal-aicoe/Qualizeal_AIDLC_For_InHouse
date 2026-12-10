@@ -1,0 +1,84 @@
+{
+ "about": "Questions people really asked the AI CoE about the Studio, as they were typed (11 December 2026: the first from a screenshot of the assistant getting it wrong, the rest from one message, split one question each). The answers for these were written after the questions were seen, so this set shows they are covered, not that the assistant generalises; the held-out mentor set does that. Add every real question people ask, as they asked it.",
+ "floor": {
+  "answers": 1,
+  "outside": 1,
+  "talk": 1
+ },
+ "answers": [
+  {
+   "q": "how will this help a ceo like me?",
+   "pages": [
+    "governance/with-without.html",
+    "governance/evidence.html",
+    "governance/safety.html"
+   ]
+  },
+  {
+   "q": "will this help me for stlc?",
+   "pages": [
+    "playbooks/test-lifecycle.html"
+   ]
+  },
+  {
+   "q": "how should i use this to prepare test scripts from test cases",
+   "pages": [
+    "playbooks/test-lifecycle.html#write-the-scripts-against-the-running-build",
+    "playbooks/test-lifecycle.html"
+   ]
+  },
+  {
+   "q": "Can i create testcases from the stories directly even before the development team finish building their work?",
+   "pages": [
+    "playbooks/test-lifecycle.html#read-the-story",
+    "playbooks/test-lifecycle.html"
+   ]
+  },
+  {
+   "q": "how can we use it for our quality assurance?",
+   "pages": [
+    "playbooks/test-lifecycle.html",
+    "playbooks/evals.html"
+   ]
+  },
+  {
+   "q": "is automation testing possible and can it be linked to ado board?",
+   "pages": [
+    "playbooks/test-lifecycle.html#write-back-once",
+    "playbooks/test-lifecycle.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "can i make enterprise architecture diagrams and plans with this for a new project where i have only requirement document?",
+   "pages": [
+    "playbooks/architecture.html"
+   ]
+  },
+  {
+   "q": "can i make a plan from sow by just using this system?",
+   "pages": [
+    "playbooks/office.html"
+   ]
+  },
+  {
+   "q": "What are the phases of aidlc?",
+   "pages": [
+    "getting-started/classes.html",
+    "governance/comparison.html",
+    "getting-started/concepts.html",
+    "reference/glossary.html"
+   ]
+  }
+ ],
+ "outside": [
+  "can you book a cab to the airport",
+  "what is the share price of infosys today"
+ ],
+ "talk": [
+  {
+   "q": "thanks, that helps",
+   "kind": "thanks"
+  }
+ ]
+}
