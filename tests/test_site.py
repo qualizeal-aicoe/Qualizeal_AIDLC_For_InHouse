@@ -127,8 +127,9 @@ def test_the_assistant_answers_from_the_guide_and_declines_the_rest(tmp_path):
                        capture_output=True, text=True, encoding="utf-8", cwd=ROOT, timeout=600)
     assert r.returncode == 0, r.stdout + r.stderr
     for name in ("assistant-golden.json", "assistant-heldout.json", "assistant-heldout-2.json", "assistant-heldout-3.json"):
-        a = subprocess.run([node, str(SITE / "assistant_eval.js"), str(out), str(SITE / name)],
-                           capture_output=True, text=True, encoding="utf-8", cwd=ROOT, timeout=300)
+        # the built guide is named the way the guide workflow names it: by a path from where the command runs
+        a = subprocess.run([node, str(SITE / "assistant_eval.js"), "site", str(SITE / name)],
+                           capture_output=True, text=True, encoding="utf-8", cwd=tmp_path, timeout=300)
         assert a.returncode == 0, f"{name}: {a.stdout}{a.stderr}"
         counts = json.loads(a.stdout.splitlines()[0])
         assert counts["pieces"] > 500, counts

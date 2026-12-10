@@ -6,7 +6,7 @@
    with "floor": {"answers": 0.8, "outside": 0.9, "talk": 0.75}. */
 "use strict";
 var fs = require("fs"), path = require("path"), vm = require("vm");
-var out = process.argv[2], here = __dirname;
+var out = path.resolve(process.argv[2]), here = __dirname;      // "_site" is a folder, not a module's name
 var box = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(out, "assets", "assistant-kb.js"), "utf8"), box);
 var core = require(path.join(out, "assets", "assistant-core.js"));
