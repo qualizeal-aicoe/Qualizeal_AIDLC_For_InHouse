@@ -495,10 +495,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: plugins/qz-aidlc/templates/mobile/react-native/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+      - name: Gradle's downloads, kept from an earlier run so a busy Maven Central cannot fail the job
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('plugins/qz-aidlc/templates/mobile/android/**/*.gradle.kts', 'plugins/qz-aidlc/templates/mobile/android/gradle/wrapper/gradle-wrapper.properties', 'plugins/qz-aidlc/templates/mobile/android/gradle/libs.versions.toml') }}
       - name: Create the React Native and Android apps
         run: |
           python3 -I -X utf8 plugins/qz-aidlc/scripts/qz.py build mobile react-native "$RUNNER_TEMP/rn" --name "Refund Desk"
