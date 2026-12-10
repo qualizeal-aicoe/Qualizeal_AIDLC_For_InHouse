@@ -239,6 +239,8 @@ jobs:
         working-directory: ${{ runner.temp }}/proj
         env:
           MOCKCTL_REQUIRE_WIREMOCK: ${{ matrix.stack == 'cli-harness-py' && '1' || '' }}
+          # The hybrid kit's tests run as in a team's own CI, which does not set PYTHONUTF8: on Windows, text is cp1252.
+          PYTHONUTF8: ${{ matrix.stack == 'advanced-rag' && '0' || '1' }}
         run: |
           case "${{ matrix.stack }}" in
             claude-agent-sdk-ts) npm ci && npm run typecheck && npm test ;;

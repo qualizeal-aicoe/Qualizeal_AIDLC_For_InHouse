@@ -101,12 +101,20 @@ def who(cfg, demo_user: str | None) -> tuple[str, list[str]]:
     return str(m.get("user") or "mcp"), [str(g) for g in m.get("groups") or []]
 
 
+def _utf8(stream):
+    """MCP over stdio is UTF-8. Left alone, Python reads and writes a pipe in the machine's code page (cp1252 on most
+    Windows machines), so a character outside ASCII would reach the client as the wrong bytes, or stop the server."""
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8")
+    return stream
+
+
 def serve(cfg, llm=None, demo_user: str | None = None, stdin=None, stdout=None) -> int:
     from . import answer, index
     user, groups = who(cfg, demo_user)
     con = index.connect(cfg)
     srv = Server(cfg, lambda q: answer.answer(con, cfg, q, user, llm=llm, groups=groups), user, groups)
-    stdin, stdout = stdin or sys.stdin, stdout or sys.stdout
+    stdin, stdout = stdin or _utf8(sys.stdin), stdout or _utf8(sys.stdout)
     for line in stdin:
         if not line.strip():
             continue

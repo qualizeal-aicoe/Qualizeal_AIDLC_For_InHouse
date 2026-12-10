@@ -57,7 +57,16 @@ check that says you are done: [Learn at your own pace](getting-started/learning-
 - **Claim more than was run.** Every starter says what was checked before you got it, and every release lists what
   was run and what was not. [What was run, and what was not](governance/evidence.md) is in this guide.
 
-## New in 1.14.0
+## New in 1.14.1
+
+- **A real run to watch.** Four videos follow one run from a Jira epic to a tested pull request, taken from the real
+  pages: the chat, Jira, GitHub and the pipeline. [The videos](videos.md).
+- **Both RAG kits pass their first CI run on Windows.** The real run found a test that wrote a hidden character in
+  Windows' default encoding, and an MCP server that answered in it. [Starters](reference/starters.md).
+- **Two checks that could fail by chance no longer do**, and 1.14.0's notes now say what turned out to be true: it is
+  the first signed release. [What was run, and what was not](governance/evidence.md).
+
+## In 1.14.0
 
 - **Proof of what was approved.** Each gate approval records a receipt with the SHA-256 of every file it covers,
   committed with the work; `qz attest` says, for each file a commit changed, whether the bytes that landed are bytes a

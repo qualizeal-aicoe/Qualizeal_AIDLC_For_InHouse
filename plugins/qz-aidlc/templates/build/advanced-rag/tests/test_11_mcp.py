@@ -65,8 +65,25 @@ def test_over_stdio_only_json_rpc_reaches_standard_output(indexed):
              {"jsonrpc": "2.0", "method": "notifications/initialized"},
              {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "ask_knowledge", "arguments": {"question": "How many days of annual leave do full-time employees get?"}}}]
     p = subprocess.run([sys.executable, "-m", "arag", "mcp"], input="\n".join(json.dumps(x) for x in lines) + "\nnot json\n",
-                       capture_output=True, text=True, cwd=cfg.root, timeout=120,
+                       capture_output=True, text=True, encoding="utf-8", cwd=cfg.root, timeout=120,
                        env={**__import__("os").environ, "PYTHONPATH": str(__import__("pathlib").Path(mcp.__file__).parents[1])})
     out = [json.loads(x) for x in p.stdout.splitlines()]
     assert [o.get("id") for o in out] == [1, 2, None] and out[2]["error"]["code"] == -32700
     assert out[1]["result"]["structuredContent"]["answered"] is True
+
+
+def test_over_stdio_the_bytes_are_utf_8_whatever_the_machine_s_code_page(indexed):
+    """MCP over stdio is UTF-8. With UTF-8 mode off, Python writes a pipe in the machine's code page (cp1252 on most
+    Windows machines, ASCII in a bare POSIX locale), so the server has to say UTF-8 itself."""
+    cfg, _ = indexed
+    lines = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}},
+             {"jsonrpc": "2.0", "method": "notifications/initialized"},
+             {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "ask_knowledge", "arguments": {"question": "How many days of annual leave do full-time employees get?"}}}]
+    env = {**__import__("os").environ, "PYTHONPATH": str(__import__("pathlib").Path(mcp.__file__).parents[1]),
+           "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0", "LC_ALL": "C", "LANG": "C"}
+    p = subprocess.run([sys.executable, "-m", "arag", "mcp"], input=("\n".join(json.dumps(x) for x in lines) + "\n").encode("utf-8"),
+                       capture_output=True, cwd=cfg.root, timeout=120, env=env)
+    out = [json.loads(x) for x in p.stdout.decode("utf-8").splitlines()]
+    assert [o.get("id") for o in out] == [1, 2], p.stderr.decode("utf-8", "replace")[-400:]
+    assert out[1]["result"]["structuredContent"]["answered"] is True
+    assert "\u203a" in json.dumps(out[1]["result"], ensure_ascii=False)   # the reply does carry a character outside ASCII

@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.14.0
+# QualiZeal AI-DLC Studio · 1.14.1
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -339,7 +339,7 @@ on the same model, prompt, tools and spending cap, scored by tests the session n
 its review names. Run it from the Actions tab (**benchmark**, **Run workflow**, with an `ANTHROPIC_API_KEY` secret);
 the results come back as a pull request.
 
-It has not yet run against a model: there is no key where 1.12.0, 1.13.0 or 1.14.0 was built. A scripted stand-in, which does the same
+It has not yet run against a model: there is no key where 1.12.0, 1.13.0, 1.14.0 or 1.14.1 was built. A scripted stand-in, which does the same
 work in both conditions, measured what the Studio adds before any model answers: 3,362 tokens on the first request
 (25% more, most of it the descriptions of its 19 agents and 15 of its skills) and 1.4 to 2.6 seconds of hooks per
 session. Those are the places it did worse. The tasks, the method and every number are in
@@ -417,6 +417,24 @@ a playbook, with this video and the others.
 
 ## What was run, and what was not
 
+Run on 10 December 2026 for 1.14.1, here in a Linux sandbox before its pull request; CI runs all of it again on
+Windows, Linux and macOS:
+- **The Studio's tests**: 766 passed and 3 skipped (the two that need the internal pricing workbook, and the tuning run
+  that needs DSPy), two of them new: no CI script cuts a pipe short under `pipefail`, and the vectorless kit's own
+  tests pass with UTF-8 mode off.
+- **The two RAG kits, in projects created from them**: the vectorless kit's 79 tests and the hybrid kit's 119 with 1
+  skipped, each run three times, with UTF-8, with cp1252 (Windows' default) and with ASCII as Python's default
+  encoding. Before the fix one test failed in each kit under cp1252, with the error the real run's Windows job
+  showed. Each kit's own CI commands (ingest, the gate, the monitoring check, and the hybrid kit's comparison) also
+  ran with cp1252 as the default: all four passed.
+- **The two starters whose tests changed**: the memory starter's 18 tests, and the Go starter's go-live test, in
+  projects created from the starters.
+- **1.14.0's release, after publishing**: both zips match `SHA256SUMS`, and `gh attestation verify` passes for each
+  against the published provenance bundle.
+- **The guide**: its 42 pages built with `--check`.
+- Not run: Windows itself (the cp1252 runs were on Linux, with a cp1252 locale), and the cloud check's OpenTofu
+  steps, which need OpenTofu. Both run in CI.
+
 Run on 26 November 2026 for 1.14.0, here in a Linux sandbox (Python 3.13, two CPU cores, no GPU) before its pull
 request; when the pull request opens, CI runs all of it again on Windows, Linux and macOS:
 - **The Studio's tests**: 748 passed and 3 skipped (the two that need the internal pricing workbook, and the tuning run
@@ -427,7 +445,8 @@ request; when the pull request opens, CI runs all of it again on Windows, Linux 
 - **The guard's red-team**, 207 of 207. The Studio's own evals: tool 311 of 311 (the 49 profile requests among them),
   response 9 of 9, outcome 13 of 13. The harness bench, 17 sessions with no change and the same 2,635 harness tokens;
   the always-loaded context, 7,989 tokens. The guide's 41 pages built with `--check`.
-- Not run: a signed release. GitHub signs the first one when the release workflow next publishes.
+- Not run then: a signed release. 1.14.0 became the first when the release workflow published it; 1.14.1, above,
+  says how it was checked.
 - 1.13.0 ran here the same way earlier that day: 741 Studio tests; the upstream check, which read AWS's tags and found
   2.11.5 (25 November 2026) with 60 changes in its notes, 35 of them touching what the Studio builds on; the pin moved
   to it from AWS's own release files, each matching; the workflow picker, 49 of 49. AWS's installer was not run.
@@ -558,7 +577,7 @@ Each release also carries `SHA256SUMS`, the SHA-256 of each zip, and GitHub's si
 and from which commit:
 
 ```sh
-gh attestation verify qz-aidlc-1.14.0.zip --repo qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse
+gh attestation verify qz-aidlc-1.14.1.zip --repo qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse
 sha256sum -c SHA256SUMS          # the hashes alone, with no network
 ```
 
