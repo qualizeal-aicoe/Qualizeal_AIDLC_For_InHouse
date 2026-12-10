@@ -431,6 +431,32 @@
     "reference/faq.html",
     "index.html"
    ]
+  },
+  {
+   "q": "how do I make a SOW from the RFP response and the defence deck",
+   "pages": [
+    "playbooks/sow.html",
+    "reference/commands.html",
+    "index.html#use"
+   ]
+  },
+  {
+   "q": "set up the SOW skill for the SEG team in the Claude app",
+   "pages": [
+    "playbooks/sow.html"
+   ]
+  },
+  {
+   "q": "how do I check a proposal for legal risk before it goes out",
+   "pages": [
+    "playbooks/legal.html"
+   ]
+  },
+  {
+   "q": "who decides a RED item in the legal screen",
+   "pages": [
+    "playbooks/legal.html"
+   ]
   }
  ],
  "outside": [

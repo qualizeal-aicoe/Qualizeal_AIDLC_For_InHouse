@@ -3,6 +3,64 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.16.0 · 11 December 2026
+
+A SOW from an RFP response and a defence deck, in one ask, for the sales engineering team in the Claude app and for
+anyone in Claude Code, and a legal screen on everything that goes to a client.
+
+### Added
+
+- **`/qz-aidlc:qz-sow`, a SOW in one ask.** Prep reads both files on the machine and prints one screen: what the SOW
+  needs and has, what Claude fills in itself, and everything to ask, in one message: the client's logo (never drawn
+  or downloaded), the MSA date, the standard terms, escalation contacts, and any fee the two files disagree on (a
+  monthly figure in the deck against a yearly one in the document). Nothing is built until prep says READY; the build
+  refuses before then. One build fills the SOW template, sets the contents list's page numbers from a rendered copy,
+  and fails on a rate card, a cost, pay rate or margin, a pricing-workbook figure the client has not seen, a "section
+  N" that points nowhere, template wording left behind, or Word-schema disorder. Claude reads a one-screen report and
+  then only the lines it needs (`--find`), never whole files; a revision rebuilds from the content without reading the
+  sources again.
+- **The team's shared knowledge first.** A standards file (terms, the people on the escalation path, each client's MSA
+  date) kept in a shared Claude Project, or in a shared folder for Claude Code, answers before anyone is asked.
+- **The same skill for the Claude app.** Every release carries `qz-sow-skill-<version>.zip` for Customize > Skills or
+  an owner's Organization settings > Plugins & skills. Its builder, voice check, template and secret patterns are
+  the Studio's own; tests keep them identical.
+- **A sample bid.** Kestrel Freight, an invented client with invented people and figures, under the skill's
+  `examples/kestrel`, and a guide page, "A SOW in one ask".
+- **The legal screen.** Every SOW build ends with a basic contract and AI-law screen (`scripts/legal.py`, no model),
+  and `/qz-aidlc:qz-sow legal <file>` screens a proposal or RFP answer. RED: guarantees, error-free or 100% promises,
+  an AI accuracy figure, unlimited liability, penalties, "compliant with", a certification not on the team's list, the
+  MSA date left as a placeholder, health data without a business associate agreement, EU AI Act Article 5 practices
+  and Annex III areas. AMBER: acceptance windows, data agreements, transfers, retention, human review of AI output,
+  the AI provider contract, training on client data, ownership of output, EU use, disclosure and marking, Texas and
+  Colorado AI laws. While a RED item is open the build exits 2, "not ready to send"; only a named person decides one
+  (`--decide ID --by --said`, in their own words), and tool or assistant names are refused. Every run writes
+  `legal-review.md`. What the screen knows is `law-register.json`, dated 11 December 2026 with sources and a review
+  date; its EU AI Act tables are the Studio's own (`qz aiact`), kept identical by a test. A guide page, "The legal
+  screen".
+- **A "reviewed against" line.** When the work includes AI and no RED item is open, the SOW's Work Compliance
+  assumptions say QualiZeal reviewed the engagement against applicable AI laws and recognized AI standards before
+  signature; never "compliant" or "certified". The team turns it off, or rewords it, in its standards file.
+- **Legal positions in the standards file**: certifications held (with number and expiry), who may decide legal items,
+  governing law, the "reviewed against" line.
+
+### Changed
+
+- The client-voice check runs inside the Studio and on its own, with the guard's secret patterns beside it.
+- The bid lane points a SOW-only request to the new command, and to the legal screen for proposals.
+- A new guard rule, QZ-ASK-LEGAL: recording a decision on a RED legal item asks the person first.
+- The client-voice check no longer asks for "ISO" and "IEC" to be expanded.
+- The Kestrel sample carries one accuracy figure on purpose, so the screen has a RED item to show.
+
+### Known limits
+
+- Fees are matched across the two files by their usual names (phase 1, 2, 3, run, managed operations, support);
+  Claude also reads every figure, but a fee under an unusual name needs a person's look.
+- A newer template that exists only as Project text cannot be built on: the .docx itself must be attached.
+- The legal screen is a basic screen, not legal advice. It reads words, not meaning: a risk in unusual wording can
+  pass and a harmless sentence can be flagged. It does not review the MSA or a contract a client sends, and the
+  register lists what else it does not cover (other US states, sector regulators, export control, employment law,
+  tax). After 11 March 2027 it says the register is due for review.
+
 ## 1.15.0 · 10 December 2026
 
 Three things for everyday work around the lifecycle: an optional daily plan from a person's QualiZeal mail, calendar

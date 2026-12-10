@@ -10,7 +10,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from ..guard import scan_secrets
+try:
+    from ..guard import scan_secrets
+except ImportError:                    # the qz-sow skill's copy runs on its own, with the policy's patterns beside it
+    from secret_scan import scan_secrets
 
 INTERNAL = re.compile(r"\b(pay\s*rate|cost\s*(per|/)\s*hour|cost\s*rate|gross\s*margin|net\s*margin|margin\s*%|\bCPC\b|on[-\s]?margin|internal\s+cost)\b", re.I)
 RATE_CARD = re.compile(r"\b(?:standard\s+)?rate[\s-]*cards?\b", re.I)
@@ -23,7 +26,7 @@ ACR = re.compile(r"\b[A-Z][A-Z0-9&]{1,6}(?:-[A-Z0-9]{1,6})*s?\b")
 SKIP_ACR = re.compile(r"^(?:[WMYQ]\d{1,2}|[IVX]{1,4}|[A-Z]{2})$")
 EXEMPT = {"MEASURED", "ESTIMATED", "ASSUMED", "TARGET", "TARGETS", "AI", "US", "USA", "USD", "INR", "IT", "OK", "ID", "PDF", "UI", "API", "APIs", "HTML", "QA", "AWS", "SOW", "SoW", "PM", "CEO", "CTO", "CIO",
           "UK", "EU", "IST", "UTC", "AM", "GB", "TB", "MB", "Q1", "Q2", "Q3", "Q4", "W1", "M1", "M2", "M3", "M4", "M5", "M6", "Y1", "Y2", "Y3", "Y4", "Y5",
-          "TCV", "FTE", "NDA", "MSA", "GitHub", "SQL", "JSON", "CSV", "URL", "QE", "I", "A", "WITNESS", "WHEREOF", "IN"}
+          "TCV", "FTE", "NDA", "MSA", "ISO", "IEC", "GitHub", "SQL", "JSON", "CSV", "URL", "QE", "I", "A", "WITNESS", "WHEREOF", "IN"}
 
 
 def extract(path: Path) -> list[tuple[str, str]]:

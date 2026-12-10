@@ -1,0 +1,122 @@
+{
+ "about": "The laws and standards the legal screen knows, with the date each was last checked. Laws move: past review_by, the screen tells you to re-verify before quoting a date. A basic screen, not legal advice.",
+ "as_of": "2026-12-11",
+ "review_by": "2027-03-11",
+ "covers": [
+  "SOW contract basics under a Master Services Agreement (MSA)",
+  "risky promises (guarantees, error-free, 100%, unlimited liability, penalties, compliance claims)",
+  "certification and compliance claims against the team's own list",
+  "personal data, health data and card data in the work",
+  "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744)",
+  "Texas Responsible AI Governance Act (TRAIGA)",
+  "Colorado SB 26-189 (automated decision-making technology)",
+  "India: Digital Personal Data Protection (DPDP) Act and Rules; India AI Governance Guidelines",
+  "standards to align with: NIST AI Risk Management Framework, ISO/IEC 42001, OWASP Top 10 for LLM Applications"
+ ],
+ "not_covered": [
+  "the MSA itself and contracts a client sends us (liability caps, indemnities, IP assignment, non-compete)",
+  "other US states and cities (for example New York City Local Law 144 on hiring tools, Illinois, California rules on automated decisions)",
+  "sector regulators (banking, insurance, medical devices, aviation) beyond the flags below",
+  "export control, employment law, tax, anti-bribery, competition law",
+  "anything in a language other than English"
+ ],
+ "laws": {
+  "eu_ai_act": {
+   "name": "EU AI Act, Regulation (EU) 2024/1689, as amended by the Digital Omnibus on AI, Regulation (EU) 2026/1744 (in force 27 July 2026)",
+   "reach": "Providers and deployers inside or outside the EU when the system is placed on the EU market or its output is used in the EU.",
+   "dates": {"prohibited": "2025-02-02", "literacy": "2025-02-02", "gpai": "2025-08-02", "transparency": "2026-08-02",
+             "marking_legacy": "2026-12-02", "new_bans": "2026-12-02", "annex_iii": "2027-12-02", "annex_i": "2028-08-02"},
+   "sources": ["https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+               "https://www.whitecase.com/insight-alert/eu-ai-omnibus-enters-force-amending-ai-act"]
+  },
+  "us_texas_traiga": {
+   "name": "Texas Responsible Artificial Intelligence Governance Act (TRAIGA, HB 149)",
+   "status": "In effect since 1 January 2026. Duties for developers and deployers of AI used in Texas; prohibited uses; enforced by the Texas Attorney General.",
+   "sources": ["https://www.texasattorneygeneral.gov/consumer-protection/file-consumer-complaint/consumer-ai-rights"]
+  },
+  "us_colorado_sb26_189": {
+   "name": "Colorado SB 26-189 (automated decision-making technology in consequential decisions; replaced SB 24-205)",
+   "status": "Signed 14 May 2026; takes effect 1 January 2027. Enforcement is paused by a court order in xAI v. Weiser (D. Colo. 1:26-cv-01515) until 14 days after a ruling on xAI's injunction motion. Check the status before relying on a date.",
+   "sources": ["https://www.ropesgray.com/en/insights/alerts/2026/05/colorado-scales-back-ai-law-with-targeted-implications-for-health-care",
+               "https://www.jdsupra.com/legalnews/colorado-ai-law-in-flux-comprehensive-2107294/"]
+  },
+  "us_federal_eo": {
+   "name": "US Executive Order 'Ensuring a National Policy Framework for Artificial Intelligence' (December 2025)",
+   "status": "Directs a Justice Department AI Litigation Task Force to challenge state AI laws. It does not itself repeal any state law: state laws apply until a court or Congress says otherwise.",
+   "sources": ["https://www.whitehouse.gov/fact-sheets/2025/12/fact-sheet-president-donald-j-trump-ensures-a-national-policy-framework-for-artificial-intelligence/"]
+  },
+  "india_dpdp": {
+   "name": "India Digital Personal Data Protection Act, 2023 and DPDP Rules, 2025 (notified 13 November 2025)",
+   "status": "Phased: consent managers from 13 November 2026; most duties (notices, security safeguards, breach reporting) from 13 May 2027. Section 17(1)(d): processing in India of personal data of people outside India, under a contract with a person outside India, is exempt from most duties; sections 8(1) and 8(5) (responsibility and reasonable security safeguards) still apply.",
+   "sources": ["https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf",
+               "https://fpf.org/blog/the-digital-personal-data-protection-act-of-india-explained/"]
+  },
+  "india_ai_guidelines": {
+   "name": "India AI Governance Guidelines (MeitY, 5 November 2025)",
+   "status": "Principle-based guidance, not a statute; sector regulators lead enforcement under existing laws.",
+   "sources": ["https://pib.gov.in/PressReleasePage.aspx?PRID=2186639"]
+  },
+  "us_hipaa": {
+   "name": "US HIPAA (health data)",
+   "status": "A vendor that handles protected health information for a covered entity is a business associate and needs a business associate agreement (BAA) before it touches the data.",
+   "sources": ["https://www.hhs.gov/hipaa/for-professionals/covered-entities/sample-business-associate-agreement-provisions/index.html"]
+  },
+  "pci_dss": {
+   "name": "PCI DSS (payment card data)",
+   "status": "Systems that store, process or transmit cardholder data are in PCI DSS scope; agree who carries the scope before work starts.",
+   "sources": ["https://www.pcisecuritystandards.org/"]
+  }
+ },
+ "ai_act": {
+  "prohibited": {
+   "manipulation": "subliminal, manipulative or deceptive techniques that distort behaviour and cause significant harm",
+   "exploiting_vulnerabilities": "exploiting a person's age, disability or social or economic situation",
+   "social_scoring": "social scoring that leads to unjustified or disproportionate treatment",
+   "crime_prediction_by_profiling": "predicting that a person will commit a crime from profiling or personality traits alone",
+   "facial_image_scraping": "untargeted scraping of facial images to build recognition databases",
+   "emotion_recognition_work_or_education": "inferring emotions at work or in education, other than for medical or safety reasons",
+   "biometric_categorisation_sensitive": "biometric categorisation to infer race, political opinions, union membership, religion, sex life or orientation",
+   "realtime_remote_biometric_id_public": "real-time remote biometric identification in public spaces for law enforcement",
+   "intimate_imagery_or_csam": "generating non-consensual intimate imagery or child sexual abuse material (added by the Omnibus, from 2 December 2026)"
+  },
+  "annex_iii": {
+   "biometrics": "remote biometric identification, biometric categorisation, emotion recognition",
+   "critical_infrastructure": "safety components of digital infrastructure, road traffic, water, gas, heating or electricity",
+   "education": "admission, assessment, steering learning, proctoring",
+   "employment": "recruitment, screening, promotion, termination, task allocation, monitoring or evaluating workers",
+   "essential_services": "public benefits, credit scoring, life and health insurance pricing, emergency dispatch and triage",
+   "law_enforcement": "risk assessment of victims or offenders, polygraph-like tools, evidence reliability, profiling",
+   "migration": "risk assessment, examining asylum, visa and residence applications, border identification",
+   "justice_democracy": "assisting courts with facts and law, influencing elections or voting behaviour"
+  }
+ },
+ "keywords": {
+  "prohibited": {
+   "manipulation": "\\bsubliminal\\b|\\bmanipulat\\w* (?:users|people|customers|behaviou?r)\\b|\\bdark patterns?\\b",
+   "exploiting_vulnerabilities": "\\bexploit\\w* (?:the )?vulnerab\\w+ (?:users|people|groups|customers)\\b",
+   "social_scoring": "\\bsocial scor\\w+",
+   "crime_prediction_by_profiling": "\\bpredict\\w* (?:who will commit|criminal behaviou?r|future crimes?)\\b",
+   "facial_image_scraping": "\\bscrap\\w* (?:of )?(?:facial|face) images\\b|\\bfacial image scraping\\b",
+   "emotion_recognition_work_or_education": "\\bemotion (?:recognition|detection|inference|analysis)\\b",
+   "biometric_categorisation_sensitive": "\\binfer\\w* (?:race|religion|sexual orientation|political (?:opinions?|views)|union membership)\\b",
+   "realtime_remote_biometric_id_public": "\\breal[- ]time (?:remote )?(?:biometric|facial|face) (?:identification|recognition)\\b",
+   "intimate_imagery_or_csam": "\\bnon[- ]consensual (?:intimate|sexual)\\b|\\bnudif\\w+|\\bdeepfake (?:porn\\w*|nudes?)\\b"
+  },
+  "annex_iii": {
+   "biometrics": "\\bbiometric\\w*|\\bfac(?:e|ial) recognition\\b|\\bvoice ?prints?\\b",
+   "critical_infrastructure": "\\bcritical infrastructure\\b|\\b(?:power|electricity) grid\\b|\\bwater supply\\b|\\bgas supply\\b|\\btraffic control\\b|\\bSCADA\\b",
+   "education": "\\bstudent (?:admissions?|assessment|grading|evaluation)\\b|\\bproctor\\w*|\\badmissions? decisions?\\b|\\bgrading (?:of )?students\\b",
+   "employment": "\\brecruit\\w*|\\bcandidate screening\\b|\\b(?:resume|CV) screening\\b|\\bhiring decisions?\\b|\\bpromotion decisions?\\b|\\bemployee (?:monitoring|performance evaluation)\\b|\\btermination decisions?\\b",
+   "essential_services": "\\bcredit ?scor\\w+|\\bcreditworthiness\\b|\\bloan (?:approval|decisions?|eligibility)\\b|\\b(?:life|health) insurance (?:pricing|underwriting)\\b|\\bunderwriting decisions?\\b|\\beligibility for (?:public )?benefits\\b|\\bemergency (?:dispatch|triage)\\b|\\bpatient triage\\b",
+   "law_enforcement": "\\blaw enforcement\\b|\\bpolic(?:e|ing)\\b|\\bcriminal (?:risk|profil\\w+)\\b|\\brecidivism\\b",
+   "migration": "\\basylum\\b|\\bimmigration\\b|\\bborder control\\b|\\bvisa applications?\\b",
+   "justice_democracy": "\\bcourts?\\b|\\bjudicial\\b|\\bsentencing\\b|\\belections?\\b|\\bvot(?:ing|ers?)\\b"
+  }
+ },
+ "standards": [
+  {"name": "NIST AI Risk Management Framework (AI RMF 1.0)", "use": "aligned with"},
+  {"name": "ISO/IEC 42001:2023, AI management systems", "use": "aligned with, unless the certificate is held"},
+  {"name": "ISO/IEC 23894:2023, AI risk management guidance", "use": "aligned with"},
+  {"name": "OWASP Top 10 for LLM Applications (2025)", "use": "tested against"}
+ ]
+}

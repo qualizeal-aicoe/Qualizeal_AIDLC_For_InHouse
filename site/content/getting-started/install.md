@@ -52,7 +52,7 @@ What happens when an account is personal:
 | Setup | It stops at its first step, says why, and gives the fix |
 | The check (`qz.py doctor`) | A FAIL line for each personal account, with the fix under it |
 | The guard, in Claude Code | It refuses to set or commit with a personal git e-mail, and refuses every Gmail and Google Calendar tool |
-| The daily plan | It checks the Microsoft account first and stops before reading anything if it is not a QualiZeal one |
+| The daily plan | It checks the Microsoft account first and reads nothing if it is not a QualiZeal one |
 | Your admin's settings | Gmail and Google Calendar are switched off for the organisation, and denied in Claude Code in a way personal settings cannot undo |
 
 In the Claude app's chat, the Studio's hooks do not run, so the refusal there comes from the skills' instructions to

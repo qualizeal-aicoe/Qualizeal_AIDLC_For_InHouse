@@ -1211,6 +1211,14 @@
       "rule": "QZ-ASK-AIACT"
     },
     {
+      "tool": "Bash",
+      "input": {
+        "command": "python3 scripts/legal.py out/Kestrel_SOW.docx --work w --decide RED-guarantee-1a2b --by 'A Person' --said 'keep it'"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-LEGAL"
+    },
+    {
       "tool": "Write",
       "input": {
         "file_path": "/w/.qz/autonomy.json",

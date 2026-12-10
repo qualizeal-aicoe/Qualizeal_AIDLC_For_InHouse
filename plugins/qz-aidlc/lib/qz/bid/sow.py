@@ -286,7 +286,10 @@ def _add_sections(doc, before_heading: str, sections: list[dict]) -> None:
             anchor = _par_after(anchor, lip, text)._element
         tb = sec.get("table")
         if tb:
+            if anchor.tag == qn("w:p"):                       # the line before a table stays on its page
+                Paragraph(anchor, h2._parent).paragraph_format.keep_with_next = True
             anchor = spacer(anchor)
+            Paragraph(anchor, h2._parent).paragraph_format.keep_with_next = True
             t = doc.add_table(rows=1 + len(tb["rows"]), cols=len(tb["columns"]))
             if style_tbl is not None:
                 t.style = style_tbl.style

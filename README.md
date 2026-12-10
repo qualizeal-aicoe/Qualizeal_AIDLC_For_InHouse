@@ -1,4 +1,4 @@
-# QualiZeal AI-DLC Studio · 1.15.0
+# QualiZeal AI-DLC Studio · 1.16.0
 
 How the QualiZeal AI Center of Excellence (AI CoE) builds with Claude Code, in one install. An AI full-stack developer
 or a generative AI (GenAI) engineer gets tested starters for the stacks our projects use, lanes that carry a piece of
@@ -339,7 +339,7 @@ on the same model, prompt, tools and spending cap, scored by tests the session n
 its review names. Run it from the Actions tab (**benchmark**, **Run workflow**, with an `ANTHROPIC_API_KEY` secret);
 the results come back as a pull request.
 
-It has not yet run against a model: there is no key where 1.12.0, 1.13.0, 1.14.0, 1.14.1 or 1.15.0 was built. A scripted stand-in, which does the same
+It has not yet run against a model: there is no key where 1.12.0, 1.13.0, 1.14.0, 1.14.1, 1.15.0 or 1.16.0 was built. A scripted stand-in, which does the same
 work in both conditions, measured what the Studio adds before any model answers: 3,362 tokens on the first request
 (25% more, most of it the descriptions of its 19 agents and 15 of its skills) and 1.4 to 2.6 seconds of hooks per
 session. Those are the places it did worse. The tasks, the method and every number are in
@@ -417,27 +417,42 @@ a playbook, with this video and the others.
 
 ## What was run, and what was not
 
-Run on 10 December 2026 for 1.15.0, here in a Linux sandbox before its pull request; CI runs all of it again on
+Run on 11 December 2026 for 1.16.0, here in a Linux sandbox before its pull request; CI runs all of it again on
 Windows, Linux and macOS:
-- **The Studio's tests**: 812 passed and 7 skipped (the two that need the internal pricing workbook, the tuning run that
-  needs DSPy, one that needs onnxruntime, and the guide's three, which ran on their own: 8 of 8). 46 are new, in two files.
-  35 cover personal accounts refused in setup, the doctor and the guard, a message trailer that names someone else not
-  taken for the author, the admin pack's deny and its new step, the daily plan's rules and its scheduled prompt, and a
-  deck built in a folder holding only the office skill's files. 11 build a SOW for an invented build-and-run client: the
-  client's name spaced, the escalation lines, the milestone bars, the loading totals, fixed fees with a monthly line,
-  sections added and added into, no repeated link targets or paragraph ids, the contents list matching the headings,
-  page numbers read from a rendered copy, and settings in the order Word checks. That SOW also passed the Word schema
-  check against the template with no new errors, and the client-voice check.
-- **The guard's red-team**, 216 of 216, 9 cases new. The Studio's own evals: tool 320 of 320, response 9 of 9, outcome
-  13 of 13. The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context,
-  7,975 tokens.
-- **The guide**: its 44 pages built with `--check`; the assistant's golden questions 57 of 57, five of them new, and its
-  three held-out sets above their floors (36 of 36, 25 of 30, 24 of 30 answered; 19 of 20, 16 of 16, 16 of 16 declined).
-- **A deck from the chat path**: a status deck built by `deck/make.py` from the office skill's folder alone, rendered
-  and looked at; the same path refused a spec with a gap left and one with a rate in it.
-- Not run: the daily plan against a real mailbox, calendar or Teams. Its rules and prompt are tested as text, and its
-  first real run is a person's first morning with it. Nor the Claude app's chat itself: the deck path ran in Python here,
-  as code execution runs it there.
+- **The Studio's tests**: 836 passed and 7 skipped (the two that need the internal pricing workbook, the tuning run that
+  needs DSPy, one that needs onnxruntime, and the guide's three, which ran on their own). 11 are new, in one file, and
+  run the SOW skill from a folder holding only its own files: its copies of the builder, voice check, template and
+  secret patterns identical to the Studio's; prep stopping on the invented sample bid and asking, in one list, for the
+  logo, the MSA date, the standard terms and the run fee the two files disagree on; `--find` printing only matching
+  lines; the answers making it ready and one build passing every check; the build refusing before prep says ready,
+  failing a section reference that points nowhere and a pricing-workbook figure the client has not seen; and a team
+  standards file answering the MSA date and the terms before anyone is asked. 13 more, in their own file, test the
+  legal screen: its EU AI Act tables identical to `qz aiact`'s; the register dated, sourced and within 120 days of
+  review; guarantees, error-free, accuracy figures, compliance claims and unlimited liability flagged RED while "no
+  guarantee" is not; a certification claim RED unless the team lists it, and a plain mention of a standard left
+  alone; an MSA date placeholder RED; AI questions only for AI work, a high-risk area and a banned practice RED;
+  health data without a business associate agreement RED; a stale register saying so; a decision refused without a
+  person's name, under a tool's or an assistant's, outside the team's deciders or without their words, and asked
+  again when the text changes; the guard asking before a RED decision and not before an AMBER one; and the
+  "reviewed against" line claiming neither compliance nor certification; and a record kept in the current folder
+  when the upload folder cannot be written. The sample build now stops at its RED
+  item, records a person's decision and builds again ready to send. The release build is tested to carry
+  `qz-sow-skill-<version>.zip` with the screen in it.
+- **The guard's red-team**, 217 of 217 (one new: recording a RED legal decision asks the person). The Studio's own
+  evals: tool 321 of 321, response 9 of 9, outcome 13 of 13.
+  The harness bench, 17 sessions with no change and the same 2,635 harness tokens; the always-loaded context, 7,975
+  tokens (the SOW skill is a command in the Studio, so its description is not always loaded).
+- **The guide**: its 46 pages built with `--check`; the assistant's golden questions 61 of 61, four of them new (two
+  for the legal screen; the SOW question also accepts the home page's "What to use" row, which names the command).
+  Its held-out sets: 35 of 36, 25 of 30 and 24 of 30 answered (floors 33, 24 and 21); 19 of 20, 16 of 16, 16 of 16
+  declined. The held-out sets were not changed to suit.
+- **The skill as the Claude app holds it**: the packaged zip unpacked into an empty folder and run on the sample
+  (NOT READY, then READY, then a 10-page SOW with every check passed), and on a real bid's inputs kept outside this
+  repository, where it rebuilt a delivered SOW word for word. The legal screen, run on that delivered SOW, found its
+  one real open item (the MSA date still a placeholder) as RED and asked five AMBER questions, with no false RED.
+  The sample run was also recorded in a real shell for the guide.
+- Not run: the skill inside the Claude app itself, or with a real shared Project's knowledge. Its scripts ran here as
+  code execution runs them there; the Project search is the skill's instruction to Claude, tested as text.
 
 Run on 10 December 2026 for 1.14.1, here in a Linux sandbox before its pull request; CI runs all of it again on
 Windows, Linux and macOS:
@@ -599,7 +614,7 @@ Each release also carries `SHA256SUMS`, the SHA-256 of each zip, and GitHub's si
 and from which commit:
 
 ```sh
-gh attestation verify qz-aidlc-1.15.0.zip --repo qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse
+gh attestation verify qz-aidlc-1.16.0.zip --repo qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse
 sha256sum -c SHA256SUMS          # the hashes alone, with no network
 ```
 
