@@ -1,0 +1,990 @@
+{
+ "same": [
+  [
+   "aidlc",
+   "ai-dlc",
+   "ai dlc",
+   "ai driven development life cycle",
+   "ai-driven development lifecycle",
+   "ai driven development lifecycle"
+  ],
+  [
+   "install",
+   "setup",
+   "set up",
+   "installation",
+   "get started",
+   "getting started",
+   "launch",
+   "configure"
+  ],
+  [
+   "pullrequest",
+   "pull request",
+   "pr",
+   "merge request",
+   "mr"
+  ],
+  [
+   "gate",
+   "approval",
+   "approve",
+   "human in the loop",
+   "hitl",
+   "sign off",
+   "signoff",
+   "your yes"
+  ],
+  [
+   "story",
+   "ticket",
+   "user story",
+   "work item",
+   "jira ticket",
+   "jira issue",
+   "backlog item"
+  ],
+  [
+   "test",
+   "qa",
+   "test case",
+   "testcase"
+  ],
+  [
+   "cost",
+   "spend",
+   "expensive",
+   "cheaper",
+   "budget",
+   "free",
+   "price",
+   "pay",
+   "paid",
+   "charge",
+   "licence",
+   "license",
+   "money"
+  ],
+  [
+   "rag",
+   "knowledge assistant",
+   "retrieval augmented generation",
+   "document assistant",
+   "chatbot over documents"
+  ],
+  [
+   "safe",
+   "safety",
+   "secure",
+   "security",
+   "privacy",
+   "private",
+   "confidential"
+  ],
+  [
+   "secret",
+   "credential",
+   "password",
+   "api key",
+   "apikey"
+  ],
+  [
+   "guard",
+   "guardrail",
+   "guardrails"
+  ],
+  [
+   "update",
+   "upgrade"
+  ],
+  [
+   "uninstall",
+   "remove the studio",
+   "delete the studio",
+   "clean state"
+  ],
+  [
+   "error",
+   "fail",
+   "broken",
+   "not working",
+   "doesnt work",
+   "does not work",
+   "problem",
+   "stuck",
+   "went wrong",
+   "goes wrong",
+   "wrong",
+   "trouble",
+   "blocked"
+  ],
+  [
+   "video",
+   "recording",
+   "watch",
+   "walkthrough"
+  ],
+  [
+   "command",
+   "slash command"
+  ],
+  [
+   "windows",
+   "powershell"
+  ],
+  [
+   "mac",
+   "macos",
+   "osx"
+  ],
+  [
+   "requirement",
+   "prerequisite",
+   "pre-requisite",
+   "prereq",
+   "need to have",
+   "system requirements",
+   "system requirement",
+   "what do i need"
+  ],
+  [
+   "doctor",
+   "health check",
+   "diagnose",
+   "diagnostic"
+  ],
+  [
+   "audit",
+   "audit trail",
+   "audit log",
+   "audit chain"
+  ],
+  [
+   "eval",
+   "evaluation",
+   "golden question",
+   "gold set",
+   "golden set"
+  ],
+  [
+   "model",
+   "llm"
+  ],
+  [
+   "starter",
+   "template",
+   "boilerplate",
+   "scaffold"
+  ],
+  [
+   "bid",
+   "proposal",
+   "rfp",
+   "sow"
+  ],
+  [
+   "deck",
+   "slides",
+   "ppt",
+   "powerpoint",
+   "presentation",
+   "slide deck",
+   "slideshow"
+  ],
+  [
+   "learn",
+   "course",
+   "class",
+   "training",
+   "tutorial",
+   "lesson",
+   "beginner",
+   "beginners",
+   "newcomer",
+   "basics",
+   "introduction",
+   "intro"
+  ],
+  [
+   "download",
+   "zip",
+   "get the code"
+  ],
+  [
+   "organisation",
+   "organization",
+   "whole team",
+   "company wide",
+   "everyone",
+   "rollout",
+   "roll out"
+  ],
+  [
+   "benefit",
+   "advantage",
+   "worth it",
+   "why use",
+   "value",
+   "importance",
+   "important"
+  ],
+  [
+   "difference",
+   "compare",
+   "comparison",
+   "versus",
+   "vs"
+  ],
+  [
+   "token",
+   "usage",
+   "tokens"
+  ],
+  [
+   "admin",
+   "administrator"
+  ],
+  [
+   "send",
+   "sent",
+   "upload",
+   "share",
+   "shared"
+  ],
+  [
+   "choose",
+   "chosen",
+   "pick",
+   "select",
+   "selected"
+  ],
+  [
+   "save",
+   "saved",
+   "stored",
+   "kept",
+   "filed"
+  ],
+  [
+   "begin",
+   "start",
+   "beginning",
+   "first step",
+   "do first",
+   "start here",
+   "starting point"
+  ],
+  [
+   "signed",
+   "sha",
+   "sha256",
+   "sha-256",
+   "checksum",
+   "hash",
+   "genuine",
+   "authentic",
+   "verify",
+   "verified",
+   "integrity",
+   "signature",
+   "provenance",
+   "tampered"
+  ],
+  [
+   "chat",
+   "conversation"
+  ],
+  [
+   "result",
+   "outcome",
+   "achieve",
+   "achieved",
+   "achievement"
+  ],
+  [
+   "quality",
+   "good enough",
+   "reliable",
+   "reliability",
+   "accuracy",
+   "accurate"
+  ],
+  [
+   "unattended",
+   "overnight",
+   "without me",
+   "while i am away",
+   "while im away",
+   "on its own",
+   "by itself"
+  ],
+  [
+   "laptop",
+   "computer",
+   "pc",
+   "desktop",
+   "my machine"
+  ],
+  [
+   "machinelearning",
+   "machine learning",
+   "ml",
+   "deep learning",
+   "artificial intelligence",
+   "neural network",
+   "neural networks"
+  ],
+  [
+   "agile",
+   "scrum",
+   "kanban",
+   "devops",
+   "waterfall"
+  ]
+ ],
+ "strong": [
+  "aidlc",
+  "studio",
+  "qualizeal",
+  "qz",
+  "lane",
+  "gate",
+  "doctor",
+  "bootstrap",
+  "guard",
+  "harness",
+  "starter",
+  "conductor",
+  "playbook",
+  "jira",
+  "pullrequest",
+  "story",
+  "marketplace",
+  "ledger",
+  "install",
+  "quickstart",
+  "kit",
+  "rag",
+  "eval"
+ ],
+ "ours": [
+  "claude",
+  "test",
+  "model",
+  "agent",
+  "tool",
+  "token",
+  "python",
+  "git",
+  "github",
+  "windows",
+  "mac",
+  "linux",
+  "download",
+  "video",
+  "command",
+  "plugin",
+  "release",
+  "version",
+  "update",
+  "uninstall",
+  "secret",
+  "cost",
+  "error",
+  "demo",
+  "deck",
+  "bid",
+  "learn",
+  "safe",
+  "team",
+  "project",
+  "report",
+  "design",
+  "build",
+  "review",
+  "merge",
+  "branch",
+  "commit",
+  "pipeline",
+  "docker",
+  "gpu",
+  "admin",
+  "account",
+  "plan",
+  "phone",
+  "browser",
+  "cloud",
+  "aws",
+  "azure",
+  "kubernetes",
+  "mobile",
+  "android",
+  "ios",
+  "mcp",
+  "skill",
+  "hook",
+  "confluence",
+  "xray",
+  "playwright",
+  "document",
+  "evidence",
+  "audit",
+  "stage",
+  "architect",
+  "spec",
+  "night",
+  "requirement",
+  "organisation",
+  "benefit",
+  "difference",
+  "prompt",
+  "injection",
+  "data",
+  "code",
+  "session",
+  "guide",
+  "assistant",
+  "result",
+  "file",
+  "folder"
+ ],
+ "general": [
+  "kubernetes",
+  "docker",
+  "python",
+  "git",
+  "github",
+  "gitlab",
+  "aws",
+  "azure",
+  "gcp",
+  "windows",
+  "linux",
+  "macos",
+  "android",
+  "ios",
+  "playwright",
+  "jira",
+  "confluence",
+  "xray",
+  "microsoft",
+  "openai",
+  "google",
+  "amazon",
+  "langgraph",
+  "langchain",
+  "crewai",
+  "strands",
+  "dspy",
+  "agno",
+  "llamaindex",
+  "n8n",
+  "dify",
+  "cursor",
+  "copilot",
+  "codex",
+  "kiro",
+  "node",
+  "javascript",
+  "typescript",
+  "java",
+  "kotlin",
+  "swift",
+  "sqlite",
+  "powerpoint",
+  "excel",
+  "slack",
+  "teams",
+  "mcp",
+  "a2a",
+  "llm",
+  "ai",
+  "cloud",
+  "api",
+  "machinelearning",
+  "agile",
+  "blockchain",
+  "iphone"
+ ],
+ "ask": [
+  {
+   "to": "getting-started/quickstart.html",
+   "q": [
+    "how do i install the studio",
+    "how to set up aidlc in claude",
+    "how do i get started",
+    "steps to set it up",
+    "first time setup",
+    "launch aidlc in my claude",
+    "how to start",
+    "how to install",
+    "install it",
+    "i am new where do i begin",
+    "where do i start"
+   ]
+  },
+  {
+   "to": "getting-started/quickstart.html#get-the-studio-and-run-the-bootstrap",
+   "q": [
+    "what do i type to install",
+    "bootstrap command",
+    "clone the repository and run the bootstrap"
+   ]
+  },
+  {
+   "to": "getting-started/quickstart.html#read-the-doctors-last-line",
+   "q": [
+    "how do i know it installed correctly",
+    "how to check the setup worked",
+    "what should i see after installing",
+    "verify the install",
+    "what does the doctor check",
+    "what is the doctor"
+   ]
+  },
+  {
+   "to": "getting-started/quickstart.html#start-your-first-piece-of-work",
+   "q": [
+    "how do i run my first task",
+    "what do i do after installing",
+    "how do i use it",
+    "first piece of work",
+    "what next after setup"
+   ]
+  },
+  {
+   "to": "getting-started/install.html#b-on-your-own-plan-in-the-claude-app",
+   "q": [
+    "install in the claude app",
+    "add the marketplace",
+    "upload the plugin zip",
+    "install without a terminal",
+    "customize plugins add marketplace",
+    "install on my own plan"
+   ]
+  },
+  {
+   "to": "getting-started/install.html#c-for-the-whole-organisation",
+   "q": [
+    "install for the whole organisation",
+    "turn it on for everyone",
+    "admin rollout for the team",
+    "roll it out for the whole organisation"
+   ]
+  },
+  {
+   "to": "getting-started/install.html#what-a-laptop-needs",
+   "q": [
+    "what do i need before installing",
+    "requirements for a laptop",
+    "prerequisites",
+    "what software is needed",
+    "what are the prerequisites"
+   ]
+  },
+  {
+   "to": "getting-started/install.html#updating-and-taking-a-laptop-back-to-a-clean-state",
+   "q": [
+    "how do i update the studio",
+    "upgrade to the new release",
+    "how to uninstall",
+    "remove the studio from my laptop",
+    "update to the latest release"
+   ]
+  },
+  {
+   "to": "getting-started/concepts.html",
+   "q": [
+    "how does the studio work",
+    "how does it work",
+    "explain how aidlc works in claude",
+    "what is inside the studio"
+   ]
+  },
+  {
+   "to": "getting-started/concepts.html#lanes-stages-and-the-conductor",
+   "q": [
+    "what is a lane",
+    "what are stages",
+    "what is the conductor",
+    "how is work routed"
+   ]
+  },
+  {
+   "to": "getting-started/concepts.html#the-guard",
+   "q": [
+    "what does the guard do",
+    "prompt injection protection",
+    "does it leak keys or secrets",
+    "how are secrets protected"
+   ]
+  },
+  {
+   "to": "getting-started/concepts.html#the-evidence-a-run-leaves",
+   "q": [
+    "what record does a run leave",
+    "where are logs kept",
+    "what evidence is kept",
+    "observability of a run"
+   ]
+  },
+  {
+   "to": "getting-started/first-day.html#when-claude-asks-for-your-yes",
+   "q": [
+    "what is a gate",
+    "when does claude ask for approval",
+    "who approves the work",
+    "human approval before changes"
+   ]
+  },
+  {
+   "to": "getting-started/first-day.html#the-shape-of-a-run",
+   "q": [
+    "what happens in a run",
+    "what does a run look like",
+    "walk me through a run"
+   ]
+  },
+  {
+   "to": "getting-started/first-day.html#spend-fewer-tokens",
+   "q": [
+    "how to save tokens",
+    "reduce usage",
+    "it uses too many tokens",
+    "lower the cost of a run"
+   ]
+  },
+  {
+   "to": "getting-started/learning-path.html",
+   "q": [
+    "how do i learn the studio",
+    "where should i start learning",
+    "is there a learning path",
+    "training plan for a newcomer"
+   ]
+  },
+  {
+   "to": "playbooks/story-to-pr.html",
+   "q": [
+    "which command for a jira story",
+    "take a jira story to a pull request",
+    "deliver a story",
+    "how to implement a ticket with the studio"
+   ]
+  },
+  {
+   "to": "playbooks/test-lifecycle.html",
+   "q": [
+    "how to design test cases from a story",
+    "create tests for a story",
+    "automate tests with playwright",
+    "tester workflow"
+   ]
+  },
+  {
+   "to": "playbooks/knowledge-assistant.html",
+   "q": [
+    "build a rag assistant",
+    "chatbot that answers from documents",
+    "knowledge assistant with citations"
+   ]
+  },
+  {
+   "to": "playbooks/agent-from-starter.html",
+   "q": [
+    "build an agent",
+    "start an agent from a starter"
+   ]
+  },
+  {
+   "to": "playbooks/live-session.html",
+   "q": [
+    "run a live session",
+    "give a live demo to a room",
+    "plan a workshop",
+    "i have to give a live demo"
+   ]
+  },
+  {
+   "to": "playbooks/bid.html",
+   "q": [
+    "write a proposal",
+    "answer an rfp",
+    "prepare a bid",
+    "answer an rfp"
+   ]
+  },
+  {
+   "to": "playbooks/architecture.html",
+   "q": [
+    "make an architecture decision",
+    "draw architecture diagrams",
+    "compare design options"
+   ]
+  },
+  {
+   "to": "reference/lanes.html",
+   "q": [
+    "which command should i use",
+    "what can the studio do",
+    "list of lanes",
+    "what to use when",
+    "all the kinds of work",
+    "what kinds of work can it do",
+    "list the lanes"
+   ]
+  },
+  {
+   "to": "reference/commands.html",
+   "q": [
+    "list all commands",
+    "what commands are there",
+    "every command"
+   ]
+  },
+  {
+   "to": "reference/troubleshooting.html",
+   "q": [
+    "something went wrong",
+    "it is not working",
+    "error during install",
+    "the doctor says fail",
+    "how do i fix a setup problem"
+   ]
+  },
+  {
+   "to": "reference/other-tools.html",
+   "q": [
+    "does it work with cursor",
+    "use it with copilot or codex",
+    "other coding tools",
+    "kiro"
+   ]
+  },
+  {
+   "to": "governance/safety.html",
+   "q": [
+    "is it safe to use",
+    "security rules",
+    "what will it refuse to do"
+   ]
+  },
+  {
+   "to": "governance/with-without.html",
+   "q": [
+    "is the studio better than plain claude",
+    "what is the benefit",
+    "why use the studio",
+    "with and without the studio"
+   ]
+  },
+  {
+   "to": "governance/comparison.html",
+   "q": [
+    "difference from aws ai-dlc",
+    "compare with aws aidlc",
+    "how is it different from aws"
+   ]
+  },
+  {
+   "to": "governance/models.html",
+   "q": [
+    "which model does it use",
+    "opus or sonnet",
+    "how is the model chosen",
+    "which model should i choose for my task",
+    "which model for which work"
+   ]
+  },
+  {
+   "to": "governance/evidence.html",
+   "q": [
+    "what was tested",
+    "what was run and what was not",
+    "proof that it works"
+   ]
+  },
+  {
+   "to": "videos.html",
+   "q": [
+    "is there a video",
+    "watch a demo",
+    "show me a recording of a real run"
+   ]
+  },
+  {
+   "to": "releases.html",
+   "q": [
+    "what is new",
+    "release notes",
+    "changelog",
+    "what changed in the latest release",
+    "what changed in the latest version"
+   ]
+  },
+  {
+   "to": "reference/faq.html",
+   "h": "Does it send our code or documents anywhere?",
+   "q": [
+    "is my code sent anywhere",
+    "where does my data go",
+    "is our data private",
+    "does it upload our documents",
+    "does it send our source code to anyone",
+    "is our code shared with anyone"
+   ]
+  },
+  {
+   "to": "reference/faq.html",
+   "h": "Which Claude account?",
+   "q": [
+    "which claude plan do i need",
+    "does it work on pro max team or enterprise",
+    "do i need claude code"
+   ]
+  },
+  {
+   "to": "reference/glossary.html",
+   "h": "AI-DLC",
+   "q": [
+    "what does aidlc stand for",
+    "define aidlc",
+    "meaning of ai-dlc"
+   ]
+  },
+  {
+   "to": "reference/faq.html",
+   "h": "Where do my results go?",
+   "q": [
+    "where are my results saved",
+    "where is the output kept",
+    "where do files go"
+   ]
+  },
+  {
+   "to": "reference/faq.html",
+   "h": "Does it need a GPU, Docker or administrator rights?",
+   "q": [
+    "do i need admin rights",
+    "do i need a gpu",
+    "is docker required"
+   ]
+  },
+  {
+   "to": "getting-started/classes.html",
+   "q": [
+    "explain aidlc to a beginner",
+    "is there a class or a lesson",
+    "teach me aidlc"
+   ]
+  },
+  {
+   "to": "getting-started/classes.html#lesson-3-why-it-matters",
+   "q": [
+    "why does aidlc matter",
+    "why is it important for ai adoption",
+    "what is the benefit of aidlc for a company"
+   ]
+  },
+  {
+   "to": "getting-started/classes.html#lesson-2-how-it-works",
+   "q": [
+    "how does aidlc work",
+    "explain how it works step by step"
+   ]
+  },
+  {
+   "to": "index.html#download",
+   "q": [
+    "where do i download it",
+    "is there a zip file",
+    "download the plugin"
+   ]
+  },
+  {
+   "to": "index.html#use",
+   "q": [
+    "which command do i use when",
+    "what do i type for my job"
+   ]
+  },
+  {
+   "to": "index.html#a-real-run-step-by-step",
+   "q": [
+    "show me a real example",
+    "what does a real run look like in pictures",
+    "what did the real run achieve",
+    "results of the real run"
+   ]
+  },
+  {
+   "to": "reference/starters.html",
+   "q": [
+    "how many starters are there",
+    "list the starters",
+    "which starters are there",
+    "which starters can i use"
+   ]
+  },
+  {
+   "to": "index.html#setup",
+   "q": [
+    "what should i do first",
+    "where do i start",
+    "first time here what now",
+    "how do i set it up in claude"
+   ]
+  },
+  {
+   "to": "governance/evals.html",
+   "q": [
+    "how is quality checked",
+    "how do you measure quality"
+   ]
+  },
+  {
+   "to": "reference/commands.html#qualizeal-names",
+   "q": [
+    "which agents are there",
+    "list the agents",
+    "what agents does it have",
+    "agents of the studio"
+   ]
+  },
+  {
+   "to": "index.html#what-it-will-not-do",
+   "q": [
+    "keep my keys out of the chat",
+    "what will it never do",
+    "what does it refuse to do"
+   ]
+  },
+  {
+   "to": "reference/faq.html",
+   "q": [
+    "is it free",
+    "does it cost anything",
+    "how much does it cost",
+    "do i have to pay"
+   ],
+   "h": "Does it cost anything?"
+  }
+ ],
+ "talk": {
+  "hello": "Hello! I'm the guide's assistant for the QualiZeal AI-DLC Studio. Ask me how to set it up, what a gate is, or which command fits your work.",
+  "thanks": "You're welcome. Ask me anything else about the Studio.",
+  "bye": "Goodbye, and good luck with your first run.",
+  "about": "I answer questions about the QualiZeal AI-DLC Studio: setting it up in Claude, how a run works, which command to use, what keeps it safe, and what to do when something goes wrong. I search this guide and show you the part that answers.",
+  "kind": "I'm not an AI model. I'm a search assistant built into this guide: I match your question to the part of the guide that answers it and show you that part, so nothing I say is made up.",
+  "outside": "I only know the QualiZeal AI-DLC Studio and nothing outside it, so I can't help with that one. Ask me about setting it up in Claude, how a run works, which command to use, or fixing a setup problem.",
+  "unclear": "Tell me a little more. For example: “How do I set it up?” or “What is a gate?”"
+ },
+ "chips": [
+  "How do I set it up?",
+  "What is AI-DLC?",
+  "What is a gate?",
+  "Which command for a Jira story?",
+  "Is my code sent anywhere?",
+  "Something went wrong"
+ ]
+}

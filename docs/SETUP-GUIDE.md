@@ -75,11 +75,12 @@ Then go to part D.
 
 ## B. On your own plan, in the Claude app
 
-1. Customize > Plugins > Add marketplace, and enter `qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse`. Your GitHub account
-   needs read access to the repository; ask the AI CoE if the add fails.
+1. Customize > Plugins > Add marketplace, and enter `qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse`. The repository is
+   public; ask the AI CoE if the add fails.
 2. Install **qz-aidlc** and **qz-console**. They load in every new session on your account, phone included.
-3. No marketplace access? Upload `qz-aidlc-1.1.0.zip` instead (Customize > Plugins > Add > Upload plugin), from the AI
-   CoE or the 1.1.0 release on GitHub. Remove an older version first.
+3. No marketplace access? Upload the two zips of the latest release instead (Customize > Plugins > Add > Upload
+   plugin): the Studio first, then the console. The guide's home page has both under Download, and so does the
+   release on GitHub. Remove an older version first.
 4. Go to part D.
 
 ## C. For the whole organisation

@@ -1,0 +1,395 @@
+{
+ "about": "Written after the first tuning and never used for it. First asked: 24 of 36 answers, 18 of 20 outside, 6 of 8 greetings. Its misses were then used to improve the assistant, so it is no longer unseen.",
+ "floor": {
+  "answers": 0.9,
+  "outside": 0.95,
+  "talk": 1
+ },
+ "answers": [
+  {
+   "q": "Can I use this on a Mac?",
+   "pages": [
+    "getting-started/install.html",
+    "getting-started/quickstart.html",
+    "reference/faq.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "how long does the setup take",
+   "pages": [
+    "getting-started/quickstart.html",
+    "index.html",
+    "getting-started/install.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "what happens when Claude reaches a gate",
+   "pages": [
+    "getting-started/first-day.html",
+    "getting-started/concepts.html",
+    "getting-started/classes.html",
+    "reference/glossary.html",
+    "reference/workflows.html"
+   ]
+  },
+  {
+   "q": "who merges the pull request",
+   "pages": [
+    "index.html",
+    "getting-started/classes.html",
+    "reference/faq.html",
+    "getting-started/first-day.html",
+    "getting-started/concepts.html",
+    "playbooks/story-to-pr.html",
+    "governance/safety.html",
+    "reference/github-agent.html"
+   ]
+  },
+  {
+   "q": "where can I download the zip",
+   "pages": [
+    "index.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "what is the conductor",
+   "pages": [
+    "reference/glossary.html",
+    "getting-started/concepts.html",
+    "getting-started/classes.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "what is a report card",
+   "pages": [
+    "reference/glossary.html",
+    "getting-started/concepts.html",
+    "getting-started/first-day.html",
+    "reference/harness.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "how do I upload the plugin in the Claude app",
+   "pages": [
+    "getting-started/install.html",
+    "index.html",
+    "getting-started/quickstart.html"
+   ]
+  },
+  {
+   "q": "the doctor says FAIL what now",
+   "pages": [
+    "getting-started/quickstart.html",
+    "reference/troubleshooting.html",
+    "index.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "how do I write test cases for a user story",
+   "pages": [
+    "playbooks/test-lifecycle.html",
+    "index.html",
+    "reference/lanes.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "can it create a powerpoint deck",
+   "pages": [
+    "playbooks/office.html",
+    "reference/lanes.html",
+    "reference/commands.html",
+    "index.html",
+    "playbooks/bid.html"
+   ]
+  },
+  {
+   "q": "what are golden questions",
+   "pages": [
+    "governance/evals.html",
+    "playbooks/evals.html",
+    "reference/glossary.html",
+    "playbooks/knowledge-assistant.html",
+    "playbooks/vectorless-live-build.html",
+    "getting-started/classes.html"
+   ]
+  },
+  {
+   "q": "is there a video of a real run",
+   "pages": [
+    "videos.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "does the studio work with github copilot",
+   "pages": [
+    "reference/other-tools.html"
+   ]
+  },
+  {
+   "q": "what model should I pick for a design task",
+   "pages": [
+    "governance/models.html",
+    "reference/lanes.html",
+    "reference/commands.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "how are secrets kept safe",
+   "pages": [
+    "governance/safety.html",
+    "getting-started/concepts.html",
+    "reference/harness.html",
+    "reference/faq.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "what is the difference between a lane and a stage",
+   "pages": [
+    "getting-started/concepts.html",
+    "reference/glossary.html",
+    "reference/lanes.html",
+    "getting-started/classes.html",
+    "reference/workflows.html",
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "how do I update to the latest release",
+   "pages": [
+    "getting-started/install.html",
+    "releases.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "whats new in the latest version",
+   "pages": [
+    "releases.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "explain aidlc like I am new",
+   "pages": [
+    "getting-started/classes.html",
+    "index.html",
+    "reference/glossary.html",
+    "getting-started/learning-path.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "why should my company adopt aidlc",
+   "pages": [
+    "getting-started/classes.html",
+    "governance/with-without.html",
+    "index.html",
+    "governance/comparison.html"
+   ]
+  },
+  {
+   "q": "how do i start my first task",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/first-day.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "I get a proxy error during install",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/install.html",
+    "getting-started/quickstart.html"
+   ]
+  },
+  {
+   "q": "what does qz-deliver do",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "reference/lanes.html",
+    "reference/commands.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "build a chatbot over our handbook",
+   "pages": [
+    "playbooks/knowledge-assistant.html",
+    "playbooks/vectorless-live-build.html",
+    "playbooks/live-session.html",
+    "index.html",
+    "reference/starters.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "how many starters are there",
+   "pages": [
+    "reference/starters.html",
+    "index.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "what evidence does a run keep",
+   "pages": [
+    "getting-started/concepts.html",
+    "governance/evidence.html",
+    "reference/harness.html",
+    "getting-started/first-day.html",
+    "getting-started/classes.html"
+   ]
+  },
+  {
+   "q": "can agents merge code on their own",
+   "pages": [
+    "index.html",
+    "reference/faq.html",
+    "governance/safety.html",
+    "getting-started/classes.html",
+    "getting-started/first-day.html",
+    "playbooks/story-to-pr.html",
+    "reference/github-agent.html"
+   ]
+  },
+  {
+   "q": "how is this different from the AWS version",
+   "pages": [
+    "governance/comparison.html"
+   ]
+  },
+  {
+   "q": "runing the bootstrap on windows",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/install.html",
+    "index.html",
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "what is the guard",
+   "pages": [
+    "reference/glossary.html",
+    "getting-started/concepts.html",
+    "reference/harness.html",
+    "governance/safety.html",
+    "getting-started/classes.html"
+   ]
+  },
+  {
+   "q": "where is the audit trail",
+   "pages": [
+    "getting-started/concepts.html",
+    "reference/harness.html",
+    "reference/glossary.html",
+    "governance/evidence.html",
+    "governance/safety.html"
+   ]
+  },
+  {
+   "q": "how do I prepare a proposal for a client",
+   "pages": [
+    "playbooks/bid.html",
+    "index.html",
+    "reference/lanes.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "does it need docker",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/quickstart.html",
+    "getting-started/install.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "what should I do on my first day",
+   "pages": [
+    "getting-started/first-day.html",
+    "getting-started/learning-path.html",
+    "getting-started/quickstart.html"
+   ]
+  },
+  {
+   "q": "do I have to know coding to use it",
+   "pages": [
+    "index.html",
+    "reference/faq.html",
+    "getting-started/learning-path.html",
+    "getting-started/first-day.html",
+    "getting-started/quickstart.html",
+    "getting-started/classes.html"
+   ]
+  }
+ ],
+ "outside": [
+  "what is the capital of Japan",
+  "write me a poem about autumn",
+  "how do I cook biryani",
+  "who won the cricket world cup",
+  "what is the stock price of Infosys",
+  "translate hello to French",
+  "fix my python error TypeError int is not iterable",
+  "what is kubernetes",
+  "recommend a good laptop",
+  "tell me a joke",
+  "what is the weather in Hyderabad",
+  "how do I reset my Gmail password",
+  "what is the meaning of life",
+  "explain quantum computing",
+  "who is the CEO of QualiZeal",
+  "book a flight to Delhi",
+  "what is machine learning",
+  "how to lose weight",
+  "what is 25 times 17",
+  "summarise the news today"
+ ],
+ "talk": [
+  {
+   "q": "hey there",
+   "kind": "hello"
+  },
+  {
+   "q": "good morning",
+   "kind": "hello"
+  },
+  {
+   "q": "thank you so much",
+   "kind": "thanks"
+  },
+  {
+   "q": "see you later",
+   "kind": "bye"
+  },
+  {
+   "q": "are you a real person",
+   "kind": "kind"
+  },
+  {
+   "q": "what can you help with",
+   "kind": "about"
+  },
+  {
+   "q": "hi, how are you",
+   "kind": "hello"
+  },
+  {
+   "q": "ok bye",
+   "kind": "bye"
+  }
+ ]
+}

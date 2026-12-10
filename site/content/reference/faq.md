@@ -1,5 +1,27 @@
 # Questions people ask
 
+**Do I need to know how to code?**
+Not to start. You say what you want in a sentence, and Claude asks for what it cannot know. What matters is reading
+what it shows you at each gate: a design, a list of test cases, a pull request. To merge code, be able to review it,
+or ask someone who can.
+
+**Does it work on a Mac, or only on Windows?**
+On Windows 10 or 11, macOS and Linux. The plugins also load in the Claude app on a phone, for the work that needs no
+laptop.
+
+**How long does the setup take?**
+About fifteen minutes on a laptop, most of it downloads. In the Claude app, adding the marketplace and installing the
+two plugins takes a few minutes. [Set it up](../index.md#setup).
+
+**Does it cost anything?**
+There is nothing to buy: the Studio is QualiZeal's own. Running it uses your Claude plan, as any work in Claude does,
+and the report card shows the tokens each stage used. The starters' own tests and gold sets run offline, on a stub
+model, for free.
+
+**Where do I download it?**
+From [Download](../index.md#download) on the home page: two zips, the Studio and the console, for the current
+release. On a laptop with Claude Code you do not need them; the setup fetches everything.
+
 **Does it need a GPU, Docker or administrator rights?**
 No. Everything installs into your user folder. The hybrid RAG kit runs two small open models on the CPU. Docker is
 used only by the container checks, when it is there.

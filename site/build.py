@@ -37,6 +37,8 @@ from pygments.formatters import HtmlFormatter
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
+sys.path.insert(0, str(HERE))
+import assistant_kb  # noqa: E402
 CONTENT = HERE / "content"
 EXTENSIONS = ["tables", "attr_list", "md_in_html", "def_list", "abbr", "admonition", "sane_lists", "toc",
               "pymdownx.superfences", "pymdownx.highlight", "pymdownx.inlinehilite", "pymdownx.tabbed",
@@ -106,6 +108,20 @@ def load_site() -> dict:
 def version() -> str:
     plugin = REPO / "plugins" / "qz-aidlc" / ".claude-plugin" / "plugin.json"
     return json.loads(plugin.read_text(encoding="utf-8"))["version"]
+
+
+def release_url(repo_url: str, what: str, ver: str) -> str:
+    """Where a file of this version's release is: `release:aidlc`, `release:console`, `release:sums`, `release:page`."""
+    console = json.loads((REPO / "plugins" / "qz-console" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+    files = {"aidlc": f"qz-aidlc-{ver}.zip", "console": f"qz-console-{console}.zip", "sums": "SHA256SUMS",
+             "provenance": f"qz-studio-{ver}.intoto.jsonl"}
+    if what == "page":
+        return f"{repo_url}/releases/tag/v{ver}"
+    if what == "source":
+        return f"{repo_url}/archive/refs/tags/v{ver}.zip"
+    if what not in files:
+        raise ValueError(f"no such release file: release:{what}")
+    return f"{repo_url}/releases/download/v{ver}/{files[what]}"
 
 
 def url_of(file: str) -> str:
@@ -193,7 +209,7 @@ def includes(text: str, page_file: str, sources: dict[str, str]) -> str:
         else:
             body = re.sub(r"\A\s*#{1,2} [^\n]*\n", "", body, count=1)
         # Who prepared a document, and for which release, is the document's own front matter: the guide says who
-        # prepared it in its footer, and names no person.
+        # prepared it in its footer.
         body = re.sub(r"\A\s*Prepared by [^\n]*(?:\n[^\n]+)*\n", "", body, count=1)
         return _relink(body.strip("\n"), path, page_file, sources)
 
@@ -242,9 +258,39 @@ def video_html(here: str, name: str, caption: str, media: Path) -> str:
             f'<figcaption><span>{html.escape(caption)}{length}</span><a href="{v}" download>Download the MP4</a></figcaption></figure>')
 
 
+def gallery_html(here: str, rows: str, media: Path) -> str:
+    """One player and the list of what it can play: `name | title | one line` on each row of a `<!-- gallery -->` block.
+    Each row is a link to its MP4, so the list works without the page's script; with it, the row plays in the player."""
+    items = []
+    for row in rows.strip().splitlines():
+        name, title, line = [c.strip() for c in row.split("|", 2)]
+        if not (media / f"{name}.mp4").exists():
+            raise ValueError(f"the gallery names a video that is not there: {name}")
+        meta = json.loads((media / f"{name}.json").read_text(encoding="utf-8")) if (media / f"{name}.json").exists() else {}
+        items.append({"name": name, "title": title, "line": line, "length": meta.get("length", ""),
+                      "narrated": bool(meta.get("narrated")), "vtt": (media / f"{name}.vtt").exists(),
+                      "poster": (media / f"{name}-poster.jpg").exists()})
+    first = items[0]
+    rows_html = []
+    for i, it in enumerate(items):
+        m = lambda ext, it=it: rel(here, f"media/{it['name']}{ext}")  # noqa: E731
+        thumb = f'<img src="{m("-poster.jpg")}" alt="" loading="lazy" width="160" height="90">' if it["poster"] else "<i></i>"
+        note = " · ".join(x for x in (it["length"], "narrated" if it["narrated"] else "captions") if x)
+        rows_html.append(
+            f'<li><a href="{m(".mp4")}" data-play="{it["name"]}" data-title="{html.escape(it["title"])}" data-length="{it["length"]}"'
+            + (f' data-vtt="{m(".vtt")}"' if it["vtt"] else "") + (f' data-poster="{m("-poster.jpg")}"' if it["poster"] else "")
+            + (' aria-current="true"' if i == 0 else "") + f'>{thumb}<span><b>{html.escape(it["title"])}</b>'
+            f'<small>{html.escape(it["line"])}</small><em>{html.escape(note)}</em></span></a></li>')
+    return (f'<div class="gallery" data-gallery>{video_html(here, first["name"], first["title"], media)}'
+            f'<ol class="reel" aria-label="Videos">{"".join(rows_html)}</ol></div>')
+
+
 def render(site: dict, page: dict, abbreviations: str, media: Path) -> tuple[str, list, str]:
     here = url_of(page["file"])
+    ver = version()
     src = includes((CONTENT / page["file"]).read_text(encoding="utf-8"), page["file"], site["sources"])
+    src = src.replace("{{version}}", ver)
+    src = re.sub(r"<!-- gallery\n(.+?)\n-->", lambda m: gallery_html(here, m.group(1), media), src, flags=re.S)
     src = re.sub(r"<!-- video: ([\w-]+) \| (.+?) -->", lambda m: video_html(here, m.group(1), m.group(2), media), src)
     src = gfm_lists(src)
     md = markdown.Markdown(extensions=EXTENSIONS, extension_configs=_config())
@@ -258,6 +304,8 @@ def render(site: dict, page: dict, abbreviations: str, media: Path) -> tuple[str
             path, _, anchor = path.partition("#")
             kind = "tree" if path.endswith("/") else "blob"
             return f'{attr}="{repo_url}/{kind}/main/{path.rstrip("/")}' + (f"#{anchor}" if anchor else "") + '"'
+        if target.startswith("release:"):
+            return f'{attr}="{release_url(repo_url, target[8:], ver)}"'
         if re.match(r"^(https?:|mailto:|#|data:)", target):
             return m.group(0)
         path, _, anchor = target.partition("#")
@@ -316,6 +364,8 @@ def page_html(site: dict, page: dict, body: str, tokens: list, title: str, prev,
     base_tag = f'<base href="{base}">' if base else ""
     canon = f'<link rel="canonical" href="{site["site_url"]}{here}">' if site.get("site_url") and not base else ""
     foot_edit = f'<a href="{edit}">Edit this page on GitHub</a>' if not base else ""
+    home = page["file"] == "index.md"
+    credit = '<span class="by">Concept and build: Prashobh Paul</span>' if home else ""
     return f"""<!doctype html>
 <html lang="en" data-root="{a('')}">
 <head>
@@ -324,12 +374,13 @@ def page_html(site: dict, page: dict, body: str, tokens: list, title: str, prev,
 {base_tag}<title>{full}</title>
 <meta name="description" content="{desc}">
 <meta name="color-scheme" content="light dark">
+<meta name="author" content="QualiZeal AI Center of Excellence; Prashobh Paul">
 {canon}<link rel="icon" href="{a('assets/favicon.png')}">
 <link rel="apple-touch-icon" href="{a('assets/apple-touch-icon.png')}">
 <link rel="stylesheet" href="{a('assets/site.css')}">
 <script>(function(){{try{{var t=localStorage.getItem('qz-theme');}}catch(e){{}}var d=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=d;}})();</script>
 </head>
-<body>
+<body{' class="home"' if home else ''}>
 <a class="skip" href="#main">Skip to the content</a>
 <header class="bar">
   <button class="menu" type="button" aria-label="Sections" aria-controls="side" aria-expanded="false"><span></span></button>
@@ -349,11 +400,13 @@ def page_html(site: dict, page: dict, body: str, tokens: list, title: str, prev,
     {body}
     <nav class="pn" aria-label="Previous and next">{pn}</nav>
     <footer class="foot"><span>Prepared by the QualiZeal AI Center of Excellence (AI CoE). Studio {ver}; this guide was built {built}.</span>
-      {foot_edit}</footer>
+      {credit}{foot_edit}</footer>
   </main>
   {toc_html(tokens)}
 </div>
 <script src="{a('assets/site.js')}" defer></script>
+<script src="{a('assets/experience.js')}" defer></script>
+<script src="{a('assets/assistant.js')}" defer></script>
 </body>
 </html>
 """
@@ -437,7 +490,7 @@ def build(out: Path, strict: bool) -> int:
     css = (HERE / "assets" / "site.css").read_text(encoding="utf-8")
     (out / "assets" / "site.css").write_text(css + "\n/* Code colours, from Pygments */\n" + style + "\n", encoding="utf-8")
     abbreviations = (HERE / "abbreviations.md").read_text(encoding="utf-8") if (HERE / "abbreviations.md").exists() else ""
-    pages, index, errs = {}, [], []
+    pages, index, errs, rendered = {}, [], [], []
     order = site["pages"]
     for i, p in enumerate(order):
         try:
@@ -451,10 +504,15 @@ def build(out: Path, strict: bool) -> int:
         (out / u).parent.mkdir(parents=True, exist_ok=True)
         (out / u).write_text(doc, encoding="utf-8")
         pages[u] = doc
+        rendered.append((u, title, p["section"], body))
         for anchor, head, text in sections(body):
             index.append({"u": u + (f"#{anchor}" if anchor else ""), "t": title, "s": head, "x": text[:1500]})
     (out / "assets" / "search-index.js").write_text(
         "window.QZ_INDEX=" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    try:                                            # what the assistant answers from: the same pages, cut into pieces
+        (out / "assets" / "assistant-kb.js").write_text(assistant_kb.script(rendered), encoding="utf-8")
+    except ValueError as e:
+        errs.append(str(e))
     base = site.get("base_path", "")
     lost = {"file": "404.md", "section": "Not found", "nav": "Not found"}
     (out / "404.html").write_text(page_html(
