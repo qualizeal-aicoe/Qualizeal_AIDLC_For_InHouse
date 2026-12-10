@@ -13,7 +13,13 @@
       "pages": [
         {
           "file": "index.md",
-          "nav": "Home"
+          "nav": "Home",
+          "title": "QualiZeal AI-DLC Studio"
+        },
+        {
+          "file": "getting-started/classes.md",
+          "nav": "AI-DLC in three lessons",
+          "description": "Three short animated lessons: what AI-DLC is, how it works in the Studio, and why it matters when a company starts to rely on AI."
         },
         {
           "file": "getting-started/learning-path.md",

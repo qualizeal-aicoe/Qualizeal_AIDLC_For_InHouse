@@ -1,0 +1,341 @@
+{
+ "about": "A third set, written after the last change to how the assistant ranks. Asked once: 23 of 30 answers, 15 of 16 outside, 8 of 8 greetings. That is the number to believe for a question it has never seen. Two small rules were added after reading it (a word read by spelling does not count as known; 'until' and 'explain' say nothing about a subject), which is why outside now reads 16 of 16.",
+ "floor": {
+  "answers": 0.7,
+  "outside": 0.9,
+  "talk": 1
+ },
+ "answers": [
+  {
+   "q": "what is the first step to install it",
+   "pages": [
+    "index.html#setup",
+    "index.html#put-the-studio-into-claude",
+    "getting-started/quickstart.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "do I need admin rights on my laptop",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/install.html",
+    "getting-started/quickstart.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "what is the doctor and what does it print",
+   "pages": [
+    "getting-started/quickstart.html",
+    "index.html#check-that-it-is-ready",
+    "reference/glossary.html",
+    "reference/commands.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "how do I add the marketplace in the claude app",
+   "pages": [
+    "getting-started/install.html",
+    "index.html#put-the-studio-into-claude",
+    "getting-started/quickstart.html"
+   ]
+  },
+  {
+   "q": "what does deliver lane do",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "reference/lanes.html",
+    "reference/commands.html",
+    "getting-started/concepts.html",
+    "index.html#use"
+   ]
+  },
+  {
+   "q": "what is a gold set",
+   "pages": [
+    "reference/glossary.html",
+    "governance/evals.html",
+    "playbooks/evals.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "how do I get a report at the end of a run",
+   "pages": [
+    "getting-started/first-day.html",
+    "reference/commands.html",
+    "getting-started/concepts.html",
+    "reference/glossary.html",
+    "index.html#use",
+    "reference/harness.html"
+   ]
+  },
+  {
+   "q": "can I watch the demo videos somewhere",
+   "pages": [
+    "videos.html",
+    "index.html#watch"
+   ]
+  },
+  {
+   "q": "is the studio safe for client code",
+   "pages": [
+    "governance/safety.html",
+    "reference/faq.html",
+    "getting-started/concepts.html",
+    "reference/harness.html",
+    "index.html#what-it-will-not-do"
+   ]
+  },
+  {
+   "q": "how do I build an agent with langgraph",
+   "pages": [
+    "playbooks/agent-from-starter.html",
+    "reference/starters.html",
+    "reference/commands.html",
+    "getting-started/quickstart.html",
+    "index.html#use"
+   ]
+  },
+  {
+   "q": "how are test cases approved",
+   "pages": [
+    "playbooks/test-lifecycle.html",
+    "reference/workflows.html",
+    "getting-started/first-day.html",
+    "index.html#a-real-run-step-by-step",
+    "index.html"
+   ]
+  },
+  {
+   "q": "what is new in this release",
+   "pages": [
+    "releases.html",
+    "index.html#new-in-1141"
+   ]
+  },
+  {
+   "q": "something is broken after install, where do I look",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/quickstart.html",
+    "getting-started/install.html",
+    "index.html#check-that-it-is-ready"
+   ]
+  },
+  {
+   "q": "does it support azure devops",
+   "pages": [
+    "playbooks/test-lifecycle.html",
+    "reference/harness.html",
+    "reference/commands.html",
+    "reference/lanes.html",
+    "reference/faq.html",
+    "playbooks/story-to-pr.html"
+   ]
+  },
+  {
+   "q": "how do lanes and stages fit together",
+   "pages": [
+    "getting-started/concepts.html",
+    "getting-started/classes.html",
+    "reference/lanes.html",
+    "reference/workflows.html",
+    "getting-started/first-day.html",
+    "reference/glossary.html"
+   ]
+  },
+  {
+   "q": "why is aidlc important",
+   "pages": [
+    "getting-started/classes.html",
+    "governance/with-without.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "what is the importance of a human at each gate",
+   "pages": [
+    "getting-started/classes.html",
+    "getting-started/first-day.html",
+    "getting-started/concepts.html",
+    "governance/safety.html",
+    "reference/glossary.html",
+    "reference/workflows.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "how do I write a statement of work",
+   "pages": [
+    "playbooks/bid.html",
+    "reference/lanes.html",
+    "reference/commands.html",
+    "index.html#use"
+   ]
+  },
+  {
+   "q": "where are the files a run creates",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/concepts.html",
+    "getting-started/first-day.html",
+    "getting-started/quickstart.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "how do I spend fewer tokens",
+   "pages": [
+    "getting-started/first-day.html",
+    "reference/commands.html",
+    "getting-started/install.html",
+    "governance/models.html"
+   ]
+  },
+  {
+   "q": "can my whole team use it",
+   "pages": [
+    "getting-started/install.html",
+    "playbooks/team.html",
+    "reference/faq.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "what is the audit chain",
+   "pages": [
+    "reference/glossary.html",
+    "getting-started/concepts.html",
+    "reference/harness.html",
+    "governance/safety.html"
+   ]
+  },
+  {
+   "q": "how do I learn it at my own pace",
+   "pages": [
+    "getting-started/learning-path.html",
+    "getting-started/classes.html"
+   ]
+  },
+  {
+   "q": "setup faild with an error",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/quickstart.html",
+    "getting-started/install.html",
+    "index.html#check-that-it-is-ready"
+   ]
+  },
+  {
+   "q": "which starter should I choose for dotnet",
+   "pages": [
+    "reference/starters.html",
+    "playbooks/agent-from-starter.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "what does the guard block",
+   "pages": [
+    "getting-started/concepts.html",
+    "reference/harness.html",
+    "governance/safety.html",
+    "reference/glossary.html",
+    "getting-started/classes.html"
+   ]
+  },
+  {
+   "q": "how was the real run tested",
+   "pages": [
+    "index.html#a-real-run-step-by-step",
+    "index.html",
+    "videos.html",
+    "playbooks/vectorless-live-build.html",
+    "playbooks/test-lifecycle.html"
+   ]
+  },
+  {
+   "q": "how do I upload the zip",
+   "pages": [
+    "index.html#download",
+    "index.html#put-the-studio-into-claude",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "what is a playbook",
+   "pages": [
+    "reference/glossary.html",
+    "index.html",
+    "getting-started/learning-path.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "how do I demo this to a client",
+   "pages": [
+    "playbooks/prospect-demo.html",
+    "playbooks/live-session.html",
+    "playbooks/fullstack-demo.html",
+    "reference/commands.html",
+    "reference/lanes.html",
+    "playbooks/bid.html"
+   ]
+  }
+ ],
+ "outside": [
+  "what is the population of India",
+  "how do I change a car tyre",
+  "who invented the telephone",
+  "what is python",
+  "write an essay on climate change",
+  "what is the exchange rate of the dollar",
+  "suggest a movie to watch",
+  "how do I fix my printer",
+  "what is jira",
+  "explain the theory of relativity",
+  "what is 144 divided by 12",
+  "how many days until christmas",
+  "tell me about anthropic",
+  "what is react",
+  "who is the best cricketer",
+  "translate good morning to hindi"
+ ],
+ "talk": [
+  {
+   "q": "hi",
+   "kind": "hello"
+  },
+  {
+   "q": "hello!",
+   "kind": "hello"
+  },
+  {
+   "q": "thanks, that helped",
+   "kind": "thanks"
+  },
+  {
+   "q": "goodbye",
+   "kind": "bye"
+  },
+  {
+   "q": "what are you",
+   "kind": "about"
+  },
+  {
+   "q": "are you an ai",
+   "kind": "kind"
+  },
+  {
+   "q": "namaste",
+   "kind": "hello"
+  },
+  {
+   "q": "ok thanks",
+   "kind": "thanks"
+  }
+ ]
+}

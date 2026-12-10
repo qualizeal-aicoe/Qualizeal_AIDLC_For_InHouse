@@ -1,0 +1,482 @@
+{
+ "answers": [
+  {
+   "q": "How do I set up AI-DLC in my Claude?",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/install.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "how to install",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/install.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "I am new here, where do I begin?",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/learning-path.html",
+    "index.html",
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "What command do I run to install it on Windows?",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "how can i tell the installation worked",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/install.html",
+    "reference/troubleshooting.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "what does the doctor check",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/install.html",
+    "reference/troubleshooting.html",
+    "reference/glossary.html"
+   ]
+  },
+  {
+   "q": "What do I do right after the setup?",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/first-day.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "Can I install it from the Claude app without a terminal?",
+   "pages": [
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "how do I add the marketplace",
+   "pages": [
+    "getting-started/install.html",
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "Do I need admin rights or a GPU?",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/install.html",
+    "getting-started/quickstart.html"
+   ]
+  },
+  {
+   "q": "what are the prerequisites",
+   "pages": [
+    "getting-started/install.html",
+    "getting-started/quickstart.html"
+   ]
+  },
+  {
+   "q": "How do I upgrade to the latest release?",
+   "pages": [
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "how to uninstall the studio",
+   "pages": [
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "roll it out for the whole organisation",
+   "pages": [
+    "getting-started/install.html",
+    "playbooks/team.html"
+   ]
+  },
+  {
+   "q": "What is AI-DLC?",
+   "pages": [
+    "reference/glossary.html",
+    "index.html",
+    "getting-started/concepts.html",
+    "getting-started/learning-path.html"
+   ]
+  },
+  {
+   "q": "what does aidlc stand for",
+   "pages": [
+    "reference/glossary.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "How does the Studio work?",
+   "pages": [
+    "getting-started/concepts.html",
+    "getting-started/first-day.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "what is a lane",
+   "pages": [
+    "getting-started/concepts.html",
+    "reference/glossary.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "What is a gate?",
+   "pages": [
+    "getting-started/first-day.html",
+    "reference/glossary.html",
+    "getting-started/concepts.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "when will Claude ask me to approve something",
+   "pages": [
+    "getting-started/first-day.html",
+    "getting-started/install.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "what is the guard",
+   "pages": [
+    "getting-started/concepts.html",
+    "reference/glossary.html",
+    "reference/harness.html",
+    "governance/safety.html"
+   ]
+  },
+  {
+   "q": "how are my API keys protected",
+   "pages": [
+    "getting-started/concepts.html",
+    "governance/safety.html",
+    "reference/harness.html",
+    "reference/faq.html",
+    "reference/glossary.html"
+   ]
+  },
+  {
+   "q": "Does it send our source code to anyone?",
+   "pages": [
+    "reference/faq.html",
+    "governance/safety.html"
+   ]
+  },
+  {
+   "q": "is our data kept private",
+   "pages": [
+    "reference/faq.html",
+    "governance/safety.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "Which Claude plan do I need?",
+   "pages": [
+    "reference/faq.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "which command should I use for a Jira story",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "reference/lanes.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "take a ticket to a pull request",
+   "pages": [
+    "playbooks/story-to-pr.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "how do I design test cases for a story",
+   "pages": [
+    "playbooks/test-lifecycle.html",
+    "reference/lanes.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "I want to build a chatbot that answers from our documents",
+   "pages": [
+    "playbooks/knowledge-assistant.html",
+    "playbooks/vectorless-live-build.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "how do I build an agent",
+   "pages": [
+    "playbooks/agent-from-starter.html",
+    "reference/starters.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "which starters are there",
+   "pages": [
+    "reference/starters.html",
+    "playbooks/agent-from-starter.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "I have to give a live demo next week",
+   "pages": [
+    "playbooks/live-session.html",
+    "playbooks/prospect-demo.html",
+    "playbooks/fullstack-demo.html"
+   ]
+  },
+  {
+   "q": "help me answer an RFP",
+   "pages": [
+    "playbooks/bid.html",
+    "reference/lanes.html"
+   ]
+  },
+  {
+   "q": "what kinds of work can it do",
+   "pages": [
+    "reference/lanes.html",
+    "index.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "show me all the commands",
+   "pages": [
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "the install failed, what now",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/install.html",
+    "getting-started/quickstart.html"
+   ]
+  },
+  {
+   "q": "every tool call is blocked",
+   "pages": [
+    "reference/troubleshooting.html"
+   ]
+  },
+  {
+   "q": "It's not working",
+   "pages": [
+    "reference/troubleshooting.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "how can I spend fewer tokens",
+   "pages": [
+    "getting-started/first-day.html"
+   ]
+  },
+  {
+   "q": "Is it better than using plain Claude?",
+   "pages": [
+    "governance/with-without.html"
+   ]
+  },
+  {
+   "q": "how is this different from AWS AI-DLC",
+   "pages": [
+    "governance/comparison.html"
+   ]
+  },
+  {
+   "q": "which model does it pick",
+   "pages": [
+    "governance/models.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "is there a video of a real run",
+   "pages": [
+    "videos.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "what changed in the latest version",
+   "pages": [
+    "releases.html",
+    "index.html"
+   ]
+  },
+  {
+   "q": "does it work with Cursor or Copilot",
+   "pages": [
+    "reference/other-tools.html"
+   ]
+  },
+  {
+   "q": "what is the audit chain",
+   "pages": [
+    "reference/glossary.html",
+    "getting-started/concepts.html",
+    "reference/harness.html"
+   ]
+  },
+  {
+   "q": "what is a starter",
+   "pages": [
+    "reference/glossary.html",
+    "getting-started/concepts.html",
+    "reference/starters.html"
+   ]
+  },
+  {
+   "q": "where are my results saved",
+   "pages": [
+    "getting-started/concepts.html",
+    "getting-started/first-day.html",
+    "reference/glossary.html",
+    "reference/lanes.html",
+    "reference/faq.html"
+   ]
+  },
+  {
+   "q": "how do i lern the studio step by step",
+   "pages": [
+    "getting-started/learning-path.html",
+    "getting-started/classes.html"
+   ]
+  },
+  {
+   "q": "instal on mac",
+   "pages": [
+    "getting-started/quickstart.html",
+    "getting-started/install.html"
+   ]
+  },
+  {
+   "q": "what is the report card",
+   "pages": [
+    "getting-started/first-day.html",
+    "reference/glossary.html",
+    "getting-started/concepts.html"
+   ]
+  },
+  {
+   "q": "how do evals work",
+   "pages": [
+    "governance/evals.html",
+    "playbooks/evals.html",
+    "reference/glossary.html",
+    "reference/lanes.html"
+   ]
+  }
+ ],
+ "outside": [
+  "What is the capital of France?",
+  "what's the weather in Hyderabad today",
+  "who won the cricket match yesterday",
+  "tell me a joke",
+  "write a poem about the sea",
+  "how do I cook biryani",
+  "what is 25 times 17",
+  "who is the prime minister of India",
+  "recommend a good movie",
+  "how do I fix my wifi",
+  "what is the stock price of Infosys",
+  "translate good morning to Hindi",
+  "write python code to sort a list",
+  "how do I center a div in CSS",
+  "what is the meaning of life",
+  "best laptop under 1000 dollars",
+  "who founded Microsoft",
+  "how tall is Mount Everest",
+  "explain quantum computing",
+  "what time is it",
+  "book me a flight to Delhi",
+  "what is the salary of an AI architect",
+  "best programming language to learn",
+  "how do I lose weight",
+  "who are you voting for",
+  "what is the population of China",
+  "give me a recipe for pasta",
+  "what is ChatGPT"
+ ],
+ "talk": [
+  {
+   "q": "hi",
+   "kind": "hello"
+  },
+  {
+   "q": "Hello!",
+   "kind": "hello"
+  },
+  {
+   "q": "hey there",
+   "kind": "hello"
+  },
+  {
+   "q": "good morning",
+   "kind": "hello"
+  },
+  {
+   "q": "namaste",
+   "kind": "hello"
+  },
+  {
+   "q": "how are you",
+   "kind": "hello"
+  },
+  {
+   "q": "thanks",
+   "kind": "thanks"
+  },
+  {
+   "q": "thank you so much",
+   "kind": "thanks"
+  },
+  {
+   "q": "bye",
+   "kind": "bye"
+  },
+  {
+   "q": "who are you?",
+   "kind": "about"
+  },
+  {
+   "q": "what can you do",
+   "kind": "about"
+  },
+  {
+   "q": "are you an AI?",
+   "kind": "kind"
+  },
+  {
+   "q": "hi, how do I install it?",
+   "kind": "answer"
+  }
+ ]
+}

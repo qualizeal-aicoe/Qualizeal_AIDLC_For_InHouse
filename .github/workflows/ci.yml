@@ -85,6 +85,7 @@ jobs:
         run: |
           uv pip install --python .venv-ci -r site/requirements.txt
           "$PY" -I -X utf8 site/build.py --out "$RUNNER_TEMP/guide" --check
+          for set in golden heldout heldout-2 heldout-3; do node site/assistant_eval.js "$RUNNER_TEMP/guide" "site/assistant-$set.json"; done
       - name: Guard red-team
         if: always()
         shell: bash
