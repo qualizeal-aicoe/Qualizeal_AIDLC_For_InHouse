@@ -68,7 +68,7 @@ parsed next to the data so Claude works from a small artifact, and every model p
 come with it: releases before 0.13.0 send usage telemetry unless it is switched off, so our templates switch it off
 explicitly, and each model it serves has its own licence, which `qz stack` records before the model is used.
 
-## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.6.1, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0 and 1.14.0
+## Shipped in 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.6.1, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0 and 1.14.1
 
 | Item | What shipped | How it is checked |
 |---|---|---|

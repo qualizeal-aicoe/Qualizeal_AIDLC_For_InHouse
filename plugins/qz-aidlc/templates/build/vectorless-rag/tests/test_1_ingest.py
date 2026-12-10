@@ -44,7 +44,7 @@ def test_text_a_reader_cannot_see_is_never_indexed(project):
 
 def test_hidden_characters_are_removed_and_flagged(project):
     p = project.path("corpus", "path") / "it" / "acceptable-use.md"
-    p.write_text(p.read_text().replace("Limited personal", "Lim​ited personal"))
+    p.write_text(p.read_text(encoding="utf-8").replace("Limited personal", "Lim\u200bited personal"), encoding="utf-8")
     r = ingest.ingest(project)
     doc = next(d for d in r.docs if d.doc_id == "it/acceptable-use.md")
     assert "Limited personal use" in nodes(r, "it/acceptable-use.md")["Personal use"].text

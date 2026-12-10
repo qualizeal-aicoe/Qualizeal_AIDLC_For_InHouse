@@ -3,6 +3,54 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.14.1 · 10 December 2026
+
+A stability release, made after 1.14.0 went out, its checks ran again on the tag, and a real run was taken from a
+Jira epic to a tested pull request. Both RAG kits now pass their first CI run on Windows, two checks that could fail by
+chance no longer do, the notes of 1.14.0 say what turned out to be true, and the guide shows the real run.
+
+### Fixed
+
+- A project made from the vectorless or the hybrid RAG kit failed its first CI run on Windows. One of the kit's tests
+  wrote a hidden character, a zero-width space, to a file without naming an encoding, and Windows' default, cp1252,
+  has no such character. The Studio's own CI did not show it, because it sets `PYTHONUTF8` for every job and a team's
+  CI does not. The test now reads and writes UTF-8 by name. The real run in the guide's videos found it: its first run
+  on Windows was red.
+- The hybrid kit's MCP server, `arag mcp`, read and wrote in the machine's code page. On Windows a character outside
+  ASCII reached the client as the wrong bytes, and one outside cp1252 would have stopped the server. It now reads and
+  writes UTF-8 whatever the code page is, which is what MCP over stdio asks for, and a test in the kit holds it there.
+- The cloud check printed OpenTofu's version with `tofu version | head -1` in a script that sets `pipefail`: when
+  OpenTofu wrote its second line after `head` had gone, the step ended with exit code 141. It failed `cloud (gcp)`
+  once, on the run after 1.14.0's release, while the three other clouds passed, and it passed on its re-run. The
+  script now prints the version whole, and a test fails on a pipe into `head`, or into `grep -q`, `-m` or `-l`, in
+  any CI script that sets `pipefail`.
+- The memory starter's test and the Go starter's go-live test looked for the digits `4111` anywhere in an exported
+  store or an audit log, where a stored time or a hash may hold them. The memory starter's test failed once on a time
+  of 1796885193.341115, with no card number stored. Both now look for the card number itself, with and without its
+  spaces, and the memory starter's test for the phone number likewise.
+
+### Changed
+
+- The Studio's CI no longer hides the Windows fault from itself. The Studio's tests run the vectorless kit's tests a
+  second time with UTF-8 mode off (cp1252 on Windows, ASCII elsewhere), and the starters job runs the hybrid kit's
+  tests the same way.
+- 1.14.0's notes and the README said no release had been signed yet. 1.14.0 is the first signed release: the release
+  workflow published its `SHA256SUMS` and provenance bundle, and both were checked after publishing. The two zips
+  match the list, and `gh attestation verify` passes for each against the published bundle.
+- The guide's videos page shows a real run in four videos, a Jira epic taken to a tested pull request in a Claude
+  chat with a person deciding at each gate, and how the Studio releases itself. They are made from pictures of the
+  real pages, with people's names and photos blurred, and the page says how.
+
+### Limits
+
+- The real-run videos are pictures of pages put in order, not live screen recordings; at this release they have
+  captions and no narration.
+- The other starters still run in the Studio's CI with `PYTHONUTF8` set, so a fault of the same kind in one of them
+  would not show there. Before this release's pull request, the two RAG kits were run on Linux with cp1252 as the
+  default encoding, which stands in for Windows and is not Windows; the pull request's CI runs them on Windows.
+- A check that only sometimes fails shows itself only when it fails: these two were found on the runs after 1.14.0,
+  not before it.
+
 ## 1.14.0 · 26 November 2026
 
 Proof of what was approved, and of what was released. Each gate approval now records a receipt with the SHA-256 of
@@ -47,8 +95,8 @@ ahead; it now shows AWS ahead on two of 22.
 
 ### Limits
 
-- No release has been signed yet: the first is the next one the release workflow publishes on GitHub. The workflow
-  was checked here by its test, not run.
+- When these notes were written no release had been signed, and the workflow had been checked by its test, not run.
+  1.14.0 became the first signed release when the workflow published it: see 1.14.1.
 - A receipt shows which bytes were approved, not who wrote it: the audit chain shows an edit, a deletion or a reorder
   of a line, and a committed receipt's digest refuses an edit that does not recompute it. Who approved is the git
   identity at the approval; who committed a receipt is in git's history. Signed commits make that history stronger.

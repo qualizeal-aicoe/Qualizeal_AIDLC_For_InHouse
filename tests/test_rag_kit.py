@@ -62,6 +62,18 @@ def test_the_full_kit_passes_its_tests_and_its_gate(tmp_path):
     assert gate.returncode == 0 and "40 of 40 golden questions pass" in gate.stdout, gate.stdout
 
 
+def test_the_full_kit_passes_its_tests_where_utf_8_is_not_the_default(tmp_path):
+    """The Studio's CI sets PYTHONUTF8; a team's own CI does not. With UTF-8 mode off Python reads and writes text in
+    the machine's code page: cp1252 on most Windows machines, ASCII in a bare POSIX locale. A project made from the kit
+    at 1.14.0 failed its first Windows run that way, on a hidden character one test wrote to a file."""
+    p = Path(build.new("vectorless-rag", tmp_path / "kb", "KB")["dest"])
+    out = subprocess.run([sys.executable, "-m", "pytest", "-q", "tests"], cwd=p, capture_output=True, text=True, timeout=240,
+                         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0",
+                              "LC_ALL": "C", "LANG": "C"})
+    want = "79 passed" if TESSERACT else "78 passed, 1 skipped"
+    assert out.returncode == 0 and want in out.stdout, out.stdout[-800:] + out.stderr[-800:]
+
+
 def test_staging_rules(tmp_path):
     with pytest.raises(SystemExit):
         build.new("vectorless-rag", tmp_path / "a", "A", stage=9)
