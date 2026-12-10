@@ -173,7 +173,7 @@ def main(argv=None) -> int:
             print(f"Not built: the logo {Path(logo).name} could not be read as an image here. Ask for a PNG of the same logo.")
             return 1
         content["client_logo"] = str(png)
-    forbidden = set(json.loads((work / "internal" / "forbidden.json").read_text())) if (work / "internal" / "forbidden.json").exists() else set()
+    forbidden = set(json.loads((work / "internal" / "forbidden.json").read_text(encoding="utf-8"))) if (work / "internal" / "forbidden.json").exists() else set()
     client_part = re.sub(r"[^A-Za-z0-9]+", "_", content.get("client", "Client")).strip("_")
     name = a.name or f"{client_part}_SOW_{re.sub(r'[^A-Za-z0-9._-]+', '_', content.get('sow_number', 'v1.0'))}"
     out_dir = work / "out"
@@ -229,4 +229,7 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdout, sys.stderr):              # a Windows pipe is cp1252 under -I; the report has ✓, · and quotes
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())

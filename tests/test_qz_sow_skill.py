@@ -42,7 +42,7 @@ def test_the_skill_is_a_command_in_the_studio_and_names_its_rules():
 
 def _run(script, *args, cwd):
     return subprocess.run([sys.executable, "-I", str(cwd / "skill" / "scripts" / script), *args], cwd=cwd,
-                          capture_output=True, text=True, timeout=300)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
 
 
 @pytest.fixture()
