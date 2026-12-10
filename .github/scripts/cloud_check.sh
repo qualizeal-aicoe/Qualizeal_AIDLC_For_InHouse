@@ -39,7 +39,7 @@ if skip checkov; then echo "(skipped)"; else
 fi
 
 echo "== 4. OpenTofu: init, validate and the plan tests, for every starter"
-tofu version | head -1
+tofu version
 first=""
 for st in "${stacks[@]}"; do
   d="$work/$st/cloud/$cloud"
