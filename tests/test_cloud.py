@@ -235,6 +235,20 @@ def test_ci_plans_every_cloud_for_every_starter_and_applies_nothing():
         assert "tofu apply" not in text and "terraform apply" not in text, "the templates are never applied"
 
 
+def test_no_ci_script_cuts_a_pipe_short_under_pipefail():
+    """Under `set -o pipefail`, a reader that stops early (head, grep -q) fails the step whenever the writer is still
+    writing: the writer dies of SIGPIPE and the step exits 141. The v1.14.0 tag run lost cloud (gcp) that way on
+    `tofu version | head -1`, while the other three clouds passed with the same script."""
+    early = re.compile(r"\|\s*(head\b|grep\s+-[A-Za-z]*[qml])")
+    for script in sorted((REPO / ".github" / "scripts").glob("*.sh")):
+        text = script.read_text(encoding="utf-8")
+        if "pipefail" not in text:
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            if not line.lstrip().startswith("#"):
+                assert not early.search(line), f"{script.name}:{n}: {line.strip()}"
+
+
 def test_each_clouds_document_service_carries_dated_parsebench_evidence():
     from qz import cloud as cl
     f = cl.facts()
