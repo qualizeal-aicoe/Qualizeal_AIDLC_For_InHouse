@@ -431,6 +431,19 @@
     "reference/faq.html",
     "index.html"
    ]
+  },
+  {
+   "q": "how do I make a SOW from the RFP response and the defence deck",
+   "pages": [
+    "playbooks/sow.html",
+    "reference/commands.html"
+   ]
+  },
+  {
+   "q": "set up the SOW skill for the SEG team in the Claude app",
+   "pages": [
+    "playbooks/sow.html"
+   ]
   }
  ],
  "outside": [

@@ -136,6 +136,7 @@ comes back.
 | Answer questions from documents | `/qz-aidlc:qz-rag adapt hybrid ./handbook` | An assistant that cites its source and refuses what it must. [Playbook](playbooks/knowledge-assistant.md) |
 | Decide an architecture | `/qz-aidlc:qz-architect` and the problem | Requirements with numbers, scored options, diagrams, a review. [Playbook](playbooks/architecture.md) |
 | Prepare a proposal or answer an RFP | `/qz-aidlc:qz-bid` and the prospect | A deck, answers, a statement of work, pricing kept internal. [Playbook](playbooks/bid.md) |
+| Make a SOW from the RFP response and the deck | `/qz-aidlc:qz-sow`, or "make a SOW" in the Claude app | Every input checked first, everything missing asked in one message, then one checked build. [Playbook](playbooks/sow.md) |
 | Make a pitch, status or architecture deck | `/qz-aidlc:qz-office` and what you need | A deck on the QualiZeal template, in Claude Code or the Claude app. [Playbook](playbooks/office.md) |
 | Write a status mail or minutes | `/qz-aidlc:qz-office` and what you need | A draft shaped for its reader, saved, never sent. [Playbook](playbooks/office.md) |
 | Start each working day with a plan (optional) | `/qz-aidlc:qz-day on` | At 10:00, 11:00 or your own time: meetings and what is waiting on you, from your QualiZeal mail and Teams. Read-only; `off` stops it. [Playbook](playbooks/your-day.md) |
@@ -234,15 +235,15 @@ Each release is signed. [The SHA-256 list](release:sums) lets you check a zip yo
 - **Claim more than was run.** Every starter says what was checked before you got it, and every release lists what
   was run and what was not. [What was run, and what was not](governance/evidence.md) is in this guide.
 
-## New in 1.15.0
+## New in 1.16.0
 
-- **Your day, planned before you start.** Optional: at 10:00, 11:00 or your own time on working days, Claude reads
-  your QualiZeal calendar, mail and Teams and tells you what the day holds and what is waiting on you. It only reads,
-  and `/qz-aidlc:qz-day off` stops it at any time. [Your day](playbooks/your-day.md).
-- **QualiZeal decks in the Claude app too.** Pitch, project status and architecture plan decks, on the company
-  template, now in the app's chat as well as in Claude Code. [Decks, plans and status](playbooks/office.md).
-- **QualiZeal accounts only.** Setup, the check and the guard refuse personal accounts such as Gmail, with no
-  exceptions. [Install, in depth](getting-started/install.md#qualizeal-accounts-only).
+- **A SOW in one ask.** Attach the RFP response and the defence deck and say "make a SOW". The Studio reads both
+  files first and asks for everything missing in one message, the client's logo included, then builds the SOW once
+  on the company template and checks it. [A SOW in one ask](playbooks/sow.md).
+- **For teams on the Claude app.** The same workflow is a skill a Team owner adds for everyone; it reads the team's
+  standards from a shared Project before asking anything. Every release carries it as `qz-sow-skill-<version>.zip`.
+- **A sample bid to try first.** Kestrel Freight, an invented client with invented people and figures, comes with
+  the skill.
 
 Every earlier release is in [Releases and what is next](releases.md).
 

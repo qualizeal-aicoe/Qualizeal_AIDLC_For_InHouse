@@ -138,7 +138,7 @@ def test_context_footprint_stays_inside_its_budget():
     use = footprint.on_use()
     assert use["conductor"] < 1300 and max(use["lanes"].values()) < 1100
     shortcuts = [d for d in (PLUG / "skills").iterdir() if "disable-model-invocation: true" in (d / "SKILL.md").read_text(encoding="utf-8")]
-    assert len(shortcuts) == 26 and full["skills_listed"] == 42 - len(shortcuts)          # +1 in 1.15.0: the daily plan, found by "plan my day"
+    assert len(shortcuts) == 27 and full["skills_listed"] == 43 - len(shortcuts)          # +1 in 1.16.0: the SOW workflow, a command only
 
 
 def test_large_results_are_counted_and_nudged_once(tmp_path):

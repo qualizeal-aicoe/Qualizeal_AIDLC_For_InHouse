@@ -1,6 +1,6 @@
 # QualiZeal AI-DLC Studio · quick guide
 
-Version 1.15.0. Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE).
+Version 1.16.0. Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE).
 
 AI-DLC is the AI-Driven Development Life Cycle. The Studio is two Claude Code plugins: `qz-aidlc` (the lanes, tools and harness) and `qz-console` (a live map of the run, desktop only). Inside Claude, `/qz-aidlc:qz-help` shows any section of this page.
 
@@ -69,6 +69,7 @@ Type a command, then one line saying what you need. Every command starts a run, 
 | A prospect demo | `/qz-aidlc:qz-demo ops dashboard for a logistics prospect` | Demo from a starter, visual check, one-file bundle, recorded walkthrough |
 | A deck | `/qz-aidlc:qz-deck CIO, approve a 6-week pilot, 20 minutes` | Storyline, built deck, story and build review, the hard questions to expect |
 | A proposal | `/qz-aidlc:qz-bid` with the RFP (request for proposal) or brief | Answers, staffing plan, pricing, SOW (statement of work), deck. Rates never appear |
+| A SOW from a proposal and a deck | `/qz-aidlc:qz-sow` with the RFP response and the defence deck | Checks every input first and asks for all that is missing in one message (logo, MSA date, conflicts); then one build on the SOW template, checked. Rates never appear |
 | A deck for a reader | `/qz-aidlc:qz-office status deck for Thursday's steering committee` | One of five decks (technical architecture, architecture with estimate, demo, pitch, status) built from the plan and status; gaps marked; no rates in a client deck |
 | A plan or status workbook | `/qz-aidlc:qz-office plan workbook for Refund Portal` | WBS, Gantt, team, RAID, status and burndown sheets, within 13 weeks and 6 people; bigger work becomes phases |
 | A status mail or minutes | `/qz-aidlc:qz-office status mail to the delivery head` | A draft shaped for its reader (lead to CEO, or the client), saved as .md and .eml; never sent |

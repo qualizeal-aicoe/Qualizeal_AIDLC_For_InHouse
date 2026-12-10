@@ -2,7 +2,7 @@
 
   build_release.py version              the plugin's version, from plugins/qz-aidlc/.claude-plugin/plugin.json
   build_release.py notes VERSION FILE   that version's section of CHANGELOG.md, written to FILE (fails if missing)
-  build_release.py build DIR            qz-aidlc-<version>.zip and qz-console-<version>.zip, written to DIR
+  build_release.py build DIR            qz-aidlc-<version>.zip, qz-console-<version>.zip and qz-sow-skill-<version>.zip, written to DIR
   build_release.py sums DIR             SHA256SUMS in DIR: one line per zip, as `sha256sum -c` reads it, which is also
                                         the list the release's build provenance is made for
 
@@ -58,6 +58,31 @@ def _pack(root: Path, out: Path) -> list[str]:
     return names
 
 
+def app_skill_md(text: str) -> str:
+    """The qz-sow skill's SKILL.md as the Claude app takes it: Claude starts it when someone asks for a SOW. In the
+    Studio it is a command only (its description stays out of the always-loaded context)."""
+    out = text.replace("disable-model-invocation: true\n", "").replace("For: $ARGUMENTS\n\n", "")
+    out = out.replace("Scripts are in `${CLAUDE_SKILL_DIR}/scripts` (in the Claude app: this skill's\n`scripts` folder); run them with Python 3.",
+                      "Scripts are in this skill's `scripts` folder (in Claude Code: `${CLAUDE_SKILL_DIR}/scripts`); run them with Python 3.")
+    assert "disable-model-invocation" not in out and "$ARGUMENTS" not in out, "the skill's SKILL.md changed: update app_skill_md"
+    return out
+
+
+def build_skill(src: Path, out: Path) -> list[str]:
+    """qz-sow as one zip for Customize > Skills (or an owner's Organization settings > Plugins & skills): the
+    skill's folder at the zip's root."""
+    names = []
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as z:
+        for p in _files(src):
+            arc = "qz-sow/" + p.relative_to(src).as_posix()
+            if arc == "qz-sow/SKILL.md":
+                z.writestr(arc, app_skill_md(p.read_text(encoding="utf-8")))
+            else:
+                z.write(p, arc)
+            names.append(arc)
+    return names
+
+
 def build(dest: Path) -> list[Path]:
     dest.mkdir(parents=True, exist_ok=True)
     ver, cver = version(), version("qz-console")
@@ -85,9 +110,13 @@ def build(dest: Path) -> list[Path]:
         assert [n for n in names if n.startswith("workspace-kit/.qz/")] == ["workspace-kit/.qz/config.json"]
         con = dest / f"qz-console-{cver}.zip"
         _pack(tmp / "plugins" / "qz-console", con)
+        sk = dest / f"qz-sow-skill-{ver}.zip"
+        sk_names = build_skill(plug / "skills" / "qz-sow", sk)
+        assert "qz-sow/SKILL.md" in sk_names and "qz-sow/scripts/prep.py" in sk_names
         print(f"{out.name}: {len(names)} files, MANIFEST.sha256 verified ({check['files']} files)")
         print(f"{con.name}: built")
-        return [out, con]
+        print(f"{sk.name}: {len(sk_names)} files")
+        return [out, con, sk]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

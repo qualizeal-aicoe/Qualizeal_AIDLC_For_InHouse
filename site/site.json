@@ -104,6 +104,11 @@
           "nav": "A proposal and its pricing"
         },
         {
+          "file": "playbooks/sow.md",
+          "nav": "A SOW in one ask",
+          "description": "A SOW from a proposal and its deck: every input checked first, everything missing asked in one message, then one checked build."
+        },
+        {
           "file": "playbooks/office.md",
           "nav": "Decks, plans and status"
         },

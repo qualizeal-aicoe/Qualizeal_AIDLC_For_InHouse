@@ -1,0 +1,34 @@
+{
+  "client": "Kestrel Freight Inc.",
+  "msa_date": "March 3, 2025",
+  "standards": "default",
+  "escalation": [
+    {
+      "level": "Level I",
+      "name": "Maya Rao",
+      "designation": "Delivery Head",
+      "contact": "maya.rao@qualizeal.com\n+1 555 0100"
+    },
+    {
+      "level": "Level II",
+      "name": "Daniel Ortiz",
+      "designation": "Client Partner",
+      "contact": "daniel.ortiz@qualizeal.com\n+1 555 0101"
+    },
+    {
+      "level": "Level III",
+      "name": "Priya Nair",
+      "designation": "Business Unit Head",
+      "contact": "To be confirmed"
+    }
+  ],
+  "decisions": {
+    "run-managed-operations": "the deck's $2,000 a month, as agreed in the defence"
+  },
+  "from": {
+    "escalation": "the deck, slide 6; contacts from the person",
+    "msa_date": "the person",
+    "standards": "the person: use the template's"
+  },
+  "logo": "examples/kestrel/kestrel-logo.png"
+}

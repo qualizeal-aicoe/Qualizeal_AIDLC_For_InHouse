@@ -4,6 +4,9 @@ The Bid lane drafts proposal decks, RFP or discovery answers, a SOW and pricing 
 drafts and a solution architect designs, so the conversation stays on decisions. Internal cost, pay rates and margin
 never reach a client document: the builders check every client file before it leaves.
 
+!!! tip "Only a SOW, from the RFP response and the defence deck?"
+    Use [A SOW in one ask](sow.md): it checks both files, asks for everything missing in one message, then builds once.
+
 ```text
 /qz-aidlc:qz-bid Northwind, RFP for an agentic customer-support platform, due Friday
 ```

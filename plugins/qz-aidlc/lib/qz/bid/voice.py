@@ -10,7 +10,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from ..guard import scan_secrets
+try:
+    from ..guard import scan_secrets
+except ImportError:                    # the qz-sow skill's copy runs on its own, with the policy's patterns beside it
+    from secret_scan import scan_secrets
 
 INTERNAL = re.compile(r"\b(pay\s*rate|cost\s*(per|/)\s*hour|cost\s*rate|gross\s*margin|net\s*margin|margin\s*%|\bCPC\b|on[-\s]?margin|internal\s+cost)\b", re.I)
 RATE_CARD = re.compile(r"\b(?:standard\s+)?rate[\s-]*cards?\b", re.I)

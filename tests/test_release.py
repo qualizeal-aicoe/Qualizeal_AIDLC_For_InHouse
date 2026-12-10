@@ -65,7 +65,7 @@ def test_manifests_parse():
 
 def test_skills_and_agents():
     skills = list((PLUG / "skills").glob("*/SKILL.md"))
-    assert len(skills) == 42                                                     # +1 in 1.15.0: the daily plan
+    assert len(skills) == 43                                                     # +1 in 1.16.0: the SOW workflow
     for s in skills:
         fm = frontmatter(s)
         assert fm.get("description") and len(fm["description"]) < 400, s
@@ -174,6 +174,13 @@ def test_a_release_builds_from_the_repository_with_its_own_notes(tmp_path):
     assert not [n for n in names if "__pycache__" in n or n.endswith((".pyc", ".env")) or n.startswith(("docs/internal/", ".qz/"))]
     assert (tmp_path / "dist" / "qz-console-{}.zip".format(json.loads(
         (REPO / "plugins" / "qz-console" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"])).is_file()
+    with zipfile.ZipFile(tmp_path / "dist" / f"qz-sow-skill-{ver}.zip") as z:      # the SOW skill for the Claude app
+        sk = z.namelist()
+        md = z.read("qz-sow/SKILL.md").decode("utf-8")
+    assert {"qz-sow/SKILL.md", "qz-sow/scripts/prep.py", "qz-sow/scripts/build.py", "qz-sow/assets/QZ_SOW_Template.docx",
+            "qz-sow/examples/kestrel/Kestrel_RFP_Response.docx"} <= set(sk)
+    assert "disable-model-invocation" not in md and md.startswith("---\nname: qz-sow\n")
+    assert not [n for n in sk if "__pycache__" in n or n.endswith(".pyc")]
 
 
 def test_releases_and_tidying_run_by_themselves_and_only_after_the_checks():
