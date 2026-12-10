@@ -355,6 +355,17 @@ def use_studio_packages() -> None:
         site.addsitedir(str(site_dir))
 
 
+def check_accounts(rep: Report, proj: Path) -> None:
+    """QualiZeal accounts only: the Claude account and git's e-mail (identity.py). No exception switch."""
+    from . import guard, identity
+    try:
+        p = guard.load_policy()
+    except Exception:  # noqa: BLE001 - the guard line above already says when the policy cannot be read
+        p = {}
+    for level, what, fix_ in identity.report(p, proj):
+        rep.add(level, what, fix_)
+
+
 def run(proj: Path, do_fix: bool = False, json_out: str | None = None, ci: bool = False, repo: str = REPO) -> int:
     rep = Report()
     try:
@@ -370,6 +381,8 @@ def run(proj: Path, do_fix: bool = False, json_out: str | None = None, ci: bool 
         check_network(rep)
     missing = check_packages(rep)
     check_tools(rep, proj)
+    if not ci:                                 # a CI runner is not a person: it has no account to check
+        check_accounts(rep, proj)
     check_harness(rep, proj, ci)
     from . import env
     d = env.describe(proj)

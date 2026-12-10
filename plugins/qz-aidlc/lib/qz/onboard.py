@@ -104,9 +104,20 @@ def detect() -> dict:
         "workspace": str(core.root()), "workspace_exists": core.root().is_dir(), "projects": len(core.projects()),
         "managed_settings": next((p for s, p in MANAGED.items() if s == platform.system() and Path(p).is_file()), ""),
         "plugin": _plugin_version(), "github": {"login": _gh_login() or (info.get("github") or {}).get("login", "")},
+        "accounts": _accounts(),
     }
     write_json(qz_home() / "setup.json", {**info, **d})
     return d
+
+
+def _accounts() -> list[dict]:
+    """QualiZeal accounts only (identity.py): what is wrong, if anything, with the Claude account or git's e-mail."""
+    from . import guard, identity
+    try:
+        rows = identity.report(guard.load_policy())
+    except Exception:  # noqa: BLE001 - the doctor says when the policy cannot be read
+        return []
+    return [{"level": lv, "what": w, "fix": fx} for lv, w, fx in rows if lv == "FAIL"]
 
 
 def _plugin_version() -> str:
@@ -117,7 +128,9 @@ def _plugin_version() -> str:
 
 
 def advice(d: dict) -> list[str]:
-    tips = []
+    tips = [f"STOP: {a['what']}. Fix: {a['fix']}. The Studio is set up only for QualiZeal accounts." for a in d.get("accounts", [])]
+    if tips:
+        return tips
     if d["surface"] == "cloud":
         tips.append("This is a cloud session: the status line does not run here, so routing reads the context and the stage budgets, "
                     "and results are copied to the person's computer at each stage.")
@@ -196,6 +209,13 @@ def statusline(yes: bool = False, replace: bool = False) -> str:
 
 
 # ---------------------------------------------------------------- the organisation pack
+# QualiZeal accounts only: personal mail and calendar connectors are removed from Claude Code for everyone. A managed
+# deny cannot be overridden by a person's own settings. Connectors Claude Code fetches from claude.ai are named
+# mcp__claude_ai_<server>__<tool>; the globs also catch a Gmail server someone adds by hand.
+PERSONAL_MAIL_DENY = ["mcp__claude_ai_Gmail__*", "mcp__claude_ai_Google_Calendar__*", "mcp__*Gmail*", "mcp__*gmail*",
+                      "mcp__*Google_Calendar*", "mcp__*google_calendar*"]
+
+
 def managed_settings(repo: str = MARKETPLACE, plan: str | None = None, default: str = "sonnet", fable: bool = False) -> dict:
     models = [default] + [m for m in ("sonnet", "opus", "haiku") if m != default] + (["fable"] if fable else [])
     d = {
@@ -211,7 +231,8 @@ def managed_settings(repo: str = MARKETPLACE, plan: str | None = None, default: 
             "deny": ["Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.qz-env)",
                      "Read(**/*Pricing*Work*Sheet*.xls*)", "Read(**/.qz/internal/**)",
                      "Edit(**/.qz/audit/**)", "Edit(**/.qz/runs/**)", "Edit(**/.qz/outputs/**)",
-                     "Write(**/.qz/audit/**)", "Write(**/.qz/runs/**)", "Write(**/.qz/outputs/**)"],
+                     "Write(**/.qz/audit/**)", "Write(**/.qz/runs/**)", "Write(**/.qz/outputs/**)",
+                     *PERSONAL_MAIL_DENY],
         },
     }
     if not fable:
@@ -248,13 +269,26 @@ What it sets:
 - {'Fable is allowed. It is billed differently (usage credits on Pro, a separate weekly cap on Max and Ultra); watch the spend.' if 'fable' in ms['availableModels'] else 'Fable is not allowed (`deniedModels`). Add it only after deciding who pays for it: it is billed to usage credits on Pro and has a separate weekly cap on Max and Ultra.'}
 - Effort is capped at high (`maxEffortLevel`); people can still choose low or medium.
 - The marketplace is known and both plugins are on; secrets, keys and internal pricing cannot be read; run records cannot be edited.
+- QualiZeal accounts only: Gmail and Google Calendar connector tools are denied in Claude Code, and a managed deny
+  cannot be overridden by anyone's own settings.
 {('- `QZ_PLAN=' + plan + '` tells the router which plan this is. Team and Enterprise plans do not report usage limits to Claude Code, so the router goes by the task, the context and the stage budgets.') if plan else ''}
 
-## 4. Check it
+## 4. Accounts: QualiZeal only
+The Studio refuses personal accounts in its own steps (setup, the doctor, the guard, the daily plan), but in the
+Claude app's chat that refusal is an instruction to Claude, not a lock. The locks are these settings:
+- **Claude, Organization settings > Connectors:** keep **Gmail** and **Google Calendar** off for the organisation,
+  and add **Microsoft 365**. People then connect their own QualiZeal Microsoft account for mail, calendar and Teams.
+- **Microsoft Entra:** a Global Administrator grants the one-time consent for *M365 MCP Server for Claude*. Leave its
+  write permissions off unless a team needs Claude to send: the daily plan only reads.
+- **GitHub, QualiZeal's organisations:** members only, and *Allow forking of private repositories* off, so company
+  code cannot be copied to a personal account. The Studio cannot tell a personal GitHub account from a QualiZeal
+  one (both are user accounts), so this setting is the control.
+
+## 5. Check it
 Ask one person to run `/qz-aidlc:qz-setup` in Claude Code. The first line names the plan, how they are signed in
 and whether the usage reading is on; `/status` shows the managed source in its Setting sources line.
 
-## 5. People on their own plan (Pro, Max, Ultra)
+## 6. People on their own plan (Pro, Max, Ultra)
 No admin step: in Claude, Customize > Plugins > Add marketplace `{repo}`, then install qz-aidlc and qz-console.
 On a laptop with Claude Code, the setup script in the repository's `setup/` folder does the same in one step.
 Then `/qz-aidlc:qz-setup` turns on the usage reading with their agreement.

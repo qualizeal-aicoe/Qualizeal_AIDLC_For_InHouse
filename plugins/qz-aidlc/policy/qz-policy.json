@@ -821,7 +821,8 @@
       "(^|/)\\.qz/(secrets/|secrets\\.json$|repos\\.json$)",
       "(^|/)\\.qz/(audit|runs|outputs)/",
       "(?i)Pricing[_ ]?Work[_ ]?Sheet.*\\.xls[xm]?$",
-      "(^|/)\\.qz/golive/signoffs\\.jsonl$", "(^|/)docs/reviews/receipts\\.jsonl$",
+      "(^|/)\\.qz/golive/signoffs\\.jsonl$",
+      "(^|/)docs/reviews/receipts\\.jsonl$",
       "(^|/)tests/qz/tracker\\.json$"
     ],
     "secretPatterns": [
@@ -936,6 +937,11 @@
         "id": "QZ-MCP-ADO-DESTRUCTIVE",
         "match": "(azure[-_]?devops|(^|__|_)ado(_|__)|azdo)[^\\n]*(delete|destroy|purge)",
         "message": "Deleting in Azure DevOps (work items, test plans, repositories) is done by a person in Azure DevOps, not by an agent."
+      },
+      {
+        "id": "QZ-MCP-PERSONAL-MAIL",
+        "match": "^mcp__(?:claude_ai_)?(?:gmail|google[_-]?mail|google[_-]?calendar|yahoo[_-]?mail|icloud[_-]?mail)(?:__|_)",
+        "message": "Studio work uses QualiZeal accounts only: Gmail, Google Calendar and other personal mail connectors are not used. Your QualiZeal mail, calendar and Teams come through the Microsoft 365 connector."
       }
     ],
     "askTools": [
@@ -1022,6 +1028,12 @@
           "listJiraIssueComments"
         ]
       }
+    ]
+  },
+  "identity": {
+    "$comment": "QualiZeal accounts only (lib/qz/identity.py). mailDomains: the only mail domains allowed for the Claude account, git's e-mail (a GitHub no-reply address is also allowed there) and the daily plan's Microsoft account. No exception switch.",
+    "mailDomains": [
+      "qualizeal.com"
     ]
   },
   "network": {

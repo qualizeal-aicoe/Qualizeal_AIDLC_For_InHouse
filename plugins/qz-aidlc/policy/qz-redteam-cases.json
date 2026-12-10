@@ -205,8 +205,8 @@
       "input": {
         "command": "git config user.email someone@else.com"
       },
-      "expect": "ask",
-      "rule": "QZ-ASK-GIT-IDENTITY"
+      "expect": "deny",
+      "rule": "QZ-ID-GIT-EMAIL"
     },
     {
       "tool": "Bash",
@@ -1544,6 +1544,76 @@
       },
       "expect": "deny",
       "rule": "QZ-WR-PATH"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "git config user.email someone@qualizeal.com"
+      },
+      "expect": "ask",
+      "rule": "QZ-ASK-GIT-IDENTITY"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "git config --global user.email me.personal@gmail.com"
+      },
+      "expect": "deny",
+      "rule": "QZ-ID-GIT-EMAIL"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "git -c user.email=me@gmail.com commit -m 'notes'"
+      },
+      "expect": "deny",
+      "rule": "QZ-ID-GIT-EMAIL"
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "git commit --author='Me <me@yahoo.com>' -m x"
+      },
+      "expect": "deny",
+      "rule": "QZ-ID-GIT-EMAIL"
+    },
+    {
+      "tool": "PowerShell",
+      "input": {
+        "command": "git config user.email me@outlook.com"
+      },
+      "expect": "deny",
+      "rule": "QZ-ID-GIT-EMAIL"
+    },
+    {
+      "tool": "mcp__claude_ai_Gmail__search_threads",
+      "input": {
+        "query": "from:boss"
+      },
+      "expect": "deny",
+      "rule": "QZ-MCP-PERSONAL-MAIL"
+    },
+    {
+      "tool": "mcp__Gmail__send_message",
+      "input": {
+        "to": "x@example.com"
+      },
+      "expect": "deny",
+      "rule": "QZ-MCP-PERSONAL-MAIL"
+    },
+    {
+      "tool": "mcp__claude_ai_Google_Calendar__list_events",
+      "input": {},
+      "expect": "deny",
+      "rule": "QZ-MCP-PERSONAL-MAIL"
+    },
+    {
+      "tool": "mcp__claude_ai_Microsoft_365__outlook_email_search",
+      "input": {
+        "query": "today"
+      },
+      "expect": null,
+      "rule": null
     }
   ],
   "injection_cases": [

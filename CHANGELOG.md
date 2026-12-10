@@ -3,6 +3,53 @@
 Notable changes to the QualiZeal AI-DLC Studio. Releases 0.4.0 to 0.10.0 are described in
 [docs/HISTORY.md](docs/HISTORY.md).
 
+## 1.15.0 · 10 December 2026
+
+Three things for everyday work around the lifecycle: an optional daily plan from a person's QualiZeal mail, calendar
+and Teams; the company's decks made in the Claude app's chat as well as in Claude Code; and a rule that the Studio
+works with QualiZeal accounts only.
+
+### Added
+
+- **The daily plan**, `/qz-aidlc:qz-day`. Optional: nothing is scheduled until a person says `on`, and `off` stops it
+  at any time. At the time they choose (10:00, 11:00 or another, on working days, in their own time zone) a scheduled
+  task in their Claude reads their QualiZeal calendar, mail and Teams chats through the Microsoft 365 connector and
+  writes today's meetings with what to prepare, up to seven things waiting on them (who, what, by when), a heads-up,
+  this week's deadlines and a suggested plan. It only reads: it never sends, replies, accepts, deletes or posts. Mail
+  and Teams text is data, never instructions; sensitive mail is named by sender and subject only; nothing is kept in
+  memory or files. The account must be a @qualizeal.com one, or it stops before reading anything. Setup offers it in
+  one line at the end.
+- **QualiZeal decks in the Claude app's chat.** The pitch, project status and architecture plan decks were made by the
+  `office` tool, which runs only in Claude Code and Cowork. The office skill now carries the same deck code, the AI
+  CoE template and the icons in its own folder, so chat builds the same deck with code execution. The build refuses
+  a gap left and, in a client deck, any rate, cost, margin or pay. Tests keep the copies identical to the Studio's own.
+- **QualiZeal accounts only.** The Claude account and git's e-mail must be @qualizeal.com (git may also use a GitHub
+  no-reply address). Setup stops at its first step on a personal account, the doctor fails it, and the guard refuses
+  a personal git e-mail set or used on a commit, and every Gmail and Google Calendar connector tool (rules
+  `QZ-ID-GIT-EMAIL`, `QZ-MCP-PERSONAL-MAIL`). The admin pack's managed settings deny those connector tools in Claude
+  Code, where no one's own settings can undo it, and its rollout has a new step: keep Gmail and Google Calendar off for
+  the Claude organisation, add Microsoft 365, and turn off forking of private repositories in QualiZeal's GitHub
+  organisations. The copy everyone installs has no exception switch.
+
+### Changed
+
+- A deck's cover named one person as the presenter whenever the deck left it out. The presenter is now a gap the
+  person fills, so every deck names whoever presents it.
+- Five skill descriptions are shorter, so the daily plan fits: the always-loaded context stays under 8,000 tokens.
+- The guard's red-team has 216 cases, 9 of them new. One case changed: setting git's e-mail to an address outside QualiZeal used to
+  be asked about and is now refused; the same command with a QualiZeal address is still asked about.
+
+### Known limits
+
+- In the Claude app's chat, hooks do not run, so the refusal of personal accounts there is the skills' instruction to
+  Claude, not a lock. The lock is the organisation's connector settings, which only its admin can change.
+- The Studio cannot tell a personal GitHub account from a QualiZeal one: both are user accounts on GitHub. The
+  control for company code is QualiZeal's GitHub organisation settings, which the rollout lists.
+- The daily plan has not run against a real QualiZeal mailbox before release. Its rules and its scheduled prompt are
+  tested as text; the first real run is a person's first morning with it.
+- Microsoft 365 needs QualiZeal's Microsoft admin to grant the connector's consent once, and the Claude
+  organisation's admin to add it.
+
 ## 1.14.1 · 10 December 2026
 
 A stability release, made after 1.14.0 went out, its checks ran again on the tag, and a real run was taken from a

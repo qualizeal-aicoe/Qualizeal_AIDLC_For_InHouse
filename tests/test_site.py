@@ -69,12 +69,17 @@ def test_the_guide_builds_strictly(tmp_path):
     index = (out / "index.html").read_text(encoding="utf-8")
     assert "<title>QualiZeal AI-DLC Studio guide</title>" in index
     video = (out / "videos.html").read_text(encoding="utf-8")
-    # The videos are real recordings, each with captions, and they ship with the site.
+    # The videos are real recordings, each with captions, and they ship with the site. The videos page keeps only the
+    # narrated ones; the two silent 1.9.0 recordings stay on the playbooks they show.
     for name in ("refund-desk", "handbook-demo", "studio-release", "real-run-design", "real-run-build", "real-run-tests",
                  "real-run-record"):
-        assert f'media/{name}.mp4' in video and f'media/{name}.vtt' in video
         assert (out / "media" / f"{name}.mp4").stat().st_size > 100_000
         assert (out / "media" / f"{name}.vtt").read_text(encoding="utf-8").startswith("WEBVTT")
+    for name in ("studio-release", "real-run-design", "real-run-build", "real-run-tests", "real-run-record"):
+        assert f'media/{name}.mp4' in video and f'media/{name}.vtt' in video
+    assert "media/refund-desk.mp4" not in video and "media/handbook-demo.mp4" not in video
+    for page, name in (("playbooks/fullstack-demo.html", "refund-desk"), ("playbooks/live-session.html", "handbook-demo")):
+        assert f"media/{name}.mp4" in (out / page).read_text(encoding="utf-8")
     # The real-run videos and the release video are narrated: each carries a sound track, and says so in its record.
     for name in ("studio-release", "real-run-design", "real-run-build", "real-run-tests", "real-run-record"):
         assert b"mp4a" in (out / "media" / f"{name}.mp4").read_bytes(), f"{name}: no sound track"

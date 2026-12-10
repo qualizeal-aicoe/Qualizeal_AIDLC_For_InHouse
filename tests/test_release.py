@@ -65,7 +65,7 @@ def test_manifests_parse():
 
 def test_skills_and_agents():
     skills = list((PLUG / "skills").glob("*/SKILL.md"))
-    assert len(skills) == 41
+    assert len(skills) == 42                                                     # +1 in 1.15.0: the daily plan
     for s in skills:
         fm = frontmatter(s)
         assert fm.get("description") and len(fm["description"]) < 400, s

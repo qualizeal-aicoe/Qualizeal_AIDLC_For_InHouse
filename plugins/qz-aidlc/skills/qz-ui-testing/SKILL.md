@@ -1,6 +1,6 @@
 ---
 name: qz-ui-testing
-description: How QualiZeal tests a web interface with evidence: look before acting, address controls by role and name, scenarios whose end state proves the promise, screenshots and video, flake triage, the web audit. Use when a page or flow is tested or a UI bug reproduced.
+description: How QualiZeal tests a web interface with evidence: controls by role and name, scenarios whose end state proves the promise, screenshots and video, flake triage, the web audit. Use to test a page or flow or reproduce a UI bug.
 user-invocable: false
 ---
 # UI testing · look first, act second, keep the evidence

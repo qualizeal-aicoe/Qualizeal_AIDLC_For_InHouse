@@ -108,6 +108,11 @@
           "nav": "Decks, plans and status"
         },
         {
+          "file": "playbooks/your-day.md",
+          "nav": "Your day, planned at 10",
+          "description": "An optional plan for each working day from your QualiZeal calendar, mail and Teams. Read-only, and off whenever you say."
+        },
+        {
           "file": "playbooks/team.md",
           "nav": "Work as a team"
         }

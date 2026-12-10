@@ -89,6 +89,17 @@ The Studio has a doctor. It checks everything a run needs and prints one line fo
     The last line reads `Result: ready for a live session`. If a line says FAIL, the fix is printed right under it:
     do the fix and run the check again. [When something goes wrong](reference/troubleshooting.md).
 
+<figure class="shot" markdown="1">
+![The check run in a terminal: one line for each thing it checks, then the result](media/setup-2-check.jpg)
+<figcaption>A real check of 1.15.0, run on a cloud machine. Line 1 is the QualiZeal account check: a personal account
+fails here. The two warnings are that machine's own (its network proxy and a small disk); any warning on yours comes
+with its fix.</figcaption>
+</figure>
+
+!!! warning "QualiZeal accounts only"
+    The Studio works with your QualiZeal accounts and nothing else. If Claude or git is signed in with a personal
+    address, such as Gmail, setup stops at its first step and the check fails, with the fix printed underneath.
+
 Then start Claude Code again and type this once. It asks which plan you are on and creates your projects folder.
 
 ```text
@@ -125,7 +136,9 @@ comes back.
 | Answer questions from documents | `/qz-aidlc:qz-rag adapt hybrid ./handbook` | An assistant that cites its source and refuses what it must. [Playbook](playbooks/knowledge-assistant.md) |
 | Decide an architecture | `/qz-aidlc:qz-architect` and the problem | Requirements with numbers, scored options, diagrams, a review. [Playbook](playbooks/architecture.md) |
 | Prepare a proposal or answer an RFP | `/qz-aidlc:qz-bid` and the prospect | A deck, answers, a statement of work, pricing kept internal. [Playbook](playbooks/bid.md) |
-| Write a status mail, minutes or a deck | `/qz-aidlc:qz-office` and what you need | A draft shaped for its reader, saved, never sent. [Playbook](playbooks/office.md) |
+| Make a pitch, status or architecture deck | `/qz-aidlc:qz-office` and what you need | A deck on the QualiZeal template, in Claude Code or the Claude app. [Playbook](playbooks/office.md) |
+| Write a status mail or minutes | `/qz-aidlc:qz-office` and what you need | A draft shaped for its reader, saved, never sent. [Playbook](playbooks/office.md) |
+| Start each working day with a plan (optional) | `/qz-aidlc:qz-day on` | At 10:00, 11:00 or your own time: meetings and what is waiting on you, from your QualiZeal mail and Teams. Read-only; `off` stops it. [Playbook](playbooks/your-day.md) |
 | See what a run did | `/qz-aidlc:qz-report` | The report card: stages, approvals, tokens, what was skipped |
 | See every command | `/qz-aidlc:qz-help` | The full list. [Every command](reference/commands.md) |
 
@@ -221,14 +234,15 @@ Each release is signed. [The SHA-256 list](release:sums) lets you check a zip yo
 - **Claim more than was run.** Every starter says what was checked before you got it, and every release lists what
   was run and what was not. [What was run, and what was not](governance/evidence.md) is in this guide.
 
-## New in 1.14.1
+## New in 1.15.0
 
-- **A real run to watch, narrated.** Four videos follow one run from a Jira epic to a tested pull request, taken from
-  the real pages: the chat, Jira, GitHub and the pipeline. [The videos](videos.md).
-- **Both RAG kits pass their first CI run on Windows.** The real run found a test that wrote a hidden character in
-  Windows' default encoding, and an MCP server that answered in it. [Starters](reference/starters.md).
-- **Two checks that could fail by chance no longer do**, and 1.14.0's notes now say what turned out to be true: it is
-  the first signed release. [What was run, and what was not](governance/evidence.md).
+- **Your day, planned before you start.** Optional: at 10:00, 11:00 or your own time on working days, Claude reads
+  your QualiZeal calendar, mail and Teams and tells you what the day holds and what is waiting on you. It only reads,
+  and `/qz-aidlc:qz-day off` stops it at any time. [Your day](playbooks/your-day.md).
+- **QualiZeal decks in the Claude app too.** Pitch, project status and architecture plan decks, on the company
+  template, now in the app's chat as well as in Claude Code. [Decks, plans and status](playbooks/office.md).
+- **QualiZeal accounts only.** Setup, the check and the guard refuse personal accounts such as Gmail, with no
+  exceptions. [Install, in depth](getting-started/install.md#qualizeal-accounts-only).
 
 Every earlier release is in [Releases and what is next](releases.md).
 

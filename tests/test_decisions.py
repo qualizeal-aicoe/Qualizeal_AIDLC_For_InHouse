@@ -53,7 +53,7 @@ def repo(tmp_path, monkeypatch):
     (p / "src" / "cli.py").write_text("import argparse\n", encoding="utf-8")
     g(p, "init", "-q", "-b", "main")
     g(p, "config", "user.name", "Maya Rao")
-    g(p, "config", "user.email", "maya@example.com")
+    g(p, "config", "user.email", "maya@qualizeal.com")
     g(p, "config", "commit.gpgsign", "false")
     g(p, "add", ".")
     g(p, "commit", "-qm", "init")

@@ -45,7 +45,13 @@
       "Edit(**/.qz/outputs/**)",
       "Write(**/.qz/audit/**)",
       "Write(**/.qz/runs/**)",
-      "Write(**/.qz/outputs/**)"
+      "Write(**/.qz/outputs/**)",
+      "mcp__claude_ai_Gmail__*",
+      "mcp__claude_ai_Google_Calendar__*",
+      "mcp__*Gmail*",
+      "mcp__*gmail*",
+      "mcp__*Google_Calendar*",
+      "mcp__*google_calendar*"
     ]
   },
   "deniedModels": [

@@ -1,6 +1,6 @@
 ---
 name: qz-design-craft
-description: How QualiZeal designs and reviews interfaces: a direction per kind of page, the measurable craft floor (type, contrast, layout, focus, motion), the marks of a generated page, the two-pass critique, Figma hand-offs. Use when a page, dashboard or screen is designed or reviewed.
+description: How QualiZeal designs and reviews interfaces: a direction per page kind, the craft floor (type, contrast, layout, focus, motion), generated-page marks, two-pass critique, Figma hand-offs. Use to design or review a page.
 user-invocable: false
 ---
 # Design craft · decide the direction, then judge what was rendered

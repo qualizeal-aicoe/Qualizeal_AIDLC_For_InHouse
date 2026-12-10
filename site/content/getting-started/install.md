@@ -35,3 +35,25 @@ into your user folder.
   `doctor-report.json`.
 - **Removing the Studio.** `/plugin` > qz-aidlc > Uninstall, and the same for `qz-console`. Your projects folder and
   everything in it stay where they are.
+
+## QualiZeal accounts only {#qualizeal-accounts-only}
+
+The Studio is for QualiZeal work, on QualiZeal accounts. There are no exceptions.
+
+- **Claude** must be signed in with your @qualizeal.com account.
+- **Git's e-mail** must be your @qualizeal.com address, or your GitHub no-reply address.
+- **Mail, calendar and Teams** come only from your QualiZeal Microsoft 365. Gmail, Google Calendar and other personal
+  connectors are never used.
+
+What happens when an account is personal:
+
+| Where | What happens |
+|---|---|
+| Setup | It stops at its first step, says why, and gives the fix |
+| The check (`qz.py doctor`) | A FAIL line for each personal account, with the fix under it |
+| The guard, in Claude Code | It refuses to set or commit with a personal git e-mail, and refuses every Gmail and Google Calendar tool |
+| The daily plan | It checks the Microsoft account first and stops before reading anything if it is not a QualiZeal one |
+| Your admin's settings | Gmail and Google Calendar are switched off for the organisation, and denied in Claude Code in a way personal settings cannot undo |
+
+In the Claude app's chat, the Studio's hooks do not run, so the refusal there comes from the skills' instructions to
+Claude rather than a lock. The lock is your organisation's connector settings, which only the admin can change.
