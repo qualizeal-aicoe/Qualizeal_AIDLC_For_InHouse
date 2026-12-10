@@ -2,7 +2,9 @@
 
 Every recording here is a screen recording of the Studio as it ran: a real terminal, real commands, real output, and
 a real browser on the pages they built. Nothing in them is drawn, mocked or replayed. Each has captions and no sound,
-so it works in a meeting room and on a phone. The overview first is the exception, and says so: an animation.
+so it works in a meeting room and on a phone. The overview first is the exception, and says so: an animation. The
+release video is made another way, and says so too: from pictures of GitHub's pages as they are, with the scroll
+between two points of a page added in the edit.
 
 ## AI-DLC in two minutes
 
@@ -28,6 +30,17 @@ The playbook: [A full-stack demo, with its tests](playbooks/fullstack-demo.md).
 
 The use case of the [live session](playbooks/live-session.md): a knowledge assistant over a fictional company's
 handbook, built with the hybrid kit. The playbook: [A knowledge assistant](playbooks/knowledge-assistant.md).
+
+## How the Studio releases itself
+
+<!-- video: studio-release | How the Studio releases itself: version 1.14.0's release pull request and its checks, the release with its SHA-256 list and signed provenance, and a check that failed on the tag, traced to its cause -->
+
+Captured on 10 December 2026 from the Studio's public pages on GitHub, with no sign-in; people's names and photos
+are blurred. What it shows, in order: pull request #21, merged with 198 of its 199 checks passed (the other, a macOS
+job cancelled for want of a runner, passed on the same commit in its other run); the run on main, then the release
+workflow; the release with its zips, SHA256SUMS and provenance bundle; the attestation; the whole suite run again on
+the tag, where one job failed with exit code 141; pull request #22 with the cause and a test; and the job run again,
+green.
 
 ## The test recordings
 
