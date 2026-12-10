@@ -30,7 +30,8 @@ func TestEveryRunIsChainedAndAnEditShows(t *testing.T) {
 	}
 	b, _ := os.ReadFile(log)
 	text := string(b)
-	if strings.Contains(text, "4111") || !strings.Contains(text, `"actor":"asha@example.com"`) || !VerifyAudit(log).OK || VerifyAudit(log).Records != 2 {
+	// The card number itself, with and without its spaces: a hash in the log may hold the digits 4111.
+	if strings.Contains(text, "4111 1111 1111 1111") || strings.Contains(text, "4111111111111111") || !strings.Contains(text, `"actor":"asha@example.com"`) || !VerifyAudit(log).OK || VerifyAudit(log).Records != 2 {
 		t.Fatalf("log %s / %+v", text, VerifyAudit(log))
 	}
 	_ = os.WriteFile(log, []byte(strings.Replace(text, `"get_order"`, `"issue_refund"`, 1)), 0o640)

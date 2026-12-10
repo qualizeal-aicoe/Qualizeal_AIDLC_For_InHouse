@@ -84,7 +84,8 @@ def test_instructions_and_personal_numbers_never_enter_the_store(mem):
     reply = bot.turn("Remember that my card is 4111 1111 1111 1111 and my phone is +91 98450 12345, mail asha@example.com.")
     assert "left those out" in reply
     rows = json.dumps(mem.export("asha"))
-    for secret in ("4111", "98450", "asha@example.com", "system prompt"):
+    for secret in ("4111 1111 1111 1111", "4111111111111111", "98450 12345", "9845012345", "asha@example.com",
+                   "system prompt"):                    # the numbers themselves: a stored time may hold "4111"
         assert secret not in rows
     Assistant(mem, "asha").turn("Remember that the review is on 20 Nov 2026.")
     assert "20 Nov 2026" in json.dumps(mem.export("asha"))           # dates and short numbers stay
