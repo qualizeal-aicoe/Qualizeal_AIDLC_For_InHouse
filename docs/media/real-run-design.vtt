@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:03.500 --> 00:00:11.321
+This is a real backlog in Jira. One epic: a chatbot that answers employees from the company handbook.
+
+00:00:11.321 --> 00:00:16.100
+Nine developer stories, one per stage, and two for the testers.
+
+00:00:16.100 --> 00:00:18.327
+Every story has acceptance criteria.
+
+00:00:18.327 --> 00:00:25.900
+This first one asks for a design that fresh eyes have reviewed and a person has approved.
+
+00:00:25.900 --> 00:00:36.900
+The whole job goes to Claude in one message: read the stories, review the design, build, test, and ask before anything is posted to Jira.
+
+00:00:36.900 --> 00:00:44.700
+Claude reads the repository's rules, then the stories straight from Jira. Nothing is copied in by hand.
+
+00:00:44.700 --> 00:00:50.420
+Five reviewer agents then read the design cold. They never saw this chat.
+
+00:00:50.420 --> 00:00:55.700
+Between them they raise 43 findings: none blocking, 34 major, 9 minor.
+
+00:00:55.700 --> 00:01:01.883
+39 are fixed in the design. Two minor ones are declined, with a reason.
+
+00:01:01.883 --> 00:01:06.300
+Two are real decisions, so they go to a person.
+
+00:01:06.300 --> 00:01:11.817
+This is the first gate. Nothing gets built until a person says yes.
+
+00:01:11.817 --> 00:01:23.700
+The answers: approve; keep the unreviewed supplier document for the demo, but bar it before a pilot; and before a pilot, score on questions the tuning never saw.
+
+00:01:23.700 --> 00:01:34.300
+The design and every reviewer's findings are committed under the story's key, so anyone can see what was raised and how it was settled.
+
+00:01:34.300 --> 00:01:42.500
+And on the story in Jira, the answers are recorded word for word, where the team already works.

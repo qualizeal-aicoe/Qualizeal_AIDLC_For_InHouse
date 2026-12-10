@@ -3,8 +3,9 @@
 Every recording here is a screen recording of the Studio as it ran: a real terminal, real commands, real output, and
 a real browser on the pages they built. Nothing in them is drawn, mocked or replayed. Each has captions and no sound,
 so it works in a meeting room and on a phone. The overview first is the exception, and says so: an animation. The
-release video is made another way, and says so too: from pictures of GitHub's pages as they are, with the scroll
-between two points of a page added in the edit.
+real-run videos and the release video are made another way, and say so too: from pictures of the real pages as they
+are, with the cuts between pages, the zoom on a part of a page and the scroll between two points of it added in the
+edit.
 
 ## AI-DLC in two minutes
 
@@ -30,6 +31,30 @@ The playbook: [A full-stack demo, with its tests](playbooks/fullstack-demo.md).
 
 The use case of the [live session](playbooks/live-session.md): a knowledge assistant over a fictional company's
 handbook, built with the hybrid kit. The playbook: [A knowledge assistant](playbooks/knowledge-assistant.md).
+
+## A real run: a Jira epic to a tested pull request
+
+One run, on 10 December 2026, in four videos: the handbook chatbot of
+[Build RAG live, story by story](playbooks/vectorless-live-build.md), taken in a Claude chat from a Jira epic to a
+tested pull request, with a person deciding at each gate. Each video is made from pictures of the real pages (Jira,
+GitHub, and the run's chat in Claude) taken in a browser on the laptop that ran it. People's names and photos are
+blurred. The recording of a test in the third video is the test's own, played at a quarter of its speed.
+
+<!-- video: real-run-design | 1 · From a Jira story to an approved design: the backlog, the whole job in one message, five reviewers that never saw the chat, 43 findings, and the first gate -->
+
+<!-- video: real-run-build | 2 · The build, the gate and the pull request: stages 1 to 3 written to their tests, stages 4 to 8 from the tested reference, 40 of 40 golden questions, a Windows failure found by CI and fixed, five checks green -->
+
+<!-- video: real-run-tests | 3 · Test cases to Playwright evidence: seven cases designed, two gaps found, the second gate, nine cases run on the real chat page, and the evidence for every step -->
+
+<!-- video: real-run-record | 4 · The record kept in Jira, GitHub and CI: nothing posted until a person agrees, a comment on each story, every run and its artifacts, the audit trail, and the merge left to a person -->
+
+The numbers in them, each from its own record: 43 review findings, of which 39 were fixed, 2 declined and 2 decided
+by a person; 40 of 40 golden questions with no safety violation; 85 tests passed and 1 skipped on GitHub, on Linux
+and on Windows; 9 of 9 acceptance cases, with 20 of 20 steps evidenced.
+
+!!! note "What these are not"
+    They are not live screen recordings: a page is shown as a picture, and nothing on it is redrawn. The run's Jira
+    project and repository are QualiZeal's own demo ones and are private, so the videos are the record others can see.
 
 ## How the Studio releases itself
 

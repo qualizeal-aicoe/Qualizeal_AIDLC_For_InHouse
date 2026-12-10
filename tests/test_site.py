@@ -65,7 +65,8 @@ def test_the_guide_builds_strictly(tmp_path):
     assert "<title>QualiZeal AI-DLC Studio guide</title>" in index
     video = (out / "videos.html").read_text(encoding="utf-8")
     # The videos are real recordings, each with captions, and they ship with the site.
-    for name in ("refund-desk", "handbook-demo", "studio-release"):
+    for name in ("refund-desk", "handbook-demo", "studio-release", "real-run-design", "real-run-build", "real-run-tests",
+                 "real-run-record"):
         assert f'media/{name}.mp4' in video and f'media/{name}.vtt' in video
         assert (out / "media" / f"{name}.mp4").stat().st_size > 100_000
         assert (out / "media" / f"{name}.vtt").read_text(encoding="utf-8").startswith("WEBVTT")
