@@ -269,7 +269,7 @@
     "A lane is a way of working for one kind of job: Deliver for a story, Test for test cases, Build for a new agent, Architect, Bid and others.",
     "A stage is one step inside a lane: for example read, design, build, verify. An agent does the work of the stage.",
     "A gate sits between stages. Claude stops, shows you what it has, and waits for your yes.",
-    "You rarely pick a lane yourself: /qz-aidlc:qz reads your one line and picks it."
+    "You rarely pick a lane yourself: /qz reads your one line and picks it."
    ],
    "see": [
     [
@@ -296,12 +296,12 @@
     "all lanes"
    ],
    "a": [
-    "Each lane has its own command, and /qz-aidlc:qz picks one for you. The ones people use most:",
-    "- Deliver (/qz-aidlc:qz-deliver): a Jira story to a reviewed pull request.",
-    "- Test (/qz-aidlc:qz-test): test cases from a story, Playwright scripts, an evidence package.",
-    "- Build (/qz-aidlc:qz-build): a new agent from a tested starter.",
-    "- Architect (/qz-aidlc:qz-architect): requirements, scored options, diagrams, a review.",
-    "- RAG (/qz-aidlc:qz-rag): a knowledge assistant over documents.",
+    "Each lane has its own command, and /qz picks one for you. The ones people use most:",
+    "- Deliver (/qz-deliver): a Jira story to a reviewed pull request.",
+    "- Test (/qz-test): test cases from a story, Playwright scripts, an evidence package.",
+    "- Build (/qz-build): a new agent from a tested starter.",
+    "- Architect (/qz-architect): requirements, scored options, diagrams, a review.",
+    "- RAG (/qz-rag): a knowledge assistant over documents.",
     "- Bid, SOW, Office, Deck, Demo: proposals, statements of work, status and decks.",
     "- Also: Spec, Eval, Design, Audit, Knowledge, Publish, Project and Night."
    ],
@@ -357,10 +357,10 @@
    "q": [
     "what is the conductor",
     "what does qz-aidlc:qz do",
-    "what is /qz-aidlc:qz"
+    "what is /qz"
    ],
    "a": [
-    "The conductor is /qz-aidlc:qz. You give it one line in your own words (or a Jira key); it reads it, picks the lane, and says in one line which model and effort the work suits.",
+    "The conductor is /qz. You give it one line in your own words (or a Jira key); it reads it, picks the lane, and says in one line which model and effort the work suits.",
     "Start there when you are not sure which command fits. Each lane also has its own command if you already know."
    ],
    "see": [
@@ -533,7 +533,7 @@
    ],
    "a": [
     "Every run leaves a record on your own computer:",
-    "- Report card (/qz-aidlc:qz-report): what ran, what waited, what was skipped and why, tokens per stage, what to do next.",
+    "- Report card (/qz-report): what ran, what waited, what was skipped and why, tokens per stage, what to do next.",
     "- Run ledger: the lane, stages, gates, tokens and time.",
     "- Audit chain: every turn, guard decision and write, hash-chained so qz audit proves nothing was removed.",
     "- Hand-off note: where an unfinished run stopped, read back by the next session.",
@@ -563,8 +563,8 @@
     "how to search our confluence"
    ],
    "a": [
-    "The Knowledge Fabric (/qz-aidlc:qz-kf) gives trust-scored, cited answers from Confluence, GitHub and files. Client-facing work reads only documents cleared for clients.",
-    "Use it instead of pasting documents into the chat: add a source once (/qz-aidlc:qz-kf add confluence:<SPACE>), then ask. A search returns a few cited excerpts; a pasted document stays in the conversation and is paid for on every later turn."
+    "The Knowledge Fabric (/qz-kf) gives trust-scored, cited answers from Confluence, GitHub and files. Client-facing work reads only documents cleared for clients.",
+    "Use it instead of pasting documents into the chat: add a source once (/qz-kf add confluence:<SPACE>), then ask. A search returns a few cited excerpts; a pasted document stays in the conversation and is paid for on every later turn."
    ],
    "see": [
     [
@@ -804,7 +804,7 @@
    "a": [
     "The short way: paste this into Claude Code (or the Claude app with code execution on) and Claude does the setup for you:",
     "$ Set up the QualiZeal AI-DLC Studio from https://github.com/qualizeal-aicoe/Qualizeal_AIDLC_For_InHouse for me.",
-    "Or by hand: clone the repository and run setup\\bootstrap.cmd on Windows, or sh setup/bootstrap.sh elsewhere. Then restart Claude Code and type /qz-aidlc:qz-setup.",
+    "Or by hand: clone the repository and run setup\\bootstrap.cmd on Windows, or sh setup/bootstrap.sh elsewhere. Then restart Claude Code and type /qz-setup.",
     "It takes about fifteen minutes, mostly downloads. Read the doctor's last line at the end: it says whether you are ready."
    ],
    "see": [
@@ -858,7 +858,7 @@
    ],
    "a": [
     "An admin of a Team or Enterprise organisation can give everyone the Studio with nothing to install:",
-    "- Run /qz-aidlc:qz-setup org in Claude Code. It writes managed-settings.json (the policy) and ROLLOUT.md (the steps, filled in).",
+    "- Run /qz-setup org in Claude Code. It writes managed-settings.json (the policy) and ROLLOUT.md (the steps, filled in).",
     "- Organization settings > Plugins & skills > Sync from GitHub; set qz-aidlc and qz-console to Installed by default, or Required.",
     "- Deliver the managed settings from the admin console (or as a file through device management).",
     "The settings allow Sonnet, Opus and Haiku with Sonnet as default, cap effort at high, keep bypass-permissions off, and block reading secrets and internal pricing."
@@ -885,7 +885,7 @@
     "doctor command"
    ],
    "a": [
-    "Run the doctor: /qz-aidlc:qz-setup doctor in Claude (or setup\\bootstrap.cmd -CheckOnly on Windows, sh setup/bootstrap.sh --check-only elsewhere).",
+    "Run the doctor: /qz-setup doctor in Claude (or setup\\bootstrap.cmd -CheckOnly on Windows, sh setup/bootstrap.sh --check-only elsewhere).",
     "It checks Claude Code, uv, Python, the guard, the tool server, Git, the network, the browser and ffmpeg. Read its last line: it says whether you are ready.",
     "Every FAIL line has its fix written under it. If one will not pass, send doctor-report.json (beside the bootstrap) to the AI CoE; it holds no keys."
    ],
@@ -969,9 +969,9 @@
     "first task"
    ],
    "a": [
-    "Type /qz-aidlc:qz and say what you want in one line, in your own words, or give a Jira key. For example:",
-    "$ /qz-aidlc:qz build a small agent that answers HR leave questions, with tests",
-    "One line comes back first: the lane, the model and effort the work suits. Then the lane works in stages and stops at each gate. Answer in a word. At the end, /qz-aidlc:qz-report shows what ran and what it cost."
+    "Type /qz and say what you want in one line, in your own words, or give a Jira key. For example:",
+    "$ /qz build a small agent that answers HR leave questions, with tests",
+    "One line comes back first: the lane, the model and effort the work suits. Then the lane works in stages and stops at each gate. Answer in a word. At the end, /qz-report shows what ran and what it cost."
    ],
    "see": [
     [
@@ -997,13 +997,13 @@
     "what command for what"
    ],
    "a": [
-    "When unsure, /qz-aidlc:qz and one line: it picks the lane. If you know the job:",
-    "- A Jira story to a pull request: /qz-aidlc:qz-deliver NW-214",
-    "- Test cases from a story: /qz-aidlc:qz-test NW-214",
-    "- A new agent: /qz-aidlc:qz-build langgraph",
-    "- An architecture: /qz-aidlc:qz-architect <the system>",
-    "- A proposal: /qz-aidlc:qz-bid; a SOW: /qz-aidlc:qz-sow; a deck or status: /qz-aidlc:qz-office",
-    "- What a run did: /qz-aidlc:qz-report. Every command: /qz-aidlc:qz-help."
+    "When unsure, /qz and one line: it picks the lane. If you know the job:",
+    "- A Jira story to a pull request: /qz-deliver NW-214",
+    "- Test cases from a story: /qz-test NW-214",
+    "- A new agent: /qz-build langgraph",
+    "- An architecture: /qz-architect <the system>",
+    "- A proposal: /qz-bid; a SOW: /qz-sow; a deck or status: /qz-office",
+    "- What a run did: /qz-report. Every command: /qz-help."
    ],
    "see": [
     [
@@ -1032,7 +1032,7 @@
    "a": [
     "Yes, several, all safe to break:",
     "- The full-stack demo: a chat page and its agent, with unit tests, a gold set and a Playwright acceptance suite.",
-    "- Any starter (/qz-aidlc:qz-build langgraph): runs offline on its stub model, no key needed.",
+    "- Any starter (/qz-build langgraph): runs offline on its stub model, no key needed.",
     "- For SEG: the Kestrel Freight sample bid for the SOW workflow.",
     "The learning path says which to do in which order."
    ],
@@ -1067,7 +1067,7 @@
    "a": [
     "Everything goes into one folder per project on your computer: D:\\New_Projects on Windows when drive D exists, otherwise New_Projects in your home folder.",
     "Each project has the same five folders (code, docs, ppts, guides, architecture) and an index.html that links it all. With a story key, results go under a folder named for the story.",
-    "Nothing you need exists only in a conversation. Putting it on GitHub is a separate step (/qz-aidlc:qz-publish), and every push asks first."
+    "Nothing you need exists only in a conversation. Putting it on GitHub is a separate step (/qz-publish), and every push asks first."
    ],
    "see": [
     [
@@ -1178,7 +1178,7 @@
    ],
    "a": [
     "Use the Deliver lane with the story's key:",
-    "$ /qz-aidlc:qz-deliver NW-214",
+    "$ /qz-deliver NW-214",
     "- It reads the story (summary, acceptance criteria, links, comments) and asks if a key fact is missing.",
     "- It clones the repository and learns how the affected code works today, and what the team already decided.",
     "- You approve scope, requirements and design at the AI-DLC gates.",
@@ -1273,7 +1273,7 @@
    "a": [
     "Start a new session in the same project folder and type the same command. The hand-off note (.qz/runs/<run>/handoff.md) is read back automatically: lane, stage, pending approvals, the next items, files written and the last error.",
     "It is kept for a week or until the run is accepted.",
-    "To see what happened while you were away: /qz-aidlc:qz-catchup."
+    "To see what happened while you were away: /qz-catchup."
    ],
    "see": [
     [
@@ -1308,7 +1308,7 @@
     "- Start with the command, not a long description. Answer gates in a word.",
     "- Search, do not paste: add documents to the Knowledge Fabric once, then ask.",
     "- Do not pause for long or change model mid-run: it empties the cache.",
-    "/qz-aidlc:qz-report shows where the tokens went."
+    "/qz-report shows where the tokens went."
    ],
    "see": [
     [
@@ -1458,10 +1458,10 @@
     "create a new project"
    ],
    "a": [
-    "Start with a home for it: /qz-aidlc:qz-project <name> creates the folder with code, docs, ppts, guides and architecture.",
+    "Start with a home for it: /qz-project <name> creates the folder with code, docs, ppts, guides and architecture.",
     "Then pick by what you are building:",
-    "- An AI agent or a RAG assistant: /qz-aidlc:qz-build <starter> or /qz-aidlc:qz-rag.",
-    "- A system to design first: /qz-aidlc:qz-architect.",
+    "- An AI agent or a RAG assistant: /qz-build <starter> or /qz-rag.",
+    "- A system to design first: /qz-architect.",
     "- A new product idea: AI-DLC's Ideation phase, then Inception.",
     "Each comes with tests, a gate and a runbook from the first day."
    ],
@@ -1522,7 +1522,7 @@
     "how do i raise a pull request"
    ],
    "a": [
-    "/qz-aidlc:qz-publish, then choose a new private repository, an existing one, or the team's. It goes through a branch and a pull request.",
+    "/qz-publish, then choose a new private repository, an existing one, or the team's. It goes through a branch and a pull request.",
     "Say yes to the push and to the pull request when asked; each names the exact repository, branch and text. You merge on GitHub; the agents never do.",
     "Your local copy is always saved first."
    ],
@@ -1612,7 +1612,7 @@
     "show me the report"
    ],
    "a": [
-    "/qz-aidlc:qz-report shows the run's stages, the approvals, the tokens each stage used, what was skipped and why, and what to do next.",
+    "/qz-report shows the run's stages, the approvals, the tokens each stage used, what was skipped and why, and what to do next.",
     "During a run, the band above the prompt shows the lane, the stage and the budget; the console pane shows the same beside the conversation."
    ],
    "see": [
@@ -1640,7 +1640,7 @@
     "put back the files"
    ],
    "a": [
-    "/qz-aidlc:qz-undo shows what the last turn changed, including files changed by commands, and puts it back after your yes. /qz-aidlc:qz-undo redo brings it back again.",
+    "/qz-undo shows what the last turn changed, including files changed by commands, and puts it back after your yes. /qz-undo redo brings it back again.",
     "For a stage rather than one turn, go back with qz stage back <stage> --why \"...\"."
    ],
    "see": [
@@ -1664,7 +1664,7 @@
     "qz-night"
    ],
    "a": [
-    "Yes: /qz-aidlc:qz-night. Claude picks a few tasks from your pins, the project's idea files, TODO comments, Jira and the board; turns each into a spec; builds it in its own folder or branch; and waits out usage limits. A morning report lists every decision it made for you.",
+    "Yes: /qz-night. Claude picks a few tasks from your pins, the project's idea files, TODO comments, Jira and the board; turns each into a spec; builds it in its own folder or branch; and waits out usage limits. A morning report lists every decision it made for you.",
     "It runs on your laptop (qz night run --until 07:30 in a terminal of its own) or in GitHub Actions with draft pull requests. Nothing merges without you."
    ],
    "see": [
@@ -1692,7 +1692,7 @@
     "make claude remember for next time"
    ],
    "a": [
-    "/qz-aidlc:qz-remember <the note>, for example \"tests run against the QA tenant only\". It shows the exact text first, then reads it at the start of every later session in that project.",
+    "/qz-remember <the note>, for example \"tests run against the QA tenant only\". It shows the exact text first, then reads it at the start of every later session in that project.",
     "For a correction you made at a gate: qz rules propose turns it into a rule, kept only after your yes, and where possible into a check.",
     "For a decision about the code: a short file in docs/decisions/."
    ],
@@ -1751,7 +1751,7 @@
     "what is waiting on me"
    ],
    "a": [
-    "/qz-aidlc:qz-catchup: what changed since your last message, in plain words, and every decision waiting on you."
+    "/qz-catchup: what changed since your last message, in plain words, and every decision waiting on you."
    ],
    "see": [
     [
@@ -1774,7 +1774,7 @@
     "run until done"
    ],
    "a": [
-    "/qz-aidlc:qz-goal \"refund API done\" --check \"npm test\". Claude carries on each time it would stop, until the check passes or five tries are used."
+    "/qz-goal \"refund API done\" --check \"npm test\". Claude carries on each time it would stop, until the check passes or five tries are used."
    ],
    "see": [
     [
@@ -1797,8 +1797,8 @@
     "find holes in my approach"
    ],
    "a": [
-    "/qz-aidlc:qz-grill <the plan>, for example \"the refund design\". It asks one question at a time, each with a recommended answer; settled terms go into a glossary, and open questions get an owner.",
-    "For a whole design document, /qz-aidlc:qz-spec review <file> has reviewers read only the document and the files it links."
+    "/qz-grill <the plan>, for example \"the refund design\". It asks one question at a time, each with a recommended answer; settled terms go into a glossary, and open questions get an owner.",
+    "For a whole design document, /qz-spec review <file> has reviewers read only the document and the files it links."
    ],
    "see": [
     [
@@ -1821,8 +1821,8 @@
     "how to create a spec"
    ],
    "a": [
-    "/qz-aidlc:qz-spec new <the feature>. The document is drafted section by section in docs/designs/; reviewers who see only the document (never the conversation) review it in stages; findings are merged; you approve; then code is held to the spec's file boundary.",
-    "/qz-aidlc:qz-spec drift later shows where the code has moved away from it."
+    "/qz-spec new <the feature>. The document is drafted section by section in docs/designs/; reviewers who see only the document (never the conversation) review it in stages; findings are merged; you approve; then code is held to the spec's file boundary.",
+    "/qz-spec drift later shows where the code has moved away from it."
    ],
    "see": [
     [
@@ -1849,7 +1849,7 @@
     "concise answers"
    ],
    "a": [
-    "/qz-aidlc:qz-terse (or grunt for even fewer words, or off). Approvals, warnings and anything a client reads stay in full sentences."
+    "/qz-terse (or grunt for even fewer words, or off). Approvals, warnings and anything a client reads stay in full sentences."
    ],
    "see": [
     [
@@ -1877,7 +1877,7 @@
    ],
    "a": [
     "The Test lane works beside development, from the same story the developer takes:",
-    "$ /qz-aidlc:qz-test NW-214",
+    "$ /qz-test NW-214",
     "- You design cases with named techniques (boundary values, equivalence classes, pairwise, decision tables, state transitions) while the code is written.",
     "- A check shows every criterion has a positive case and a negative or boundary one, with a traceability matrix.",
     "- You approve; only approved cases leave for Jira, Xray or Azure DevOps.",
@@ -1935,8 +1935,8 @@
     "as a software engineer what do i do"
    ],
    "a": [
-    "Your day: /qz-aidlc:qz-deliver <story key>. Approve scope, requirements and design at the gates; the lane builds test-first on a story branch, writes a code-impact report and opens the pull request after your yes.",
-    "Useful extras: code_explore to understand an area before reading files, /qz-aidlc:qz-goal to work until the tests pass, /qz-aidlc:qz-spec for a design document, /qz-aidlc:qz-undo for the last turn.",
+    "Your day: /qz-deliver <story key>. Approve scope, requirements and design at the gates; the lane builds test-first on a story branch, writes a code-impact report and opens the pull request after your yes.",
+    "Useful extras: code_explore to understand an area before reading files, /qz-goal to work until the tests pass, /qz-spec for a design document, /qz-undo for the last turn.",
     "You stay the engineer of record: read the impact report and the diff, and merge only what you would sign."
    ],
    "see": [
@@ -2000,12 +2000,12 @@
     "architect lane"
    ],
    "a": [
-    "/qz-aidlc:qz-architect <the system>. It produces:",
+    "/qz-architect <the system>. It produces:",
     "- Testable requirements, with a number in every measure.",
     "- Options scored against locked criteria and against doing it without an agent.",
     "- Spikes with a pass mark set in advance.",
     "- Diagrams at enterprise, system and workflow level, and an independent review before anything is called final.",
-    "/qz-aidlc:qz-architect motion turns a reviewed design into an animated diagram for client architects."
+    "/qz-architect motion turns a reviewed design into an animated diagram for client architects."
    ],
    "see": [
     [
@@ -2029,7 +2029,7 @@
     "delivery manager"
    ],
    "a": [
-    "/qz-aidlc:qz-office covers your week:",
+    "/qz-office covers your week:",
     "- A plan workbook, then a dated status row each week from your notes.",
     "- Status mail shaped for each reader: a lead, the delivery head, a CEO or a client. Drafts are saved, never sent.",
     "- A status deck for the steering committee, built from the workbook, with every gap marked.",
@@ -2057,10 +2057,10 @@
     "rfp response"
    ],
    "a": [
-    "- A proposal and its pricing: /qz-aidlc:qz-bid with the RFP or brief attached. Approve the staffing plan before pricing runs; rates, cost and margin never reach the client view.",
-    "- A statement of work: /qz-aidlc:qz-sow with the RFP response and the defence deck. It asks for everything missing in one message, then builds once.",
+    "- A proposal and its pricing: /qz-bid with the RFP or brief attached. Approve the staffing plan before pricing runs; rates, cost and margin never reach the client view.",
+    "- A statement of work: /qz-sow with the RFP response and the defence deck. It asks for everything missing in one message, then builds once.",
     "- Before anything goes out: the legal screen flags risky promises, unlisted certifications and AI-law questions.",
-    "- A prospect demo: /qz-aidlc:qz-demo."
+    "- A prospect demo: /qz-demo."
    ],
    "see": [
     [
@@ -2091,7 +2091,7 @@
     "sow from proposal"
    ],
    "a": [
-    "Attach the RFP response and the defence deck and say \"make a SOW\" (Claude app), or run /qz-aidlc:qz-sow (Claude Code).",
+    "Attach the RFP response and the defence deck and say \"make a SOW\" (Claude app), or run /qz-sow (Claude Code).",
     "Prep reads both files and asks for everything missing in one message, the client's logo and the MSA date included. Then one build fills the SOW template and checks it: no rates, cost or margin; references that point to real sections; and a legal screen at the end.",
     "Try it first on the invented Kestrel Freight sample that comes with it."
    ],
@@ -2120,7 +2120,7 @@
     "is our sow legally safe"
    ],
    "a": [
-    "Every SOW build ends with a basic screen for contract and AI-law risk, and any proposal can be screened with /qz-aidlc:qz-sow legal <file>.",
+    "Every SOW build ends with a basic screen for contract and AI-law risk, and any proposal can be screened with /qz-sow legal <file>.",
     "- RED (a named person decides, or the text is fixed): guarantees, \"error-free\", 100% promises, an AI accuracy figure, unlimited liability, penalties, \"compliant with\", an unlisted certification, a blank MSA date.",
     "- AMBER (a question): acceptance windows, data agreements, transfers, who reviews AI output, EU use of the AI.",
     "It is not legal advice. Anything unclear goes to a named person, and to counsel when in doubt."
@@ -2147,10 +2147,10 @@
    ],
    "a": [
     "A demo by tomorrow, in four steps:",
-    "- /qz-aidlc:qz-project <prospect> demo, then /qz-aidlc:qz-demo <who it is for and what it must show>. Approve the brief, then the build.",
-    "- New session: /qz-aidlc:qz-design review <the demo folder>. Fix what fails.",
-    "- New session: /qz-aidlc:qz-deck <audience, decision, minutes>.",
-    "- /qz-aidlc:qz-report. Everything is filed in the project's docs, ppts and guides."
+    "- /qz-project <prospect> demo, then /qz-demo <who it is for and what it must show>. Approve the brief, then the build.",
+    "- New session: /qz-design review <the demo folder>. Fix what fails.",
+    "- New session: /qz-deck <audience, decision, minutes>.",
+    "- /qz-report. Everything is filed in the project's docs, ppts and guides."
    ],
    "see": [
     [
@@ -2177,8 +2177,8 @@
     "slides for steering committee"
    ],
    "a": [
-    "/qz-aidlc:qz-deck <audience, the decision you need, minutes>, for example \"CIO, approve a 6-week pilot, 20 minutes\". Titles make the argument when read in order, and it ends with a rehearsal against the most sceptical person in the room.",
-    "For status, architecture or pitch decks on the QualiZeal template: /qz-aidlc:qz-office, in Claude Code or in the Claude app's chat."
+    "/qz-deck <audience, the decision you need, minutes>, for example \"CIO, approve a 6-week pilot, 20 minutes\". Titles make the argument when read in order, and it ends with a rehearsal against the most sceptical person in the room.",
+    "For status, architecture or pitch decks on the QualiZeal template: /qz-office, in Claude Code or in the Claude app's chat."
    ],
    "see": [
     [
@@ -2206,7 +2206,7 @@
     "rag for client"
    ],
    "a": [
-    "/qz-aidlc:qz-rag, with a tested kit: vectorless (headings plus full-text search) or hybrid.",
+    "/qz-rag, with a tested kit: vectorless (headings plus full-text search) or hybrid.",
     "- Put the documents in, with who may read each; access control is inside the search query.",
     "- Write golden questions (the vectorless kit starts with 40).",
     "- Index, calibrate, gate: every answer is cited, or it refuses and says what it looked for and who to ask.",
@@ -2240,7 +2240,7 @@
     "which starter should i pick"
    ],
    "a": [
-    "/qz-aidlc:qz-build <starter>, for example langgraph, openai-agents-py, claude-agent-sdk-py, crewai-a2a, strands-agentcore, maf-dotnet or go-anthropic.",
+    "/qz-build <starter>, for example langgraph, openai-agents-py, claude-agent-sdk-py, crewai-a2a, strands-agentcore, maf-dotnet or go-anthropic.",
     "Pick the framework the client already uses; if there is none, the one your team knows best. Every starter has the same safety net: an approval gate, limits in one file, traces, an offline stub, a gold set, CI, a container and a runbook.",
     "Run its tests and gold set first (offline, no key), then ask it three things, then make it yours."
    ],
@@ -2274,7 +2274,7 @@
     "- Run them: you get a pass rate with a 95% interval, not one lucky number.",
     "- Gate every change: a change that lowers the pass rate fails before it merges.",
     "- A model judge is used only after it agrees with people on the same cases.",
-    "/qz-aidlc:qz-eval runs it."
+    "/qz-eval runs it."
    ],
    "see": [
     [
@@ -2590,7 +2590,7 @@
     "bootstrap failed"
    ],
    "a": [
-    "Every FAIL line has its fix written under it: do that, then run the doctor again (/qz-aidlc:qz-setup doctor). The bootstrap is safe to run again after any fix.",
+    "Every FAIL line has its fix written under it: do that, then run the doctor again (/qz-setup doctor). The bootstrap is safe to run again after any fix.",
     "Common ones: uv missing (run the bootstrap again), the network cannot reach GitHub (a company proxy), certificate errors (the company re-signs HTTPS), the qz tools missing (/reload-plugins).",
     "Still failing? Send doctor-report.json, beside the bootstrap, to the AI CoE. It holds no keys."
    ],
@@ -2753,7 +2753,7 @@
     "escalate a problem"
    ],
    "a": [
-    "First, the doctor: /qz-aidlc:qz-setup doctor. Every FAIL has its fix under it, and the troubleshooting page covers the common cases.",
+    "First, the doctor: /qz-setup doctor. Every FAIL has its fix under it, and the troubleshooting page covers the common cases.",
     "Still stuck? Send the AI CoE (Center of Excellence) two files: doctor-report.json and the run's .qz/runs/<run>/handoff.md. Neither holds a key.",
     "For a how-to question this assistant cannot answer, ask Claude itself in your own session: it can read this guide."
    ],
@@ -3053,8 +3053,8 @@
     "- Start with the command and one clear line; let the conductor pick the lane and the model.",
     "- Read every gate. Answer in a word.",
     "- One piece of work per session.",
-    "- Put decisions in docs/decisions/ and notes in /qz-aidlc:qz-remember, so you do not repeat yourself.",
-    "- Look at /qz-aidlc:qz-report at the end of each run: what was skipped, and why.",
+    "- Put decisions in docs/decisions/ and notes in /qz-remember, so you do not repeat yourself.",
+    "- Look at /qz-report at the end of each run: what was skipped, and why.",
     "- Keep secrets out of the chat, and let the guard do its job."
    ],
    "see": [
@@ -3155,7 +3155,7 @@
     "- Review and sign-off: a traceability matrix, then a person approves. Only approved cases go to the tracker.",
     "- Execution: Playwright scripts against the running build, one test per case, a screenshot per step.",
     "- Closure: results posted back on the story and the test plan, and one evidence package for the client.",
-    "$ /qz-aidlc:qz-test NW-214"
+    "$ /qz-test NW-214"
    ],
    "see": [
     [
@@ -3337,12 +3337,12 @@
    ],
    "a": [
     "Yes. Give the document to the Architect lane:",
-    "$ /qz-aidlc:qz-architect claims triage for a mid-size insurer (attach the requirements document)",
+    "$ /qz-architect claims triage for a mid-size insurer (attach the requirements document)",
     "- It turns the document into testable requirements and asks for every number the document leaves out (users, response time, data classes). Expect questions; that is the value.",
     "- It scores at least three options, one without an agent, and records the decision.",
     "- Diagrams at three levels: enterprise (people, client systems, what we own), system (services, stores, controls, trust boundary) and workflow (agent steps, tools, the human gate), as Mermaid and as animated pages.",
     "- An independent review before it is called final.",
-    "For the plan: /qz-aidlc:qz-office plan workbook for <project> gives the WBS, Gantt, team and RAID log, within 13 weeks and 6 people; bigger work becomes phases."
+    "For the plan: /qz-office plan workbook for <project> gives the WBS, Gantt, team and RAID log, within 13 weeks and 6 people; bigger work becomes phases."
    ],
    "see": [
     [
@@ -3373,7 +3373,7 @@
    ],
    "a": [
     "Yes. Give the signed SOW to the Office lane:",
-    "$ /qz-aidlc:qz-office plan workbook for Refund Portal (attach the SOW)",
+    "$ /qz-office plan workbook for Refund Portal (attach the SOW)",
     "- The SOW's deliverables, milestones and assumptions become work items with three estimates each (best, likely, worst) and their order.",
     "- The workbook has the WBS with live formulas, a Gantt, the team with a check on its size, a RAID log, weekly status and a burndown.",
     "- Limits it enforces: at most 13 weeks and 6 people at any time; bigger scope becomes phases.",
@@ -3413,7 +3413,7 @@
     "- Then the stages, one at a time. Files are saved into the project as each is made.",
     "- At a gate it stops and asks you. Nothing moves until you answer: read the summary above the question, then say yes, or say what to change.",
     "- At the end, the report card: the stages, the approvals, the tokens each used, what was skipped and why, and what to do next.",
-    "$ /qz-aidlc:qz-report",
+    "$ /qz-report",
     "If it stopped to ask whether to continue, a stage passed its token budget: say yes, or open a new session in the same folder and it picks up from the hand-off note."
    ],
    "see": [
@@ -3443,7 +3443,7 @@
    ],
    "a": [
     "The usage reading under the prompt exists only on Pro, Max and Ultra sign-ins in Claude Code.",
-    "$ /qz-aidlc:qz-setup usage",
+    "$ /qz-setup usage",
     "- It shows the exact change it will make first, and does nothing without your yes.",
     "- On Team, Enterprise and API sign-ins there is no reading to show: the Studio routes work by the task instead, and says so."
    ],

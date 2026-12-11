@@ -428,6 +428,7 @@ button.btn { cursor: pointer; }
 .ctl button:hover, .shots-ctl > button:hover { border-color: var(--accent); }
 .ctl button:disabled, .shots-ctl > button:disabled { opacity: .45; cursor: default; border-color: var(--line); }
 .ctl .play { background: #006FCC; border-color: #006FCC; color: #fff; min-width: 96px; }
+.ctl .sound[aria-pressed="false"] { color: var(--muted); }
 .pips { display: flex; gap: 5px; margin-left: auto; align-items: center; }
 .pips i { width: 22px; height: 4px; border-radius: 2px; background: var(--line); transition: background .3s; }
 .pips i.on { background: var(--accent); }

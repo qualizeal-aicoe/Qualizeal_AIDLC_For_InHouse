@@ -236,7 +236,7 @@ export const register: Register = (on, options) => {
         </Text>
       )
     })
-    const feed = rows.length > 0 ? rows : [<Text dimColor>Nothing yet. Start a run with /qz-aidlc:qz.</Text>]
+    const feed = rows.length > 0 ? rows : [<Text dimColor>Nothing yet. Start a run with /qz.</Text>]
     const current = <Text mono size="footnote">{describeNow(state)}</Text>
     if (e.surface === 'terminal') {
       const tally = Object.entries(state.counts).filter(([, n]) => (n ?? 0) > 0).map(([k, n]) => `${NAME[k as StationId]} ${n}`).join(' · ')

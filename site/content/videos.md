@@ -1,10 +1,22 @@
 # Videos
 
-Start with the real run: one piece of work, from a Jira epic to a tested pull request, in four narrated parts. Then
-how the Studio releases itself, and the two-minute overview. Every video has captions, so it works in a meeting room
+New to AI-DLC? Start with the three lessons, about ninety seconds each. Then the real run: one piece of work, from a
+Jira epic to a tested pull request, in four narrated parts. Then the SOW workflow, how the Studio releases itself,
+and the two-minute overview. Every video has captions, so it works in a meeting room
 and on a phone. Each says how it was made: the real-run and release videos are pictures of the real pages with a
 person's narration, the overview is an animation, and the two earlier recordings at the end are silent screen
 recordings of a terminal and a browser.
+
+## AI-DLC in three lessons
+
+What AI-DLC is, how it works in the Studio, and why it matters. Each is the picture on
+[the lessons page](getting-started/classes.md), built one step at a time while it is narrated.
+
+<!-- gallery
+class-what-is-aidlc | Lesson 1 · What AI-DLC is | Agents do the work of each stage; a person decides at each gate
+class-how-it-works | Lesson 2 · How it works | One message, a lane, stages, gates, a guard and a record
+class-why-it-matters | Lesson 3 · Why it matters | The step between trying AI and running delivery on it
+-->
 
 ## A real run: a Jira epic to a tested pull request
 
@@ -32,6 +44,15 @@ and on Windows; 9 of 9 acceptance cases, with 20 of 20 steps evidenced.
     The narration was recorded afterwards, read line by line, and tidied: false starts and repeated words are cut,
     long pauses are shortened, the room's steady background noise is filtered out and the loudness is evened. No word
     is synthesised or moved. Where the voice and a caption differ by a word, the caption is the line as written.
+
+## A SOW in one ask
+
+<!-- video: sow-in-one-ask | A SOW in one ask: an RFP response and a defence deck in, every missing item asked in one message, one build on the SOW template with its checks, and the legal screen stopping on a RED item until a named person decides -->
+
+A real run of the SOW workflow's own scripts on Kestrel Freight, an invented client with invented people and
+figures, recorded in a terminal on 11 December 2026; the SOW's pages are shown as pictures of the document it built.
+The last recording, a person deciding the RED item, is played at 1.6 times its speed. How to set it up for a team:
+[A SOW in one ask](playbooks/sow.md).
 
 ## How the Studio releases itself
 

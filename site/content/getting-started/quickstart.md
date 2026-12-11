@@ -89,7 +89,7 @@ Start Claude Code again (`claude` in a terminal, or the desktop app's Code tab),
 use for work, and type:
 
 ```text
-/qz-aidlc:qz-setup
+/qz-setup
 ```
 
 In one pass it shows what this machine and session have, asks which plan you are on if it cannot tell, offers the
@@ -99,27 +99,27 @@ drive D exists, otherwise `New_Projects` in your home folder.
 
 ### Start your first piece of work
 
-Type `/qz-aidlc:qz` and say what you want in one line. It picks the lane and starts.
+Type `/qz` and say what you want in one line. It picks the lane and starts.
 
 ```text
-/qz-aidlc:qz a refund assistant for our support team that waits for a person before it pays
+/qz a refund assistant for our support team that waits for a person before it pays
 ```
 
 Or start from something concrete:
 
 | You want | Type |
 |---|---|
-| An agent project to start from | `/qz-aidlc:qz-build langgraph` (or any [starter](../reference/starters.md)) |
-| A crew of agents other agents can call | `/qz-aidlc:qz-build crewai-a2a` |
-| A knowledge assistant over documents | `/qz-aidlc:qz-rag adapt hybrid ./handbook` |
-| A Jira story to a reviewed pull request | `/qz-aidlc:qz-deliver AICOE-118` |
-| A proposal, RFP answers, a SOW, pricing | `/qz-aidlc:qz-bid <prospect>` |
-| Every command | `/qz-aidlc:qz-help` |
+| An agent project to start from | `/qz-build langgraph` (or any [starter](../reference/starters.md)) |
+| A crew of agents other agents can call | `/qz-build crewai-a2a` |
+| A knowledge assistant over documents | `/qz-rag adapt hybrid ./handbook` |
+| A Jira story to a reviewed pull request | `/qz-deliver AICOE-118` |
+| A proposal, RFP answers, a SOW, pricing | `/qz-bid <prospect>` |
+| Every command | `/qz-help` |
 
 !!! success "What you should see"
     Before the model answers, one line says which lane, tool and agent fit, the model and effort the work suits, and
     what is in hand. Each stage that changes something outside your computer stops and asks; answer in a word.
-    Results are filed in the project folder as they are made, and `/qz-aidlc:qz-report` shows the report card.
+    Results are filed in the project folder as they are made, and `/qz-report` shows the report card.
 
 </div>
 

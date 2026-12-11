@@ -7,16 +7,16 @@ kept in the project folder on your computer.
 
 ## Before you start
 
-- [ ] The doctor passes: `/qz-aidlc:qz-setup doctor`. It names what is missing for this lane.
+- [ ] The doctor passes: `/qz-setup doctor`. It names what is missing for this lane.
 - [ ] The AWS AI-DLC engine is installed. The doctor shows `AWS AI-DLC engine (aidlc) for the Deliver lane`; when it
-      says not installed, `/qz-aidlc:qz-setup engine` installs it.
+      says not installed, `/qz-setup engine` installs it.
 - [ ] Jira is reachable: in Claude Code, `/mcp` and sign in to Atlassian once.
 - [ ] You know the target repository, and you can push a branch to it.
 
 ## Run it
 
 ```text
-/qz-aidlc:qz-deliver NW-214
+/qz-deliver NW-214
 ```
 
 <div class="steps" markdown="1">
@@ -73,7 +73,7 @@ requests, and prod0 also needs `qz golive --gate`, the nine go-live gates each s
     you have not merged yet.
 
 !!! warning "If it stops"
-    - **"stack unconfirmed" or no engine**: the doctor says what to install; `/qz-aidlc:qz-setup engine`.
+    - **"stack unconfirmed" or no engine**: the doctor says what to install; `/qz-setup engine`.
     - **A commit refused**: the message names the convention and the fix, for example a missing story key.
     - **A decision conflict**: the commit waits, quoting who decided and why. Change the code, or, if the team
       agrees, put `Overrides <id>: <why>` in the commit message so the change goes through on record.

@@ -189,7 +189,8 @@ def test_quick_guide_matches_what_exists(tmp_path):
     assert not re.search(r"\{[a-z_]+\}", md)                                 # every figure was filled in
     assert (REPO / "docs" / "QUICK-GUIDE.md").read_text(encoding="utf-8") == md, "run: qz guide --out docs/QUICK-GUIDE.md"
     skills = {d.name for d in (PLUG / "skills").iterdir()}
-    typed = set(re.findall(r"/qz-aidlc:(qz[a-z-]*)", md))
+    typed = set(re.findall(r"(?<![\w./:-])/(qz(?:-[a-z]+)*)", md)) - {"qz-aidlc", "qz-console"}   # /qz-console is the console plugin's
+    assert md.count("/qz-aidlc:qz") == 1                                               # the long form once, for a clash
     assert typed <= skills, typed - skills
     shortcuts = {d.name for d in (PLUG / "skills").iterdir() if "disable-model-invocation: true" in (d / "SKILL.md").read_text(encoding="utf-8")}
     assert shortcuts | {"qz"} <= typed, (shortcuts | {"qz"}) - typed          # no command is missing from the guide

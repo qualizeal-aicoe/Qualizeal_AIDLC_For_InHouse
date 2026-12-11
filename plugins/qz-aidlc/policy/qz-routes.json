@@ -363,7 +363,7 @@
     "\\b[A-Z][A-Z0-9]{1,9}-\\d{1,6}\\b.{0,60}\\b(implement|build|deliver|work on|pick up|start)\\b",
     "\\b(implement|build|deliver|work on|pick up|start)\\b.{0,40}\\b[A-Z][A-Z0-9]{1,9}-\\d{1,6}\\b"
    ],
-   "use": "the deliver lane: /qz-aidlc:qz deliver <KEY>",
+   "use": "the deliver lane: /qz deliver <KEY>",
    "skill": "qz",
    "why": "Jira story",
    "case": true
@@ -408,7 +408,7 @@
    "words": [
     "\\b(set ?up|install|configure|onboard\\w*|doctor)\\b.{0,30}\\b(qz|studio|plugin|aidlc|ai-dlc|claude)\\b"
    ],
-   "use": "/qz-aidlc:qz-setup easy",
+   "use": "/qz-setup easy",
    "why": "setup"
   },
   {

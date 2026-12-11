@@ -26,7 +26,7 @@
         "docs/designs/vectorless-rag.md",
         "corpus/manifest.json"
       ],
-      "demo": "/qz-aidlc:qz-spec review docs/designs/vectorless-rag.md, then qz spec approve"
+      "demo": "/qz-spec review docs/designs/vectorless-rag.md, then qz spec approve"
     },
     {
       "id": "S1",

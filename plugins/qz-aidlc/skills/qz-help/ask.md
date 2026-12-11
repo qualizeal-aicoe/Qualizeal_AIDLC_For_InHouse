@@ -15,7 +15,7 @@ with what to type.
    which parts are the Studio's own.
 5. **A design or scenario question:** give the approach the lanes take (requirements with a number in every measure,
    options scored against a no-agent baseline, gates a person decides) and the trade-offs; say it is a view, not a rule.
-6. **Someone stuck:** ask for the last lines of `/qz-aidlc:qz-setup doctor` if they did not give them, then answer
+6. **Someone stuck:** ask for the last lines of `/qz-setup doctor` if they did not give them, then answer
    from the troubleshooting page.
 
 End with one line: "Not answered here? Tell the AI CoE, so the guide can carry it."

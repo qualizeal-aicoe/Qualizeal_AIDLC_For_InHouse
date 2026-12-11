@@ -117,7 +117,7 @@ def test_setup_stops_at_its_first_step_on_a_personal_account(home):
     tips = onboard.advice(d)
     assert len(tips) == 1 and tips[0].startswith("STOP: ") and "QualiZeal accounts" in tips[0]
     setup = (PLUG / "skills" / "qz-setup" / "SKILL.md").read_text(encoding="utf-8")
-    assert "starts with STOP" in setup and "go no further" in setup and "/qz-aidlc:qz-day on" in setup
+    assert "starts with STOP" in setup and "go no further" in setup and "/qz-day on" in setup
 
 
 def test_there_is_no_exception_switch():
@@ -155,7 +155,7 @@ def test_the_daily_plan_is_optional_qualizeal_only_read_only_and_stops_any_time(
 
 def test_the_daily_plan_is_in_the_command_lists():
     for f in (PLUG / "skills" / "qz-help" / "commands.md", REPO / "docs" / "QUICK-GUIDE.md"):
-        assert "/qz-aidlc:qz-day on" in f.read_text(encoding="utf-8"), f
+        assert "/qz-day on" in f.read_text(encoding="utf-8"), f
 
 
 # ---------------------------------------------------------------- decks in chat

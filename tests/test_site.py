@@ -175,3 +175,17 @@ def test_every_mentor_answer_is_whole_and_points_into_the_guide():
         assert a["q"] and a["a"] and a["see"] and a["title"], a["id"]
         assert all(not u.startswith(("http", "/")) and ".html" in u for u, _ in a["see"]), a["id"]
         assert not any(w in " ".join(a["a"]).lower() for w in ("southwest", "pwc", "astm")), a["id"]
+
+
+def test_every_narrated_lesson_has_a_voice_for_each_line_and_a_video():
+    """A lesson with data-voice="lesson-N" plays media/lesson-N-01.m4a on, one per numbered line; each is also a video."""
+    page = (SITE / "content" / "getting-started" / "classes.md").read_text(encoding="utf-8")
+    parts = re.split(r'<section class="lesson" data-lesson data-voice="(lesson-\d)" markdown="1">', page)[1:]
+    assert len(parts) == 6
+    for voice, body in zip(parts[::2], parts[1::2]):
+        lines = re.findall(r"^\d+\. ", body.split("</section>")[0], flags=re.M)
+        have = sorted(p.name for p in (SITE / "media").glob(f"{voice}-*.m4a"))
+        assert have == [f"{voice}-{n:02d}.m4a" for n in range(1, len(lines) + 1)], (voice, have)
+    for name in ("class-what-is-aidlc", "class-how-it-works", "class-why-it-matters", "sow-in-one-ask"):
+        meta = json.loads((ROOT / "docs" / "media" / f"{name}.json").read_text(encoding="utf-8"))
+        assert meta["narrated"] and (ROOT / "docs" / "media" / f"{name}.vtt").exists(), name

@@ -27,7 +27,7 @@ def main() -> int:
         if event == "PreToolUse":
             from qz.hooks import _risky, _pre
             if _risky(payload.get("tool_name", ""), payload.get("tool_input") or {}):
-                print(json.dumps(_pre("deny", f"the guard failed ({type(e).__name__}: {e}); run /qz-aidlc:qz-setup doctor.")))
+                print(json.dumps(_pre("deny", f"the guard failed ({type(e).__name__}: {e}); run /qz-setup doctor.")))
                 return 0
         sys.stderr.write(f"qz hook {event}: {type(e).__name__}: {e}\n")
         return 1

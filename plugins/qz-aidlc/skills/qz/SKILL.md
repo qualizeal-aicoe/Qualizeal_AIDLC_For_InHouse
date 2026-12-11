@@ -43,7 +43,7 @@ Rules for every lane (the harness enforces the ones in bold):
 - **Results are kept on the person's computer**, in the project's `docs`, `ppts`, `guides` and `architecture` folders. Lane tools file their own outputs; file anything you write yourself with `project_file`. In a cloud session end each stage with `project_sync` and the device file-commit tool; never say it is saved locally before that copy succeeds.
 - To understand code, ask `code_explore` before opening files; before changing a function others call, `code_graph [impact, <name>]` (the `qz-code-graph` skill).
 - Keep context small: noisy commands through `ctx [run, ...]`, more of a shortened result with `ctx [get, <id>]`, never a re-run (the `qz-context` skill); ask tools for a range, a filter or the failures only; heavy reading in a sub-agent; never paste a file or page into the reply. When the next stage is a different kind of work, suggest a new session: the hand-off note carries the state.
-- A tool a lane needs is not listed: the tools profile hides it; offer `/qz-aidlc:qz-setup tools all`.
+- A tool a lane needs is not listed: the tools profile hides it; offer `/qz-setup tools all`.
 - Look things up with `kf_search` before relying on memory; cite the source and date it returns. If it abstains, say so.
 - Jira, Confluence and GitHub: whichever tools this session has (the plugin's Atlassian server, or a connector). A page read through a connector goes into the Knowledge Fabric with `kf_add`.
 - Tokens are never asked for in chat; `doctor` says what this session can do. Principles: `${CLAUDE_SKILL_DIR}/references/principles.md`.

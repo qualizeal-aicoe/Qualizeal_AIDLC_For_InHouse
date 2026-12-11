@@ -37,7 +37,7 @@ agents can call. Everything below ran on the offline stub, with no key.
 
 ### Create the project
 
-In Claude Code, `/qz-aidlc:qz-build crewai-a2a`, or from the folder you cloned:
+In Claude Code, `/qz-build crewai-a2a`, or from the folder you cloned:
 
 ```term
 $ qz build new crewai-a2a ../refund-desk --name "Refund Desk"

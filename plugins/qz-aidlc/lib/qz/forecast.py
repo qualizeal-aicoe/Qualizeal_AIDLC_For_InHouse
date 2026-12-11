@@ -87,7 +87,7 @@ def message(fc: dict | None) -> str | None:
     unit = "messages from you" if fc["unit"] == "turn" else "model steps"
     rng = f"between {p10} and {p90}" if p90 is not None else f"at least {p10}"
     return (f"Context is {fc['percent']:.0f}% full. At this pace it fills in about {p50} more {unit} ({rng}). "
-            "Finish the current step, write the hand-off (/qz-aidlc:qz-report), and start the next step in a new session.")
+            "Finish the current step, write the hand-off (/qz-report), and start the next step in a new session.")
 
 
 def runs(proj: Path) -> list[dict]:

@@ -6,10 +6,10 @@ you like.
 
 | You want | Type | You get |
 |---|---|---|
-| Today's plan, now | `/qz-aidlc:qz-day` | Today's meetings, what's waiting on you, this week's deadlines and a suggested plan |
-| A plan every working day | `/qz-aidlc:qz-day on` | It asks your time (10:00, 11:00 or another), shows you one plan, then schedules it for Monday to Friday |
-| To stop it | `/qz-aidlc:qz-day off` | The scheduled task is deleted. Nothing is read for the plan after that |
-| To see whether it is on | `/qz-aidlc:qz-day status` | Whether it is scheduled, its time, and which account it reads |
+| Today's plan, now | `/qz-day` | Today's meetings, what's waiting on you, this week's deadlines and a suggested plan |
+| A plan every working day | `/qz-day on` | It asks your time (10:00, 11:00 or another), shows you one plan, then schedules it for Monday to Friday |
+| To stop it | `/qz-day off` | The scheduled task is deleted. Nothing is read for the plan after that |
+| To see whether it is on | `/qz-day status` | Whether it is scheduled, its time, and which account it reads |
 
 You can also just ask, in your own words: "plan my day", "what's waiting on me today".
 
@@ -18,7 +18,7 @@ You can also just ask, in your own words: "plan my day", "what's waiting on me t
 1. **Connect Microsoft 365 once.** In Claude, **Customize** > **Connectors** > **Microsoft 365** > **Connect**, and
    sign in with your QualiZeal account. If Microsoft 365 is not in the list, your Claude organisation's admin has not
    added it yet. See [Before anyone can turn it on](#before-anyone-can-turn-it-on).
-2. **Type `/qz-aidlc:qz-day on`.** Claude checks that the account is a @qualizeal.com one, asks your time and shows
+2. **Type `/qz-day on`.** Claude checks that the account is a @qualizeal.com one, asks your time and shows
    you today's plan.
 3. **Let it schedule.** It creates a task called **QualiZeal daily plan**, Monday to Friday at your time, in your own
    time zone. When it cannot create the task itself, it gives you the steps: **Scheduled** in Claude's sidebar >
@@ -70,7 +70,7 @@ Reply with a number and Claude drafts an answer for you to send yourself.
 
 ## Stop it or turn it off, any time
 
-`/qz-aidlc:qz-day off` deletes the scheduled task. You can also delete it yourself: **Scheduled** > **QualiZeal daily
+`/qz-day off` deletes the scheduled task. You can also delete it yourself: **Scheduled** > **QualiZeal daily
 plan** > **Delete**, or **Pause** it to come back to later. Nobody asks why.
 
 Turning it off stops the reading for the plan. Claude can still read Microsoft 365 when you ask it something
@@ -80,7 +80,7 @@ Reconnecting later is up to you.
 ## Before anyone can turn it on
 
 Two admin steps, done once for everyone. Both are in the admin's rollout pack
-(`/qz-aidlc:qz-setup org` writes it):
+(`/qz-setup org` writes it):
 
 - QualiZeal's Microsoft admin grants consent once for Claude's Microsoft 365 connector. It can read only; leave its
   write permissions off, because the daily plan only reads.

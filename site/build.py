@@ -484,7 +484,7 @@ def build(out: Path, strict: bool) -> int:
     media.mkdir()
     for folder in (REPO / "docs" / "media", HERE / "media"):
         for f in sorted(folder.glob("*")) if folder.exists() else []:
-            if f.is_file() and f.suffix.lower() in (".mp4", ".jpg", ".png", ".vtt", ".json", ".gif", ".svg", ".webp"):
+            if f.is_file() and f.suffix.lower() in (".mp4", ".m4a", ".jpg", ".png", ".vtt", ".json", ".gif", ".svg", ".webp"):
                 shutil.copy2(f, media / f.name)
     style = HtmlFormatter(style=site.get("code_style", "github-dark"), nobackground=True).get_style_defs(".highlight")
     css = (HERE / "assets" / "site.css").read_text(encoding="utf-8")

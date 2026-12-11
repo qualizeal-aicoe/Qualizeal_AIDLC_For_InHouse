@@ -12,7 +12,7 @@ in the project folder as it is made.
 
 ### You say what you want
 
-`/qz-aidlc:qz` and one line, or a lane's own command (`/qz-aidlc:qz-build`, `/qz-aidlc:qz-deliver`, ...). The lane
+`/qz` and one line, or a lane's own command (`/qz-build`, `/qz-deliver`, ...). The lane
 pages load only when their command is typed, so a session carries only what it uses.
 
 ### One line of routing comes first
@@ -38,7 +38,7 @@ links it all.
 
 ### The report card closes the run
 
-`/qz-aidlc:qz-report` shows the stages, the approvals, the tokens each stage used, what was skipped and why, and what
+`/qz-report` shows the stages, the approvals, the tokens each stage used, what was skipped and why, and what
 to do next.
 
 </div>

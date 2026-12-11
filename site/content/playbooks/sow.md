@@ -6,9 +6,11 @@ included, then builds once.
 
 | You want | In the Claude app | In Claude Code |
 |---|---|---|
-| A SOW | Attach the two files and say "make a SOW" | `/qz-aidlc:qz-sow` with the folder that holds them |
+| A SOW | Attach the two files and say "make a SOW" | `/qz-sow` with the folder that holds them |
 | A change to it | Say what to change | Say what to change |
-| Only to see what is missing | "check this bid for a SOW" | `/qz-aidlc:qz-sow check` |
+| Only to see what is missing | "check this bid for a SOW" | `/qz-sow check` |
+
+<!-- video: sow-in-one-ask | A SOW in one ask, run for real on an invented client: two files in, one message of questions, a checked SOW, and the legal screen -->
 
 ## How it runs
 
@@ -23,6 +25,8 @@ included, then builds once.
 4. **Checked before you see it.** The build fails on a rate card, a cost, a pay rate or a margin in the text, a figure
    from the pricing workbook the client has not seen, a "section 3.6" that points nowhere, template wording left
    behind, or anything Word would report as damaged. Claude fixes the content and builds again.
+   Every SOW ends its Out of Scope section with one sentence on AI as the next project, under a separate SOW sized
+   to the client's budget and requirements. The team can reword it or turn it off in its standards file.
 5. **Screened for legal risk.** The [legal screen](legal.md) runs on the result: a guarantee, an accuracy promise, a
    certification nobody listed or a missing MSA date is RED, and the SOW is not ready to send until the text is fixed
    or a named person decides. Its questions join the one message.

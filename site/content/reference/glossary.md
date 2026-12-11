@@ -12,7 +12,7 @@ Audit chain
     `qz audit` proves nothing was removed or edited.
 
 Conductor
-:   `/qz-aidlc:qz`: reads what you ask, picks the lane, and says which model and effort the work suits.
+:   `/qz`: reads what you ask, picks the lane, and says which model and effort the work suits.
 
 Envelope
 :   `.qz/autonomy.json`: the questions an unattended run may answer yes to, signed by a person, with an expiry and a cap.

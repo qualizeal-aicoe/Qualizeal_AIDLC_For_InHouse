@@ -25,8 +25,8 @@ Built on `anthropics/claude-code-action@v1`; the idea of a comment-driven agent 
 5. **Add the workflow.** In the Studio repository open `plugins/qz-aidlc/templates/github/qz-agent.yml` > Raw > copy
    everything. In your repository: Add file > Create new file > name it `.github/workflows/qz-agent.yml` > paste >
    Commit changes > "Create a new branch and start a pull request". Review it and merge it.
-   (In a Claude session inside that repository, `/qz-aidlc:qz-setup github-agent` writes the same file, and
-   `/qz-aidlc:qz-publish` puts it in a pull request.)
+   (In a Claude session inside that repository, `/qz-setup github-agent` writes the same file, and
+   `/qz-publish` puts it in a pull request.)
 6. **Try it:** open an issue and comment `/qz what does this repository do?`. The reply arrives as a comment, usually
    within a few minutes.
 
@@ -38,7 +38,7 @@ Built on `anthropics/claude-code-action@v1`; the idea of a comment-driven agent 
 | An issue | `/qz write a spec for this first` | The spec lane: a design document in `docs/designs/` on a branch, with the fresh-eyes review findings |
 | A pull request | `/qz review this` | Review comments on the pull request |
 | A pull request | `/qz fix the failing test` | A commit on the pull request's branch |
-| Actions > qz-agent > Run workflow | a task, for example `/qz-aidlc:qz spec drift` | The manual button: runs one task without an issue |
+| Actions > qz-agent > Run workflow | a task, for example `/qz spec drift` | The manual button: runs one task without an issue |
 
 Each run stops after 40 turns or 45 minutes, and one issue or pull request runs one job at a time. Only people with
 write access to the repository can start it; comments from others are ignored by the action.

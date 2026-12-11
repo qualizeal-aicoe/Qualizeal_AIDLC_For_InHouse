@@ -7,8 +7,8 @@ goes to a named person, and to counsel when in doubt.
 
 | You want | In the Claude app | In Claude Code |
 |---|---|---|
-| A SOW, screened | "make a SOW" (the screen runs at the end) | `/qz-aidlc:qz-sow` |
-| A proposal or RFP answer screened | Attach it and say "screen this for legal risk" | `/qz-aidlc:qz-sow legal <file>` |
+| A SOW, screened | "make a SOW" (the screen runs at the end) | `/qz-sow` |
+| A proposal or RFP answer screened | Attach it and say "screen this for legal risk" | `/qz-sow legal <file>` |
 | To record a decision | Tell Claude the decision and your name | Approve the `--decide` command the Studio asks about |
 
 ## What it looks for

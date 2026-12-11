@@ -45,7 +45,7 @@ def test_the_golden_prompts_route_where_they_should():
 
 
 def test_commands_greetings_and_unknowns_are_left_alone():
-    for t in ("/qz-aidlc:qz-setup", "hi", "thanks!", "what is the capital of France"):
+    for t in ("/qz-setup", "hi", "thanks!", "what is the capital of France"):
         assert router.classify(t) is None, t
 
 

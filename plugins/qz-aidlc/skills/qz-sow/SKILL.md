@@ -77,6 +77,9 @@ prints RED, AMBER and one list of questions. Exit code 2 means built but **not r
   recorded the same way. Then build again.
 - When the work includes AI and no RED is open, build adds one "reviewed against" line to Work Compliance (the team
   can turn it off in its standards file). It never says "compliant" or "certified".
+- Every SOW ends Out of Scope with one sentence on AI as the next project, under a separate SOW sized to the client's
+  budget and requirements ("Further AI" when the work already has AI). `next_ai_line: off` in the standards file
+  leaves it out; `next_ai_text` replaces it.
 
 ## 6. Hand over
 Give the person the .docx (and the .pdf), `W/legal/legal-review.md`, and, in the reply, a short note for the team: the

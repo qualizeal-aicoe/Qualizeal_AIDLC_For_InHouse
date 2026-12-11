@@ -16,7 +16,7 @@ every later turn. The Studio keeps big results on disk and shows a short view; t
 - Reading a data file over 64 KB (CSV, JSON, JSONL, logs, XML and the like) whole is refused with a pointer to `ctx [peek, ...]`.
   Read with an offset and limit if you need raw rows.
 - At each turn end the context is measured. Past half full, with a few turns left at the current pace, you are told:
-  finish the step, write the hand-off (`/qz-aidlc:qz-report`), start a new session.
+  finish the step, write the hand-off (`/qz-report`), start a new session.
 
 ## When to reach for which
 | You want | Call |

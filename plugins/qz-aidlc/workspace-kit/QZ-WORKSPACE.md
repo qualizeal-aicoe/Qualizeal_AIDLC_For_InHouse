@@ -2,7 +2,7 @@
 
 This folder is an AWS AI-DLC 2.10.0 workspace for Claude Code (the [AWS] layer, unchanged
 except for the QualiZeal guardrails added to `aidlc/spaces/default/memory/org.md`) with the
-QualiZeal plugin `qz-aidlc` on top. Start with `/qz-aidlc:qz` in Claude Code.
+QualiZeal plugin `qz-aidlc` on top. Start with `/qz` in Claude Code.
 
 - `/aidlc` — the AWS AI-DLC workflow (stages, gates, records under `aidlc/`)
 - `.qz/` — QualiZeal audit chain, run ledgers, sealed outputs, report cards

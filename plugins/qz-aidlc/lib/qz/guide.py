@@ -48,7 +48,7 @@ def part(name: str, fig: dict | None = None) -> str:
 def markdown() -> str:
     fig = figures()
     ver = (read_json(PLUGIN_ROOT / ".claude-plugin" / "plugin.json", {}) or {}).get("version", "")
-    head = f"# {TITLE}\n\nVersion {ver}. Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE).\n\nAI-DLC is the AI-Driven Development Life Cycle. The Studio is two Claude Code plugins: `qz-aidlc` (the lanes, tools and harness) and `qz-console` (a live map of the run, desktop only). Inside Claude, `/qz-aidlc:qz-help` shows any section of this page.\n"
+    head = f"# {TITLE}\n\nVersion {ver}. Prepared by Prashobh Paul, QualiZeal AI Center of Excellence (AI CoE).\n\nAI-DLC is the AI-Driven Development Life Cycle. The Studio is two Claude Code plugins: `qz-aidlc` (the lanes, tools and harness) and `qz-console` (a live map of the run, desktop only). Inside Claude, `/qz-help` shows any section of this page.\n"
     return head + "\n" + "\n".join(part(n, fig).rstrip() + "\n" for n in ORDER)
 
 

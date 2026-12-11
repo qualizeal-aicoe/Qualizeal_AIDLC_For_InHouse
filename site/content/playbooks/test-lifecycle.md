@@ -14,7 +14,7 @@ leave for a tracker.
 ### Read the story
 
 ```text
-/qz-aidlc:qz-test RD-12
+/qz-test RD-12
 ```
 
 From the tracker, `qz test sync pull --tracker ado|jira --story <id>`, run under the credential proxy so no token is

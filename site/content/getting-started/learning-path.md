@@ -38,13 +38,13 @@ together.
 **You will** have the Studio on your laptop and a first piece of work finished.
 
 - **Do** the [Quickstart](quickstart.md): paste the one-line setup into Claude Code, or clone the repository and run
-  the bootstrap; restart Claude Code and run `/qz-aidlc:qz-setup`; then type `/qz-aidlc:qz` and one line about
+  the bootstrap; restart Claude Code and run `/qz-setup`; then type `/qz` and one line about
   something you want built.
 - **Read** [Your first day](first-day.md): the shape of a run, when Claude asks for your yes, and three common days.
 
 !!! success "You are done when"
-    The doctor's last line reads `Result: ready for a live session`. Your first `/qz-aidlc:qz` printed one routing
-    line (the lane, the model and what is in hand) before the answer, and `/qz-aidlc:qz-report` shows the run's
+    The doctor's last line reads `Result: ready for a live session`. Your first `/qz` printed one routing
+    line (the lane, the model and what is in hand) before the answer, and `/qz-report` shows the run's
     report card.
 
 ## 3. An agent, held to its evals
@@ -53,7 +53,7 @@ together.
 person, and watch the gate stop a change that breaks a gold case.
 
 - **Watch** [the Refund Desk](../videos.md): the crew starter, from one command to an approved refund.
-- **Do** the walkthrough in [An agent from a starter](../playbooks/agent-from-starter.md): `/qz-aidlc:qz-build
+- **Do** the walkthrough in [An agent from a starter](../playbooks/agent-from-starter.md): `/qz-build
   crewai-a2a`; its tests (`uv run -m pytest -q tests`) and its gold set; ask it three things; answer the refund that
   waits, from another process; check the standards.
 - **Then** [Evaluate an agent](../playbooks/evals.md): keep a baseline, change what a tool returns, and compare the
@@ -72,11 +72,11 @@ tests.
 - **Before you start**, go through the checklist in [A Jira story to a pull request](../playbooks/story-to-pr.md):
   the doctor for the lane, the AWS AI-DLC engine, Jira signed in, and a repository you can push a branch to. A small
   story on a practice repository is the right first one.
-- **Do** `/qz-aidlc:qz-deliver <story key>`. You approve scope, requirements and design at the gates; the lane builds
+- **Do** `/qz-deliver <story key>`. You approve scope, requirements and design at the gates; the lane builds
   one thin slice at a time behind a failing test, proves the change, and asks before it pushes or opens the pull
   request.
 - **Do** [Testing, from story to evidence](../playbooks/test-lifecycle.md) on the same story:
-  `/qz-aidlc:qz-test <story key>`. The cases are designed with named techniques, checked, traced and approved, then
+  `/qz-test <story key>`. The cases are designed with named techniques, checked, traced and approved, then
   run against the build and packaged with their evidence.
 - **Read** [Workflow profiles, gates and sensors](../reference/workflows.md): which stages each kind of work runs and
   how deep, which gates hold, and the receipt each approval leaves.
@@ -94,8 +94,8 @@ has the commands to type and what you should see.
 
 | The work | Start with | You are done when |
 |---|---|---|
-| Decide an architecture | [An architecture that is checked](../playbooks/architecture.md): `/qz-aidlc:qz-architect <the problem>` | Every requirement has a number, the options are scored against doing it without an agent, the spikes met the pass marks set before they ran, and the independent review and the gate passed |
-| Answer from documents | [A knowledge assistant](../playbooks/knowledge-assistant.md): `/qz-aidlc:qz-rag adapt hybrid ./handbook` | `uv run -m arag eval --gate` and `uv run -m arag compare --gate` pass on your golden questions, and an answer cites the section it used |
+| Decide an architecture | [An architecture that is checked](../playbooks/architecture.md): `/qz-architect <the problem>` | Every requirement has a number, the options are scored against doing it without an agent, the spikes met the pass marks set before they ran, and the independent review and the gate passed |
+| Answer from documents | [A knowledge assistant](../playbooks/knowledge-assistant.md): `/qz-rag adapt hybrid ./handbook` | `uv run -m arag eval --gate` and `uv run -m arag compare --gate` pass on your golden questions, and an answer cites the section it used |
 | A full stack, with its tests | [A full-stack demo, with its tests](../playbooks/fullstack-demo.md) | The acceptance suite reads `PASS` with every step evidenced, and the site and its console work in a browser |
 | A mobile app, with its tests | [A mobile app, with its tests](../playbooks/mobile.md): React Native, Android or iOS over the same desk | Each platform's tests cover story RD-14's ten cases, and the package reads `Test suite PASS: 10/10` |
 | Build in front of people | [Build RAG live, story by story](../playbooks/vectorless-live-build.md) | Each stage's own tests pass, and `uv run -m vrag eval --gate` passes on the golden questions |
